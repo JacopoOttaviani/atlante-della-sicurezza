@@ -213,6 +213,9 @@
 .bb-ych .bb-sw { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px var(--surface); }
 .bb-ych[aria-pressed="true"] .bb-n { color: var(--bg); opacity: 0.75; }
 .bb-ych[aria-pressed="true"] .bb-sw { box-shadow: 0 0 0 1.5px var(--ink); }
+/* «Ultimi 12 mesi» tra gli anni dei grafici: lo stesso calendario del tasto sulla mappa, più piccolo */
+.bb-ych .bb-lastico { width: 16px; height: 14px; color: currentColor; }
+.bb-ych[aria-pressed="true"] .bb-lastico text { fill: currentColor; }
 .bb-ch-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; }
 .bb-ch-cell { margin: 0; min-width: 0; }
 .bb-ch-cell h3 { margin: 0; font-size: var(--step-1); font-weight: 700; line-height: 1.25; }

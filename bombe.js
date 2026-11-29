@@ -47,6 +47,8 @@
     geo: "municipi.json", chAll: "All years",
     chSubAll: (e, upd) => `${e} from 2023 to ${upd}`, chSubYear: (e, y) => `${e} in ${y}`, chSubLast: (e, y, upTo) => `${e} in ${y}, up to ${upTo}`,
     chLegend: ["no episodes", "1–2", "3–7", "8 or more"],
+    chLast12: "Last 12 months", chSub12: (e, from, to) => `${e} in the last 12 months, ${from} to ${to}`,
+    chEmpty12: "No neighbourhood with two or more episodes in the last 12 months.",
     chEmpty: y => `No neighbourhood with two or more episodes in ${y}.`, chSingles: n => `${n} ${n === 1 ? "neighbourhood" : "neighbourhoods"} with a single episode not shown.`,
     chMapLabel: "Map of the 15 municipi of Rome with the number of episodes in each: ", chMunLabel: "Episodes by municipio: ",
     chQLabel: "Neighbourhoods with at least two episodes: "
@@ -81,6 +83,8 @@
     geo: "municipi.json", chAll: "Tutti gli anni",
     chSubAll: (e, upd) => `${e} dal 2023 al ${upd}`, chSubYear: (e, y) => `${e} nel ${y}`, chSubLast: (e, y, upTo) => `${e} nel ${y}, fino al ${upTo}`,
     chLegend: ["nessun episodio", "1–2", "3–7", "8 o più"],
+    chLast12: "Ultimi 12 mesi", chSub12: (e, from, to) => `${e} negli ultimi 12 mesi, da ${from} a ${to}`,
+    chEmpty12: "Nessun quartiere con due o più episodi negli ultimi 12 mesi.",
     chEmpty: y => `Nessun quartiere con due o più episodi nel ${y}.`, chSingles: n => `${n} ${n === 1 ? "quartiere" : "quartieri"} con un unico episodio non ${n === 1 ? "visualizzato" : "visualizzati"}.`,
     chMapLabel: "Mappa dei 15 municipi di Roma con il numero di episodi in ciascuno: ", chMunLabel: "Episodi per municipio: ",
     chQLabel: "Quartieri con almeno due episodi: "
@@ -571,17 +575,24 @@
   const qName = q => q === "Tuscolano (Don Bosco)" ? "Don Bosco" : q.replace(/\s*\(.*\)$/, "");
   const LASTY = YEARS[YEARS.length - 1];
   const upd = ($("bb-upd")?.textContent || "").trim();
+  // «Ultimi 12 mesi» (sel "12") conta gli episodi degli stessi dodici mesi del tasto sulla mappa, L12; per le barre impilate
+  // restano divisi per anno, con le chiavi "w2025", "w2026"…, mentre le scale restano quelle di tutti gli anni
   let sel = "all";
-  const act = () => sel === "all" ? YEARS : [+sel];
+  const act = () => sel === "all" ? YEARS : sel === "12" ? YEARS.map(y => "w" + y) : [+sel];
+  const inL12 = d => d.mi >= L12[0] && d.mi <= L12[1];
+  const yearOf = k => String(k).replace("w", "");
   const cnt = o => act().reduce((s, y) => s + (o[y] || 0), 0);
   const all = o => YEARS.reduce((s, y) => s + (o[y] || 0), 0);
   const byM = Object.fromEntries(ROM.map(r => [r, {}])), byQ = new Map(), perYear = {};
   for (const d of cityData) {
     const r = String(d.municipio).replace("Municipio ", ""), q = qName(d.quartiere);
-    perYear[d.anno] = (perYear[d.anno] || 0) + 1;
-    if (byM[r]) byM[r][d.anno] = (byM[r][d.anno] || 0) + 1;
     if (!byQ.has(q)) byQ.set(q, { q, r });
-    const o = byQ.get(q); o[d.anno] = (o[d.anno] || 0) + 1;
+    const o = byQ.get(q);
+    for (const k of inL12(d) ? [d.anno, "w" + d.anno] : [d.anno]) {
+      perYear[k] = (perYear[k] || 0) + 1;
+      if (byM[r]) byM[r][k] = (byM[r][k] || 0) + 1;
+      o[k] = (o[k] || 0) + 1;
+    }
   }
   const nice = v => { for (const s of [1, 2, 3, 5, 10, 20, 50]) { const m = Math.max(s, Math.ceil(v / s) * s); if (m / s <= 6) return [m, s]; } return [v, v]; };
   const [munMax, munStep] = nice(Math.max(...ROM.map(r => all(byM[r]))));
@@ -595,11 +606,16 @@
     chTip.style.left = x + "px"; chTip.style.top = y + "px";
   };
   const hide = () => { chTip.style.display = "none"; };
-  const yrs = o => sel !== "all" ? "" : "<br>" + YEARS.filter(y => o[y]).map(y => `${y}: ${o[y]}`).join(" · ");
+  const yrs = o => {
+    if (sel !== "all" && sel !== "12") return "";
+    const p = sel === "12" ? "w" : "";
+    return "<br>" + YEARS.filter(y => o[p + y]).map(y => `${y}: ${o[p + y]}`).join(" · ");
+  };
 
   const yb = $("bb-ch-years");
-  yb.innerHTML = [["all", T.chAll, cityData.length], ...YEARS.map(y => [String(y), String(y), perYear[y] || 0])]
-    .map(([k, l, n]) => `<button type="button" class="bb-ych" data-y="${k}" aria-pressed="${k === "all"}">${k === "all" ? "" : `<span class="bb-sw" style="--c:${col(k)}"></span>`}${l} <span class="bb-n">${n}</span></button>`).join("");
+  const CAL = '<svg class="bb-lastico" viewBox="0 0 20 18" aria-hidden="true"><rect x="1.6" y="2.6" width="16.8" height="14.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M1.6 6.9h16.8" stroke="currentColor" stroke-width="1.8"/><path d="M6 .9v3.4M14 .9v3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><text x="10" y="15.3" text-anchor="middle">12</text></svg>';
+  yb.innerHTML = [["all", T.chAll, cityData.length], ...YEARS.map(y => [String(y), String(y), perYear[y] || 0]), ["12", T.chLast12, YEARS.reduce((s, y) => s + (perYear["w" + y] || 0), 0)]]
+    .map(([k, l, n]) => `<button type="button" class="bb-ych" data-y="${k}" aria-pressed="${k === "all"}">${k === "all" ? "" : k === "12" ? CAL : `<span class="bb-sw" style="--c:${col(k)}"></span>`}${l} <span class="bb-n">${n}</span></button>`).join("");
   yb.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; sel = b.dataset.y; render(); });
 
   /* la carta dei municipi: grigio per numero di episodi (0, 1-2, 3-7, 8 o più), un punto per episodio nel colore del suo anno;
@@ -625,7 +641,7 @@
       M[r] = { a, p };
     }
     const pg = el("g", {}, mapSvg);
-    M.pts = cityData.filter(d => isFinite(d.lat) && isFinite(d.lon)).map(d => { const [x, y] = xy(d); return { y: d.anno, c: el("circle", { class: "bb-chpt", cx: x.toFixed(1), cy: y.toFixed(1), fill: col(d.anno) }, pg) }; });
+    M.pts = cityData.filter(d => isFinite(d.lat) && isFinite(d.lon)).map(d => { const [x, y] = xy(d); return { y: d.anno, w: inL12(d), c: el("circle", { class: "bb-chpt", cx: x.toFixed(1), cy: y.toFixed(1), fill: col(d.anno) }, pg) }; });
     const lg = el("g", {}, mapSvg);
     for (const r of ROM) {
       const m = geo.municipi[r], t = el("text", { class: "bb-chlab", x: m.lx, y: m.ly }, lg);
@@ -677,7 +693,7 @@
         el("path", { d: `M${L},${y}h${w - 3}a3,3 0 0 1 3,3v${bh - 6}a3,3 0 0 1 -3,3h${-(w - 3)}z` }, cp);
         const bg = el("g", { "clip-path": `url(#${id})` }, g), ys = act().filter(k => r[k]);
         let x = L;
-        ys.forEach((k, j) => { const ww = r[k] * sc; el("rect", { x, y, width: Math.max(0, ww - (j < ys.length - 1 ? 2 : 0)), height: bh, fill: col(k) }, bg); x += ww; });
+        ys.forEach((k, j) => { const ww = r[k] * sc; el("rect", { x, y, width: Math.max(0, ww - (j < ys.length - 1 ? 2 : 0)), height: bh, fill: col(yearOf(k)) }, bg); x += ww; });
       }
       const tt = el("text", { class: "bb-chtot", x: L + n * sc + 6, y: y + bh / 2 + 4 }, g); tt.textContent = n;
       g.addEventListener("mousemove", e => show(e, `<b>${esc(r.full)}</b><br>${epN(n)}${n ? yrs(r) : ""}`)); g.addEventListener("mouseleave", hide);
@@ -690,7 +706,7 @@
     bars($("bb-ch-mun"), mrows, munMax, munStep, false, T.chMunLabel);
     const q2 = [...byQ.values()].filter(q => cnt(q) >= 2).sort((a, b) => cnt(b) - cnt(a) || a.q.localeCompare(b.q, "it")).map(q => ({ ...q, label: q.q, sub: q.r, full: `${q.q} (Municipio ${q.r})` }));
     bars($("bb-ch-q"), q2, qMax, qStep, true, T.chQLabel);
-    const em = $("bb-ch-q-empty"); em.hidden = q2.length > 0; em.textContent = T.chEmpty(sel);
+    const em = $("bb-ch-q-empty"); em.hidden = q2.length > 0; em.textContent = sel === "12" ? T.chEmpty12 : T.chEmpty(sel);
     // il sottotitolo del grafico dice quanti quartieri con un solo episodio restano fuori, dopo la sua frase (quella dell'HTML)
     const ones = [...byQ.values()].filter(q => cnt(q) === 1).length;
     const qn = $("bb-ch-q-note"); qn.dataset.base = qn.dataset.base || qn.textContent;
@@ -699,11 +715,11 @@
   function render() {
     yb.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.y === sel));
     const e = epN(act().reduce((s, y) => s + (perYear[y] || 0), 0));
-    $("bb-ch-sub").textContent = sel === "all" ? T.chSubAll(e, upd)
+    $("bb-ch-sub").textContent = sel === "all" ? T.chSubAll(e, upd) : sel === "12" ? T.chSub12(e, monthName(L12[0]), monthName(L12[1]))
       : +sel === LASTY && upd ? T.chSubLast(e, sel, upd.replace(/\s*\d{4}$/, "")) : T.chSubYear(e, sel);
     if (geo) {
       for (const r of ROM) { const k = cnt(byM[r]); M[r].p.setAttribute("fill", `var(--bb-m${bin(k)})`); M[r].n.textContent = k; M[r].a.setAttribute("aria-label", `Municipio ${r}: ${epN(k)}`); }
-      const on = new Set(act()); M.pts.forEach(p => { p.c.style.display = on.has(p.y) ? "" : "none"; });
+      const on = new Set(act()); M.pts.forEach(p => { p.c.style.display = (sel === "12" ? p.w : on.has(p.y)) ? "" : "none"; });
       mapSvg.setAttribute("aria-label", T.chMapLabel + ROM.map(r => `${r} ${cnt(byM[r])}`).join(", "));
     }
     draw();
