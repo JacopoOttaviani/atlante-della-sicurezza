@@ -33,12 +33,14 @@
   --bb-edge: #9aa19c;
 }
 
-/* ── la testata della sezione: titolo a sinistra, il contatore degli episodi a destra (segue i filtri) ── */
-.bb-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 32px; }
+/* ── la testata della sezione: il titolo sopra la mappa, il contatore degli episodi (segue i filtri) sopra l’elenco ── */
+.bb-head { display: grid; grid-template-columns: minmax(0, 1fr) 360px; align-items: end; gap: 12px 0; }  /* le colonne di .bb-layout */
 .bb-head > div { min-width: 0; }
-.bb-total { margin: 0; flex: none; text-align: right; }
-.bb-total b { display: block; font-size: clamp(2.75rem, 6vw, 4.5rem); font-weight: 750; font-stretch: 108%; line-height: 0.9; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.bb-total span { display: block; margin-top: 6px; font-size: var(--step--1); color: var(--ink-2); }
+.bb > .wrap > .bb-head { max-width: none; }  /* vc.css ferma le testate di sezione a 820px: questa va larga quanto mappa ed elenco */
+/* il contatore in un cerchio, centrato sopra l'elenco degli episodi (la colonna di 360px a destra) */
+.bb-total { justify-self: center; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 148px; height: 148px; margin: 0; border: 2px solid var(--ink); border-radius: 50%; background: var(--surface); text-align: center; }
+.bb-total b { display: block; font-size: 3.4rem; font-weight: 750; font-stretch: 108%; line-height: 0.9; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.bb-total span { display: block; margin-top: 4px; font-size: var(--step--1); color: var(--ink-2); }
 
 /* ── mappa ed elenco: la mappa con i filtri sotto, l'elenco accanto alto quanto la colonna, senza allungarla ── */
 .bb-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; margin-top: 18px; border: 1px solid var(--rule); border-radius: 2px; background: var(--surface); }
@@ -262,6 +264,9 @@
   .bb-ch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 920px) {
+  .bb-head { grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; }  /* l'elenco va sotto la mappa: il cerchio resta accanto al titolo */
+  .bb-total { width: 112px; height: 112px; }
+  .bb-total b { font-size: 2.6rem; }
   .bb-layout { grid-template-columns: minmax(0, 1fr); }
   #bb-map { height: 70vh; min-height: 400px; border-radius: 2px 2px 0 0; scroll-margin-top: 64px; }
   .bb-panel { border-left: 0; border-top: 1px solid var(--rule); contain: none; }
@@ -279,7 +284,9 @@
 @media (max-width: 560px) {
   .bb-reads { grid-template-columns: minmax(0, 1fr); }
   .bb-rd-img { aspect-ratio: 5 / 2; }
-  .bb-total b { font-size: clamp(2.5rem, 13vw, 3.25rem); }
+  .bb-total { width: 92px; height: 92px; border-width: 1.5px; }
+  .bb-total b { font-size: 2.1rem; }
+  .bb-total span { margin-top: 2px; font-size: 0.72rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bb-mk, .bb-cl { transition: none; }
