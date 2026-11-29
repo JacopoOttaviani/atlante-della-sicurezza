@@ -42,6 +42,7 @@
     clusterTip: (eps, years) => `<b>${eps}</b> close together<br>${years}<br>click to zoom in`,
     group: "Group", groupTitle: "Group episodes that are close together",
     all: "All", last6: "Last 6 months", none: "no episodes",
+    last12: "In the last 12 months", last12Title: "Show only the episodes of the last 12 months (click again for the whole period)",
     play: "Play the episodes month by month", pause: "Pause",
     geo: "municipi.json", chAll: "All years",
     chSubAll: (e, upd) => `${e} from 2023 to ${upd}`, chSubYear: (e, y) => `${e} in ${y}`, chSubLast: (e, y, upTo) => `${e} in ${y}, up to ${upTo}`,
@@ -75,6 +76,7 @@
     clusterTip: (eps, years) => `<b>${eps}</b> vicini<br>${years}<br>clic per ingrandire`,
     group: "Raggruppa", groupTitle: "Raggruppa gli episodi vicini",
     all: "Tutto", last6: "Ultimi 6 mesi", none: "nessun episodio",
+    last12: "Negli ultimi 12 mesi", last12Title: "Mostra solo gli episodi degli ultimi 12 mesi (un altro clic torna a tutto il periodo)",
     play: "Riproduci gli episodi mese per mese", pause: "Metti in pausa",
     geo: "municipi.json", chAll: "Tutti gli anni",
     chSubAll: (e, upd) => `${e} dal 2023 al ${upd}`, chSubYear: (e, y) => `${e} nel ${y}`, chSubLast: (e, y, upTo) => `${e} nel ${y}, fino al ${upTo}`,
@@ -313,6 +315,27 @@
     onMap = next;
   }
   map.on("render", drawMarkers);
+  // «Negli ultimi 12 mesi», in cima ai pulsanti della mappa (lo stesso blocco di «Raggruppa» e «Provincia»): acceso, il filtro
+  // del periodo salta agli ultimi dodici mesi della linea del tempo; un altro clic torna a tutto il periodo. È premuto ogni
+  // volta che il periodo è esattamente quei dodici mesi, comunque ci si arrivi (lo tiene allineato renderTime). Come
+  // nell'originale (6de211c del sito personale).
+  const L12 = [Math.max(0, LAST - 11), LAST];
+  let last12Btn = null;
+  map.addControl({
+    onAdd() {
+      const c = document.createElement("div");
+      c.className = "maplibregl-ctrl maplibregl-ctrl-group bb-cltoggle bb-lasttoggle";
+      c.innerHTML = `<button type="button" aria-pressed="false" title="${T.last12Title}"><svg class="bb-lastico" viewBox="0 0 20 18" aria-hidden="true"><rect x="1.6" y="2.6" width="16.8" height="14.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M1.6 6.9h16.8" stroke="currentColor" stroke-width="1.8"/><path d="M6 .9v3.4M14 .9v3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><text x="10" y="15.3" text-anchor="middle">12</text></svg>${T.last12}</button>`;
+      last12Btn = c.querySelector("button");
+      last12Btn.addEventListener("click", () => {
+        stopPlay();
+        const on = state.lo === L12[0] && state.hi === L12[1];
+        setRange(...(on ? [0, LAST] : L12));
+      });
+      return c;
+    },
+    onRemove() {}
+  }, "top-right");
   // un comando sulla mappa per accendere e spegnere il raggruppamento
   map.addControl({
     onAdd() {
@@ -440,6 +463,7 @@
     const n = data.filter(visible).length;
     $("bb-tf-range").innerHTML = (state.lo === state.hi ? monthName(state.lo) : `${monthName(state.lo)} – ${monthName(state.hi)}`) + `<small>${plural(n)}</small>`;
     presetsEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.lo === state.lo && +b.dataset.hi === state.hi));
+    last12Btn?.setAttribute("aria-pressed", state.lo === L12[0] && state.hi === L12[1]);
   }
   addEventListener("resize", renderTime);
 
