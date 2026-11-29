@@ -8,6 +8,7 @@
   --bb-t2023: #121614; --bb-t2024: #ffffff; --bb-t2025: #ffffff; --bb-t2026: #ffffff;  /* il numero dentro un segno con più episodi */
   --bb-m0: #f1f2ee; --bb-m1: #e2e5df; --bb-m2: #d3d7d0; --bb-m3: #c3c8c0;  /* municipi: nessun episodio, 1-2, 3-7, 8 o più */
   --bb-off: #dfe3dc;  /* le barre dei mesi fuori dal periodo scelto */
+  --bb-edge: #1d2220;  /* i confini dei municipi nella carta piccola: grigio scurissimo (chiaro col tema scuro, dove il nero sparirebbe) */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -15,6 +16,7 @@
     --bb-t2023: #ffffff; --bb-t2024: #0e1110; --bb-t2025: #0e1110; --bb-t2026: #0e1110;
     --bb-m0: #161a18; --bb-m1: #1f2421; --bb-m2: #29302c; --bb-m3: #343b37;
     --bb-off: #2b312e;
+    --bb-edge: #9aa19c;
   }
 }
 :root[data-theme="dark"] {
@@ -22,6 +24,7 @@
   --bb-t2023: #ffffff; --bb-t2024: #0e1110; --bb-t2025: #0e1110; --bb-t2026: #0e1110;
   --bb-m0: #161a18; --bb-m1: #1f2421; --bb-m2: #29302c; --bb-m3: #343b37;
   --bb-off: #2b312e;
+  --bb-edge: #9aa19c;
 }
 
 /* ── la testata della sezione: titolo a sinistra, il contatore degli episodi a destra (segue i filtri) ── */
@@ -211,8 +214,10 @@
 .bb-ch-legend i { width: 11px; height: 11px; background: var(--c); box-shadow: inset 0 0 0 1px var(--rule); }
 .bb-ch-grid svg { display: block; width: 100%; height: auto; overflow: visible; }
 .bb-ch-grid svg text { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
-.bb-chm path { stroke: var(--bg); stroke-linejoin: round; }
-.bb-chm:hover path, .bb-chm:focus-visible path { stroke: var(--ink); }
+/* i confini: 1px sullo schermo a qualunque larghezza della carta (non-scaling-stroke vince sullo stroke-width che bombe.js
+   scala col viewBox); al passaggio il municipio si contorna più spesso */
+.bb-chm path { stroke: var(--bb-edge); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.bb-chm:hover path, .bb-chm:focus-visible path { stroke: var(--ink); stroke-width: 2.5px; }
 .bb-chm:focus { outline: none; }
 .bb-chlab { fill: var(--ink); text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: var(--bg); stroke-linejoin: round; }
 .bb-chlab .bb-n { font-weight: 700; }
