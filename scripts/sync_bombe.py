@@ -8,8 +8,9 @@ il lavoro non ancora salvato là non arriva qui.
 
 - bombe-a-roma/data/{episodi,provincia,episodes-en,provincia-en}.{json,csv}  ->  data/bombe/
 - bombe-a-roma/municipi.json                                                  ->  data/bombe/municipi.json
-- la data fino a cui arriva la raccolta (<span id="upd"> nelle due pagine)  ->  <span id="bb-upd"> in
-  approfondimenti/bombe-a-roma.html e nel gemello inglese
+- la data fino a cui arriva la raccolta (<span id="upd" data-date="AAAA-MM-GG"> nelle due pagine)  ->  <span id="bb-upd">
+  in approfondimenti/bombe-a-roma.html e nel gemello inglese, testo e data-date: bombe.js fa arrivare la linea del tempo
+  fino a quella data, o all'ultimo episodio se è più recente
 
 Avvisa se l'elenco «Approfondimenti» della pagina originale (articoli e documenti) non è più quello della sezione «Da leggere»:
 quello si copia a mano. Dopo, python3 scripts/build_seo.py riscrive la sintesi <noscript>, llms.txt e le date.
@@ -53,15 +54,17 @@ def main():
         print(f"{'=' if old == b else '*'} data/bombe/{dest.name}")
     for orig, page in PAGES.items():
         s = show(src, a.ref, orig).decode("utf-8")
-        m = re.search(r'id="upd">([^<]*)<', s)
+        m = re.search(r'<span id="upd"([^>]*)>([^<]*)<', s)
         if not m:
             raise SystemExit(f"bombe-a-roma/{orig}: non trovo <span id=\"upd\">")
+        iso = re.search(r'data-date="(\d{4}-\d{2}-\d{2})"', m.group(1))
+        attr = f' data-date="{iso.group(1)}"' if iso else ""
         p = ROOT / page
         t = p.read_text(encoding="utf-8")
-        t2 = re.sub(r'(<span id="bb-upd">)[^<]*(</span>)', rf"\g<1>{m.group(1)}\g<2>", t)
+        t2 = re.sub(r'<span id="bb-upd"[^>]*>[^<]*</span>', f'<span id="bb-upd"{attr}>{m.group(2)}</span>', t)
         if t2 != t:
             p.write_text(t2, encoding="utf-8")
-        print(f"{'*' if t2 != t else '='} {page}: raccolta fino al {m.group(1)}")
+        print(f"{'*' if t2 != t else '='} {page}: raccolta fino al {m.group(2)}{attr}")
         theirs = re.findall(r'<a class="rd" href="([^"]+)"', s)
         ours = re.findall(r'<a class="bb-rd" href="([^"]+)"', t2)
         if theirs != ours:
