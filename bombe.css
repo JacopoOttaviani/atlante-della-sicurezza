@@ -154,6 +154,14 @@
 .bb-provtoggle button { border-top: 1px solid var(--rule) !important; }
 .bb-provico { width: 20px; height: 18px; flex: none; color: var(--ink); }
 .bb-provtoggle button[aria-pressed="false"] .bb-provico { color: var(--muted); opacity: 0.6; }
+/* «Negli ultimi 12 mesi» in cima allo stesso blocco: un calendario con «12» nel colore dell'anno più recente */
+.bb .maplibregl-ctrl-top-right .maplibregl-ctrl.bb-lasttoggle { border-bottom: 0; border-radius: 2px 2px 0 0 !important; }
+.bb .maplibregl-ctrl-top-right .maplibregl-ctrl.bb-lasttoggle + .bb-cltoggle { margin-top: 0; border-top: 0; border-radius: 0 !important; }
+.bb .maplibregl-ctrl-top-right .maplibregl-ctrl.bb-lasttoggle + .bb-cltoggle:not(:has(+ .bb-provtoggle)) { border-radius: 0 0 2px 2px !important; }
+.bb-lasttoggle + .bb-cltoggle button { border-top: 1px solid var(--rule) !important; }
+.bb-lastico { width: 20px; height: 18px; flex: none; color: var(--ink); }
+.bb-lastico text { font: 700 8.4px/1 var(--font-display); fill: var(--bb-y2026); }
+.bb-lasttoggle button[aria-pressed="false"] .bb-lastico { color: var(--muted); opacity: 0.6; }
 .bb-zoomreset button { display: grid !important; place-items: center; }
 .bb-zoomreset svg { width: 17px; height: 17px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bb-zoomreset circle { fill: var(--ink); stroke: none; }
