@@ -879,6 +879,7 @@ Delitti denunciati ogni 100.000 residenti e posizione tra i capoluoghi: misurano
 - [data/cautelari.json]({SITE}data/cautelari.json): persone detenute a fine anno per posizione giuridica (Italia e regioni, per cittadinanza e sesso), misure cautelari disposte ed esiti, domande e ordinanze di riparazione per ingiusta detenzione per distretto di Corte d’appello, procedimenti disciplinari.
 - [data/istituti.json]({SITE}data/istituti.json): persone presenti e capienza regolamentare per istituto penitenziario a fine mese dal 2019, posti regolarmente disponibili per istituto, morti in carcere per causa (dal 1992) e per istituto (2025), con i conteggi dei suicidi di Ministero, Garante nazionale, Ristretti Orizzonti e Antigone.
 - [data/giustizia.json]({SITE}data/giustizia.json): procedimenti penali con autore noto sopravvenuti, definiti e pendenti per fase (procura, GIP/GUP, tribunale, Corte d’appello, Cassazione), durata media e prescrizioni, per distretto e per i 140 tribunali, 2014-2025, con il tribunale di ogni comune.
+- [data/bombe/episodi.json]({SITE}data/bombe/episodi.json): bombe carta e ordigni esplosi contro un bersaglio a Roma dal 2023, uno per episodio raccontato dalla stampa, con data, luogo, coordinate e loro precisione, bersaglio, ordigno, feriti e morti e gli articoli usati; [data/bombe/provincia.json]({SITE}data/bombe/provincia.json) per gli altri comuni della provincia di Roma. Anche in CSV e in inglese (episodes-en, provincia-en).
 - [data/esecuzione.json]({SITE}data/esecuzione.json): persone in misura alternativa alla detenzione, in messa alla prova e in altre misure seguite dagli uffici di esecuzione penale esterna (Italia e regioni, 2014-2025), ingressi in carcere dalla libertà (1991-2025), misure concesse e revocate dai tribunali di sorveglianza (2020-2025).
 - [Codice e script dei dati su GitHub](https://github.com/JacopoOttaviani/atlante-della-sicurezza): chiunque può rifare i conti.
 
@@ -897,6 +898,7 @@ Delitti denunciati ogni 100.000 residenti e posizione tra i capoluoghi: misurano
 - Ministero della Giustizia, Direzione generale di statistica e analisi organizzativa (datiestatistiche.giustizia.it): procedimenti penali per ufficio, durate, prescrizioni, provvedimenti di sorveglianza; Giustizia Map, uffici giudiziari competenti per comune. Uso non commerciale con citazione della fonte
 - Ministero della Giustizia, Dipartimento per la giustizia minorile e di comunità: adulti in area penale esterna (persone in carico agli UEPE); ingressi in carcere dalla libertà
 - Garante nazionale dei diritti delle persone private della libertà personale, report analitici sui posti disponibili e report sui decessi in carcere, su dati del DAP; Ristretti Orizzonti, dossier «Morire di carcere»; Antigone, rapporti sulle condizioni di detenzione
+- Articoli di cronaca citati episodio per episodio (RomaToday, Il Messaggero, Il Post e altre testate) per le bombe a Roma; indirizzi geocodificati con OpenStreetMap
 
 ## Autore
 
@@ -1010,6 +1012,19 @@ def deep_facts():
         out["fuori-dal-carcere"] = (
             f"A fine {last} erano in affidamento in prova, in detenzione domiciliare o in semilibertà {nf0(alt)} persone, contro {nf0(pr)} in carcere: {js_round(100 * alt / pr)} ogni 100. Altre {nf0(u['map'][-1])} erano in messa alla prova, che sospende il processo e non è una condanna.",
             f"At the end of {last}, {en0(alt)} people were on probation, in home detention or in semi-liberty, against {en0(pr)} in prison: {js_round(100 * alt / pr)} for every 100. Another {en0(u['map'][-1])} were on probation before trial, which suspends the trial and is not a conviction.",
+        )
+    # le bombe a Roma: gli episodi di Roma per anno; la data fino a cui arriva la raccolta è quella scritta nella pagina
+    # (<span id="bb-upd">), che riscrive scripts/sync_bombe.py
+    B = load_json("bombe/episodi.json")
+    if B:
+        by = {}
+        for d in B:
+            by[int(d["data"][:4])] = by.get(int(d["data"][:4]), 0) + 1
+        y0, y1 = min(by), max(by)
+        upd = lambda rel: re.search(r'<span id="bb-upd">([^<]*)</span>', (ROOT / rel).read_text(encoding="utf-8")).group(1)  # noqa: E731
+        out["bombe-a-roma"] = (
+            f"Dal 1° gennaio {y0} al {upd('approfondimenti/bombe-a-roma.html')} la stampa ha raccontato {nf0(len(B))} episodi di bombe carta, grossi petardi e ordigni artigianali fatti esplodere contro un bersaglio a Roma: {by[y0]} nel {y0}, {by[y1]} nel {y1}. Sono solo gli episodi finiti in un articolo, e non tutti hanno la stessa matrice.",
+            f"From 1 January {y0} to {upd('en/approfondimenti/bombe-a-roma.html')}, the press reported {en0(len(B))} episodes of paper bombs, large firecrackers and homemade explosive devices set off against a target in Rome: {by[y0]} in {y0}, {by[y1]} in {y1}. These are only the episodes that made it into an article, and not every device has the same origin.",
         )
     return out
 
