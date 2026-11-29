@@ -1021,7 +1021,7 @@ def deep_facts():
         for d in B:
             by[int(d["data"][:4])] = by.get(int(d["data"][:4]), 0) + 1
         y0, y1 = min(by), max(by)
-        upd = lambda rel: re.search(r'<span id="bb-upd">([^<]*)</span>', (ROOT / rel).read_text(encoding="utf-8")).group(1)  # noqa: E731
+        upd = lambda rel: re.search(r'<span id="bb-upd"[^>]*>([^<]*)</span>', (ROOT / rel).read_text(encoding="utf-8")).group(1)  # noqa: E731
         out["bombe-a-roma"] = (
             f"Dal 1° gennaio {y0} al {upd('approfondimenti/bombe-a-roma.html')} la stampa ha raccontato {nf0(len(B))} episodi di bombe carta, grossi petardi e ordigni artigianali fatti esplodere contro un bersaglio a Roma: {by[y0]} nel {y0}, {by[y1]} nel {y1}. Sono solo gli episodi finiti in un articolo, e non tutti hanno la stessa matrice.",
             f"From 1 January {y0} to {upd('en/approfondimenti/bombe-a-roma.html')}, the press reported {en0(len(B))} episodes of paper bombs, large firecrackers and homemade explosive devices set off against a target in Rome: {by[y0]} in {y0}, {by[y1]} in {y1}. These are only the episodes that made it into an article, and not every device has the same origin.",

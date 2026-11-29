@@ -2,8 +2,12 @@
    e i grafici di bombe.js, nei colori e nei caratteri dell'atlante. Si carica dopo vc.css; ogni classe comincia con bb-.
    Gli anni sono una scala dell'inchiostro, dal grigio chiaro del 2023 al nero del 2026 (al contrario col tema scuro):
    l'oro resta alle impennate, il rosso e il blu agli aumenti e ai cali. I municipi della carta piccola stanno tutti sotto
-   il grigio più chiaro degli anni, così ogni punto si legge su ogni municipio. */
+   il grigio più chiaro degli anni, così ogni punto si legge su ogni municipio.
+   bombe.js ricalcola i colori degli anni dagli estremi --bb-lo e --bb-hi (e il numero dentro i segni da --bb-tlo e --bb-thi)
+   per quanti anni ci sono nella linea del tempo; i valori qui sotto sono quelli dei quattro anni dal 2023 al 2026, e restano
+   se lo script non arriva a riscriverli. */
 :root {
+  --bb-lo: #9aa19b; --bb-hi: #121614; --bb-tlo: #121614; --bb-thi: #ffffff;
   --bb-y2023: #9aa19b; --bb-y2024: #6d756f; --bb-y2025: #424944; --bb-y2026: #121614;
   --bb-t2023: #121614; --bb-t2024: #ffffff; --bb-t2025: #ffffff; --bb-t2026: #ffffff;  /* il numero dentro un segno con più episodi */
   --bb-m0: #f1f2ee; --bb-m1: #e2e5df; --bb-m2: #d3d7d0; --bb-m3: #c3c8c0;  /* municipi: nessun episodio, 1-2, 3-7, 8 o più */
@@ -12,6 +16,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --bb-lo: #59605b; --bb-hi: #eef0ec; --bb-tlo: #ffffff; --bb-thi: #0e1110;
     --bb-y2023: #59605b; --bb-y2024: #848b86; --bb-y2025: #b4bbb6; --bb-y2026: #eef0ec;
     --bb-t2023: #ffffff; --bb-t2024: #0e1110; --bb-t2025: #0e1110; --bb-t2026: #0e1110;
     --bb-m0: #161a18; --bb-m1: #1f2421; --bb-m2: #29302c; --bb-m3: #343b37;
@@ -20,6 +25,7 @@
   }
 }
 :root[data-theme="dark"] {
+  --bb-lo: #59605b; --bb-hi: #eef0ec; --bb-tlo: #ffffff; --bb-thi: #0e1110;
   --bb-y2023: #59605b; --bb-y2024: #848b86; --bb-y2025: #b4bbb6; --bb-y2026: #eef0ec;
   --bb-t2023: #ffffff; --bb-t2024: #0e1110; --bb-t2025: #0e1110; --bb-t2026: #0e1110;
   --bb-m0: #161a18; --bb-m1: #1f2421; --bb-m2: #29302c; --bb-m3: #343b37;
@@ -160,7 +166,7 @@
 .bb .maplibregl-ctrl-top-right .maplibregl-ctrl.bb-lasttoggle + .bb-cltoggle:not(:has(+ .bb-provtoggle)) { border-radius: 0 0 2px 2px !important; }
 .bb-lasttoggle + .bb-cltoggle button { border-top: 1px solid var(--rule) !important; }
 .bb-lastico { width: 20px; height: 18px; flex: none; color: var(--ink); }
-.bb-lastico text { font: 700 8.4px/1 var(--font-display); fill: var(--bb-y2026); }
+.bb-lastico text { font: 700 8.4px/1 var(--font-display); fill: var(--yl, var(--bb-hi)); }  /* --yl: il colore dell'anno più recente, da bombe.js */
 .bb-lasttoggle button[aria-pressed="false"] .bb-lastico { color: var(--muted); opacity: 0.6; }
 .bb-zoomreset button { display: grid !important; place-items: center; }
 .bb-zoomreset svg { width: 17px; height: 17px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

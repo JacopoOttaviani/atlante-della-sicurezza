@@ -8,7 +8,7 @@
   if (!root) return;
   const $ = id => document.getElementById(id);
   const DATA = root.dataset.bb || "../data/bombe/";
-  const YEARS = [2023, 2024, 2025, 2026];
+  const YEARS = [];  // dal 2023 all'anno in cui finisce la linea del tempo: si riempie quando arrivano i dati (vedi «months» sotto)
   const CATS = ["Negozio o locale", "Palazzo o androne", "Abitazione privata", "Auto", "Sede politica, sociale o religiosa", "Istituzioni", "Altro"];
   /* lingua: <html lang> sceglie le frasi e i dati; la pagina inglese legge l'edizione inglese dei dati e la riporta sugli
      stessi campi. Categorie e precisione restano codici italiani dentro lo script. */
@@ -96,7 +96,7 @@
     ordigno: d.device, ordigni: d.devices, feriti: d.injured, morti: d.killed, sintesi: d.summary,
     fonti: d.sources.map(f => ({ testata: f.outlet, titolo: f.title, data: f.date, url: f.url })) });
   const MESI = T.months, MES = T.mon, GIORNI = T.days, PREC = T.prec;
-  const col = y => `var(--bb-y${y})`;
+  const col = y => `var(--bb-y${y}, var(--ink-2))`;  // un anno senza colore resta grigio invece di sparire
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmtDate = (iso, long) => {
     const [y, m, d] = iso.split("-").map(Number);
@@ -123,15 +123,28 @@
   } catch (e) {}
   data.forEach(d => { d.anno = +d.data.slice(0, 4); });
 
-  /* i mesi da gennaio 2023 a quello dell'episodio più recente: il filtro del periodo lavora sul loro indice */
-  const lastMonth = data.reduce((m, d) => d.data.slice(0, 7) > m ? d.data.slice(0, 7) : m, "2023-01");
+  /* i mesi da gennaio 2023 al più recente tra la data di aggiornamento (data-date di #bb-upd) e l'ultimo episodio: il filtro
+     del periodo lavora sul loro indice, e YEARS li segue, così un episodio del dicembre 2026 o del 2027 compare invece di
+     restare nascosto (come in 05a1a41 del progetto originale). */
+  const updISO = $("bb-upd")?.dataset.date || "";
+  const END = [updISO.slice(0, 7), ...data.map(d => d.data.slice(0, 7))].filter(s => /^\d{4}-\d{2}$/.test(s)).sort().pop();
+  const [endY, endM] = END.split("-").map(Number);
   const months = [];
-  for (let y = YEARS[0]; y <= YEARS[YEARS.length - 1]; y++) for (let m = 1; m <= 12; m++) {
-    const k = `${y}-${String(m).padStart(2, "0")}`;
-    if (k > lastMonth) break;
-    months.push(k);
+  for (let y = 2023; y <= endY; y++) {
+    YEARS.push(y);
+    for (let m = 1; m <= (y === endY ? endM : 12); m++) months.push(`${y}-${String(m).padStart(2, "0")}`);
   }
-  const LAST = months.length - 1;
+  const LAST = months.length - 1, LASTY = endY;
+  /* la scala degli anni si allunga con loro: dal grigio chiaro del primo (--bb-lo) al nero dell'ultimo (--bb-hi), al contrario
+     col tema scuro, a passi uguali; il numero dentro un segno è chiaro sui grigi scuri. Con i quattro anni dal 2023 al 2026
+     sono gli stessi colori di bombe.css; un quinto anno li ridistribuisce, invece di chiedere un colore più scuro del nero. */
+  YEARS.forEach((y, i) => {
+    const f = YEARS.length > 1 ? i / (YEARS.length - 1) : 1;
+    document.documentElement.style.setProperty(`--bb-y${y}`, `color-mix(in srgb, var(--bb-hi) ${(100 * f).toFixed(1)}%, var(--bb-lo))`);
+    document.documentElement.style.setProperty(`--bb-t${y}`, f > 0.3 ? "var(--bb-thi)" : "var(--bb-tlo)");
+  });
+  const lgYears = root.querySelector(".bb-lg-years");  // la legenda della mappa elenca gli anni della linea del tempo
+  if (lgYears) lgYears.innerHTML = YEARS.map(y => `<i style="--c:${col(y)}"></i>${y}`).join(" ");
   data.forEach(d => { d.mi = months.indexOf(d.data.slice(0, 7)); });
 
   const state = { lo: 0, hi: LAST, cats: new Set(CATS), cluster: true, prov: /[?&]provincia=1\b/.test(location.search) && data.some(d => d.prov) };
@@ -277,7 +290,7 @@
     btn.type = "button"; btn.className = "bb-clb";
     const n = p.n, size = Math.round(Math.min(58, 24 + 7 * Math.sqrt(n)));
     let acc = 0;
-    const stops = YEARS.filter(y => p["y" + y]).map(y => { const a = acc; acc += p["y" + y] / n * 100; return `var(--bb-y${y}) ${a.toFixed(1)}% ${acc.toFixed(1)}%`; });
+    const stops = YEARS.filter(y => p["y" + y]).map(y => { const a = acc; acc += p["y" + y] / n * 100; return `${col(y)} ${a.toFixed(1)}% ${acc.toFixed(1)}%`; });
     btn.innerHTML = `<span class="bb-cl" style="--s:${size}px;background:conic-gradient(${stops.join(",")})"><b>${n}</b></span>`;
     const byYear = YEARS.slice().reverse().filter(y => p["y" + y]).map(y => `${y}: ${p["y" + y]}`).join(" · ");
     const m = new maplibregl.Marker({ element: btn }).setLngLat(coords);
@@ -329,7 +342,7 @@
     onAdd() {
       const c = document.createElement("div");
       c.className = "maplibregl-ctrl maplibregl-ctrl-group bb-cltoggle bb-lasttoggle";
-      c.innerHTML = `<button type="button" aria-pressed="false" title="${T.last12Title}"><svg class="bb-lastico" viewBox="0 0 20 18" aria-hidden="true"><rect x="1.6" y="2.6" width="16.8" height="14.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M1.6 6.9h16.8" stroke="currentColor" stroke-width="1.8"/><path d="M6 .9v3.4M14 .9v3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><text x="10" y="15.3" text-anchor="middle">12</text></svg>${T.last12}</button>`;
+      c.innerHTML = `<button type="button" aria-pressed="false" title="${T.last12Title}"><svg class="bb-lastico" viewBox="0 0 20 18" aria-hidden="true" style="--yl:${col(LASTY)}"><rect x="1.6" y="2.6" width="16.8" height="14.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M1.6 6.9h16.8" stroke="currentColor" stroke-width="1.8"/><path d="M6 .9v3.4M14 .9v3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><text x="10" y="15.3" text-anchor="middle">12</text></svg>${T.last12}</button>`;
       last12Btn = c.querySelector("button");
       last12Btn.addEventListener("click", () => {
         stopPlay();
@@ -412,8 +425,7 @@
   [loIn, hiIn].forEach(i => { i.max = LAST; });
   const TW = 16, HB = 62;  // larghezza della maniglia (il suo centro va da TW/2 a larghezza-TW/2), altezza delle barre
   const monthName = i => { const [y, m] = months[i].split("-").map(Number); return `${MESI[m - 1]} ${y}`; };
-  const yLast = YEARS[YEARS.length - 1];
-  const PRESETS = [[T.all, 0, LAST], ...YEARS.map(y => [String(y), months.indexOf(`${y}-01`), y === yLast ? LAST : months.indexOf(`${y}-12`)]), [T.last6, LAST - 5, LAST]];
+  const PRESETS = [[T.all, 0, LAST], ...YEARS.map(y => [String(y), months.indexOf(`${y}-01`), y === LASTY ? LAST : months.indexOf(`${y}-12`)]), [T.last6, LAST - 5, LAST]];
   const presetsEl = $("bb-tf-presets");
   PRESETS.forEach(([label, lo, hi]) => {
     const b = document.createElement("button");
@@ -573,7 +585,6 @@
   const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
   const epN = n => `${n} ${n === 1 ? T.one : T.many}`;
   const qName = q => q === "Tuscolano (Don Bosco)" ? "Don Bosco" : q.replace(/\s*\(.*\)$/, "");
-  const LASTY = YEARS[YEARS.length - 1];
   const upd = ($("bb-upd")?.textContent || "").trim();
   // «Ultimi 12 mesi» (sel "12") conta gli episodi degli stessi dodici mesi del tasto sulla mappa, L12; per le barre impilate
   // restano divisi per anno, con le chiavi "w2025", "w2026"…, mentre le scale restano quelle di tutti gli anni
@@ -613,7 +624,7 @@
   };
 
   const yb = $("bb-ch-years");
-  const CAL = '<svg class="bb-lastico" viewBox="0 0 20 18" aria-hidden="true"><rect x="1.6" y="2.6" width="16.8" height="14.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M1.6 6.9h16.8" stroke="currentColor" stroke-width="1.8"/><path d="M6 .9v3.4M14 .9v3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><text x="10" y="15.3" text-anchor="middle">12</text></svg>';
+  const CAL = `<svg class="bb-lastico" viewBox="0 0 20 18" aria-hidden="true" style="--yl:${col(LASTY)}"><rect x="1.6" y="2.6" width="16.8" height="14.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M1.6 6.9h16.8" stroke="currentColor" stroke-width="1.8"/><path d="M6 .9v3.4M14 .9v3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><text x="10" y="15.3" text-anchor="middle">12</text></svg>`;
   yb.innerHTML = [["all", T.chAll, cityData.length], ...YEARS.map(y => [String(y), String(y), perYear[y] || 0]), ["12", T.chLast12, YEARS.reduce((s, y) => s + (perYear["w" + y] || 0), 0)]]
     .map(([k, l, n]) => `<button type="button" class="bb-ych" data-y="${k}" aria-pressed="${k === "all"}">${k === "all" ? "" : k === "12" ? CAL : `<span class="bb-sw" style="--c:${col(k)}"></span>`}${l} <span class="bb-n">${n}</span></button>`).join("");
   yb.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; sel = b.dataset.y; render(); });
