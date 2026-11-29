@@ -827,6 +827,8 @@
       const f = FASE[el.dataset.dd];
       if (f) el.insertAdjacentHTML("afterbegin", `<span class="dd-fase"><span>${L("Fase", "Stage")}</span> ${L(...f)}</span>`);
       else if (el.dataset.dd === "rimpatri") el.insertAdjacentHTML("afterbegin", `<span class="dd-fase">${L("Fuori dal percorso penale", "Outside criminal justice")}</span>`);
+      // le bombe a Roma vengono dalla cronaca, non da una fase del percorso penale
+      else if (el.dataset.dd === "bombe") el.insertAdjacentHTML("afterbegin", `<span class="dd-fase">${L("Dalla cronaca", "From the news")}</span>`);
     });
   }
 
@@ -889,6 +891,13 @@
       fill("processi", EN ? `${days(D[L])} days` : `${days(D[L])} giorni`, EN
         ? `average length of a first-instance trial closed in ${G.meta.last} before a single judge; ${days(D[0])} days in ${Yg[0]}`
         : `la durata media di un processo di primo grado chiuso nel ${G.meta.last} davanti al giudice monocratico; ${days(D[0])} giorni nel ${Yg[0]}`);
+    }
+    if (BOMBE && BOMBE.length) {
+      const by = {}; BOMBE.forEach((d) => { const y = +d.data.slice(0, 4); by[y] = (by[y] || 0) + 1; });
+      const ys = Object.keys(by).map(Number).sort(), y0 = ys[0], y1 = ys[ys.length - 1];
+      fill("bombe", EN ? `${nf0.format(BOMBE.length)} episodes` : `${nf0.format(BOMBE.length)} episodi`, EN
+        ? `paper bombs and explosive devices set off in Rome since ${y0} and reported in the press: ${by[y1]} in ${y1}, ${by[y0]} in ${y0}`
+        : `bombe carta e ordigni esplosi a Roma dal ${y0} e raccontati dalla stampa: ${by[y1]} nel ${y1}, ${by[y0]} nel ${y0}`);
     }
     if (ESEC) {
       const E = ESEC, L = E.meta.years.length - 1, r = Math.round((100 * altOf(E.uepe.italia, L)) / E.carcere.italia[L]);
@@ -4309,6 +4318,22 @@
 
   // ------------------------------------------------------------------ fuori dal carcere (misure alternative e messa alla prova)
 
+  // Le bombe a Roma: la mappa ha il suo script (bombe.js); qui servono solo gli episodi di Roma per la cifra della scheda,
+  // e la fonte per l'elenco completo del progetto
+  let BOMBE = null;
+  async function loadBombe() {
+    try {
+      const r = await fetch(ROOT + "data/bombe/episodi.json");
+      if (!r.ok) throw new Error(r.status);
+      BOMBE = await r.json();
+      addSources([{ id: "data/bombe/episodi.json", label: "Articoli di cronaca citati episodio per episodio (RomaToday, Il Messaggero, Il Post e altre testate) per le bombe carta e gli ordigni esplosi a Roma e in provincia dal 2023; indirizzi geocodificati con OpenStreetMap",
+        en: "News articles cited episode by episode (RomaToday, Il Messaggero, Il Post and other outlets) for the paper bombs and explosive devices set off in Rome and its province since 2023; addresses geocoded with OpenStreetMap" }], "bombe");
+      renderDeepCards();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
   let ESEC = null;
   async function loadEsecuzione() {
     try {
@@ -5200,6 +5225,7 @@
       if (has("ist-facts") || $('[data-dd="istituti"]') || allSources) loads.push(loadIstituti());
       if (has("proc-facts") || $('[data-dd="processi"]') || allSources) loads.push(loadProcessi());
       if (has("es-facts") || $('[data-dd="esecuzione"]') || allSources) loads.push(loadEsecuzione());
+      if ($('[data-dd="bombe"]') || allSources) loads.push(loadBombe());
       if (allSources) QINDEX.forEach((id) => loadQuart(id));
       // L'indirizzo dice quale scheda è aperta: si legge all'apertura e a ogni cambio (tasto indietro, link #roma, un
       // indirizzo scritto a mano). Le maiuscole non contano (#ROMA). Un indirizzo che non è una scheda chiude quella aperta.

@@ -14,6 +14,9 @@ qui sotto. Luoghi e oggetti, nessun volto: accanto a titoli su stranieri in carc
 riconoscibile sembrerebbe indicata come esempio.
 «lift» schiarisce i notturni prima del filtro (gamma), che con il contrasto a 1.5 altrimenti diventano neri.
 
+La scheda delle bombe a Roma non ha una foto: è la carta dei municipi di Roma (data/bombe/municipi.json, confini da
+OpenStreetMap) con un punto per episodio (data/bombe/episodi.json), disegnata qui e passata nello stesso filtro.
+
 Uso:  python3 scripts/make_dd_shots.py          (scarica le foto da images.unsplash.com e riscrive img/dd/)
       python3 scripts/make_dd_shots.py minori   (solo le chiavi indicate, le altre foto restano come sono)
 """
@@ -60,8 +63,42 @@ def tone(im, lift):
     return g.filter(ImageFilter.GaussianBlur(0.5))      # blur(0.3px), a circa due pixel del file per pixel CSS
 
 
+def draw_bombe():
+    """I 15 municipi di Roma, con un punto nero per ogni episodio della mappa delle bombe, inquadrati sui punti in 2:1."""
+    import json
+    from PIL import ImageDraw
+    geo = json.loads((ROOT / "data/bombe/municipi.json").read_text(encoding="utf-8"))
+    eps = json.loads((ROOT / "data/bombe/episodi.json").read_text(encoding="utf-8"))
+    P = geo["proj"]
+    xy = lambda lon, lat: (P["pad"] + (lon - P["minlon"]) * P["c"] * P["k"], P["pad"] + (P["maxlat"] - lat) * P["k"])  # noqa: E731
+    pts = [xy(d["lon"], d["lat"]) for d in eps]
+    cx = sorted(x for x, _ in pts)[len(pts) // 2]
+    cy = sorted(y for _, y in pts)[len(pts) // 2]
+    fw = 470                                   # larghezza inquadrata, in unità di municipi.json (la carta è larga 560)
+    S = 2 * W / fw                             # disegno al doppio, poi riduco
+    x0, y0 = cx - fw / 2, cy - fw / 4
+    T = lambda x, y: ((x - x0) * S, (y - y0) * S)  # noqa: E731
+    im = Image.new("RGB", (2 * W, 2 * H), (120, 120, 120))
+    dr = ImageDraw.Draw(im)
+    for m in geo["municipi"].values():
+        for ring in m["d"].split("M")[1:]:
+            ring = ring.replace("Z", "")
+            poly = [T(*map(float, c.split(","))) for c in ring.split("L") if c]
+            dr.polygon(poly, fill=(226, 226, 226), outline=(60, 60, 60), width=3)
+    r = 9
+    for x, y in pts:
+        X, Y = T(x, y)
+        dr.ellipse((X - r - 4, Y - r - 4, X + r + 4, Y + r + 4), fill=(255, 255, 255))
+        dr.ellipse((X - r, Y - r, X + r, Y + r), fill=(15, 15, 15))
+    return im.resize((W, H), Image.LANCZOS)
+
+
 def main(keys):
     OUT.mkdir(parents=True, exist_ok=True)
+    if not keys or "bombe" in keys:
+        dest = OUT / "bombe.jpg"
+        tone(draw_bombe(), 1.0).save(dest, quality=70, optimize=True, progressive=True)
+        print(f"{dest.relative_to(ROOT)}  {dest.stat().st_size // 1024} KB  disegnata da data/bombe/")
     for key, (file, page, author, fx, fy, lift) in SHOTS.items():
         if keys and key not in keys:
             continue

@@ -1396,7 +1396,7 @@ details.dd-method .method { padding: 8px 0 6px; }
     linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.07) 50%, rgba(255, 255, 255, 0) 100%),
     repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0 1px, rgba(0, 0, 0, 0) 1px 3px);
 }
-.dd-card:is([data-dd="carceri"], [data-dd="rimpatri"], [data-dd="percezione"], [data-dd="autori"], [data-dd="minori"], [data-dd="cautelari"], [data-dd="istituti"], [data-dd="processi"], [data-dd="esecuzione"])::before {
+.dd-card:is([data-dd="carceri"], [data-dd="rimpatri"], [data-dd="percezione"], [data-dd="autori"], [data-dd="minori"], [data-dd="cautelari"], [data-dd="istituti"], [data-dd="processi"], [data-dd="esecuzione"], [data-dd="bombe"])::before {
   content: "";
   flex: none;
   margin: -18px -20px 4px;
@@ -1417,6 +1417,7 @@ details.dd-method .method { padding: 8px 0 6px; }
 .dd-card[data-dd="istituti"]::before   { background-image: var(--cctv), url("img/dd/istituti.jpg"); }
 .dd-card[data-dd="processi"]::before   { background-image: var(--cctv), url("img/dd/processi.jpg"); --shot-pos: 50% 60%; }
 .dd-card[data-dd="esecuzione"]::before { background-image: var(--cctv), url("img/dd/esecuzione.jpg"); }
+.dd-card[data-dd="bombe"]::before      { background-image: var(--cctv), url("img/dd/bombe.jpg"); }
 .dd-card:hover::before, .dd-card:focus-visible::before { animation: dd-roll 4s linear infinite; }
 /* la fase del percorso penale da cui vengono i numeri (la scrive vc.js): sulla foto, in alto a sinistra, come la scritta
    di un monitor; colori fissi, perché la foto è la stessa nei due temi */
@@ -1460,13 +1461,12 @@ details.dd-method .method { padding: 8px 0 6px; }
 @media (max-width: 560px) {
   .dd-card[data-dd]::before { margin: -16px -16px 4px; }
 }
-/* In fondo a ogni approfondimento le schede degli altri otto: quattro per riga, o due sotto i 1180px, così le righe
-   sono piene e non resta un posto vuoto come con tre colonne (3 + 3 + 2). */
-@media (min-width: 1180px) {
-  .dd-more .dd-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (min-width: 561px) and (max-width: 1179px) {
+/* In fondo a ogni approfondimento le schede degli altri nove: tre per riga (3 + 3 + 3), o due sotto i 920px, dove
+   l'ultima, sola nella sua riga, la prende tutta. Con otto schede erano quattro per riga; dal 29 novembre 2026 sono dieci
+   approfondimenti, e quattro colonne lascerebbero una scheda sola (4 + 4 + 1). */
+@media (min-width: 561px) and (max-width: 920px) {
   .dd-more .dd-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .dd-more .dd-cards > .dd-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (min-width: 921px) and (max-width: 1179px) {
   .dd-more .dd-card[data-dd]::before { aspect-ratio: 5 / 2; }
