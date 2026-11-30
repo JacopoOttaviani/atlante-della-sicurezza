@@ -135,14 +135,7 @@
     for (let m = 1; m <= (y === endY ? endM : 12); m++) months.push(`${y}-${String(m).padStart(2, "0")}`);
   }
   const LAST = months.length - 1, LASTY = endY;
-  /* la scala degli anni si allunga con loro: dal grigio chiaro del primo (--bb-lo) al nero dell'ultimo (--bb-hi), al contrario
-     col tema scuro, a passi uguali; il numero dentro un segno è chiaro sui grigi scuri. Con i quattro anni dal 2023 al 2026
-     sono gli stessi colori di bombe.css; un quinto anno li ridistribuisce, invece di chiedere un colore più scuro del nero. */
-  YEARS.forEach((y, i) => {
-    const f = YEARS.length > 1 ? i / (YEARS.length - 1) : 1;
-    document.documentElement.style.setProperty(`--bb-y${y}`, `color-mix(in srgb, var(--bb-hi) ${(100 * f).toFixed(1)}%, var(--bb-lo))`);
-    document.documentElement.style.setProperty(`--bb-t${y}`, f > 0.3 ? "var(--bb-thi)" : "var(--bb-tlo)");
-  });
+  if (!getComputedStyle(document.documentElement).getPropertyValue(`--bb-y${LASTY}`).trim()) console.warn(`bombe.css non ha --bb-y${LASTY} / --bb-t${LASTY}: vanno aggiunti i colori dell'anno`);
   const lgYears = root.querySelector(".bb-lg-years");  // la legenda della mappa elenca gli anni della linea del tempo
   if (lgYears) lgYears.innerHTML = YEARS.map(y => `<i style="--c:${col(y)}"></i>${y}`).join(" ");
   data.forEach(d => { d.mi = months.indexOf(d.data.slice(0, 7)); });
