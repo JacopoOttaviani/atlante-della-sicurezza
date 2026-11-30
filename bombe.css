@@ -1,33 +1,29 @@
 /* Dove esplodono le bombe a Roma (approfondimenti/bombe-a-roma.html e il gemello inglese): la mappa, l'elenco, i filtri
    e i grafici di bombe.js, nei colori e nei caratteri dell'atlante. Si carica dopo vc.css; ogni classe comincia con bb-.
-   Gli anni sono una scala dell'inchiostro, dal grigio chiaro del 2023 al nero del 2026 (al contrario col tema scuro):
-   l'oro resta alle impennate, il rosso e il blu agli aumenti e ai cali. I municipi della carta piccola stanno tutti sotto
-   il grigio più chiaro degli anni, così ogni punto si legge su ogni municipio.
-   bombe.js ricalcola i colori degli anni dagli estremi --bb-lo e --bb-hi (e il numero dentro i segni da --bb-tlo e --bb-thi)
-   per quanti anni ci sono nella linea del tempo; i valori qui sotto sono quelli dei quattro anni dal 2023 al 2026, e restano
-   se lo script non arriva a riscriverli. */
+   Gli anni hanno i colori della mappa originale, la scala «Ambra»: una sola tinta, dall'arancio chiaro del 2023 al bruno
+   del 2027, più chiara verso gli anni recenti col tema scuro, verificata come scala ordinale sulla mappa nei due temi.
+   Il 29 novembre 2026 erano una scala di grigi, per lasciare l'oro alle impennate; il 30 novembre Jacopo ha chiesto i
+   colori, perché sulla base grigia della mappa i grigi non si distinguevano. I municipi della carta piccola restano grigi.
+   Un anno nuovo vuole il suo --bb-yAAAA e --bb-tAAAA (bombe.js avvisa nella console, e intanto lo disegna grigio). */
 :root {
-  --bb-lo: #9aa19b; --bb-hi: #121614; --bb-tlo: #121614; --bb-thi: #ffffff;
-  --bb-y2023: #9aa19b; --bb-y2024: #6d756f; --bb-y2025: #424944; --bb-y2026: #121614;
-  --bb-t2023: #121614; --bb-t2024: #ffffff; --bb-t2025: #ffffff; --bb-t2026: #ffffff;  /* il numero dentro un segno con più episodi */
+  --bb-y2023: #E0943C; --bb-y2024: #C97621; --bb-y2025: #A05812; --bb-y2026: #6E3B09; --bb-y2027: #4F2802;
+  --bb-t2023: #1A1A1A; --bb-t2024: #1A1A1A; --bb-t2025: #FFFFFF; --bb-t2026: #FFFFFF; --bb-t2027: #FFFFFF;  /* il numero dentro un segno con più episodi */
   --bb-m0: #f1f2ee; --bb-m1: #e2e5df; --bb-m2: #d3d7d0; --bb-m3: #c3c8c0;  /* municipi: nessun episodio, 1-2, 3-7, 8 o più */
   --bb-off: #dfe3dc;  /* le barre dei mesi fuori dal periodo scelto */
   --bb-edge: #1d2220;  /* i confini dei municipi nella carta piccola: grigio scurissimo (chiaro col tema scuro, dove il nero sparirebbe) */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bb-lo: #59605b; --bb-hi: #eef0ec; --bb-tlo: #ffffff; --bb-thi: #0e1110;
-    --bb-y2023: #59605b; --bb-y2024: #848b86; --bb-y2025: #b4bbb6; --bb-y2026: #eef0ec;
-    --bb-t2023: #ffffff; --bb-t2024: #0e1110; --bb-t2025: #0e1110; --bb-t2026: #0e1110;
+    --bb-y2023: #7E4A14; --bb-y2024: #B06A1E; --bb-y2025: #E59A45; --bb-y2026: #F7C98F; --bb-y2027: #FFE7C7;  /* col tema scuro i recenti sono i più chiari */
+    --bb-t2023: #FFFFFF; --bb-t2024: #FFFFFF; --bb-t2025: #0e1110; --bb-t2026: #0e1110; --bb-t2027: #0e1110;
     --bb-m0: #161a18; --bb-m1: #1f2421; --bb-m2: #29302c; --bb-m3: #343b37;
     --bb-off: #2b312e;
     --bb-edge: #9aa19c;
   }
 }
 :root[data-theme="dark"] {
-  --bb-lo: #59605b; --bb-hi: #eef0ec; --bb-tlo: #ffffff; --bb-thi: #0e1110;
-  --bb-y2023: #59605b; --bb-y2024: #848b86; --bb-y2025: #b4bbb6; --bb-y2026: #eef0ec;
-  --bb-t2023: #ffffff; --bb-t2024: #0e1110; --bb-t2025: #0e1110; --bb-t2026: #0e1110;
+  --bb-y2023: #7E4A14; --bb-y2024: #B06A1E; --bb-y2025: #E59A45; --bb-y2026: #F7C98F; --bb-y2027: #FFE7C7;
+  --bb-t2023: #FFFFFF; --bb-t2024: #FFFFFF; --bb-t2025: #0e1110; --bb-t2026: #0e1110; --bb-t2027: #0e1110;
   --bb-m0: #161a18; --bb-m1: #1f2421; --bb-m2: #29302c; --bb-m3: #343b37;
   --bb-off: #2b312e;
   --bb-edge: #9aa19c;
@@ -168,7 +164,7 @@
 .bb .maplibregl-ctrl-top-right .maplibregl-ctrl.bb-lasttoggle + .bb-cltoggle:not(:has(+ .bb-provtoggle)) { border-radius: 0 0 2px 2px !important; }
 .bb-lasttoggle + .bb-cltoggle button { border-top: 1px solid var(--rule) !important; }
 .bb-lastico { width: 20px; height: 18px; flex: none; color: var(--ink); }
-.bb-lastico text { font: 700 8.4px/1 var(--font-display); fill: var(--yl, var(--bb-hi)); }  /* --yl: il colore dell'anno più recente, da bombe.js */
+.bb-lastico text { font: 700 8.4px/1 var(--font-display); fill: var(--yl, var(--ink)); }  /* --yl: il colore dell'anno più recente, da bombe.js */
 .bb-lasttoggle button[aria-pressed="false"] .bb-lastico { color: var(--muted); opacity: 0.6; }
 .bb-zoomreset button { display: grid !important; place-items: center; }
 .bb-zoomreset svg { width: 17px; height: 17px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
