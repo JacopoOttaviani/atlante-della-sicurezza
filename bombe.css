@@ -195,7 +195,7 @@
 
 /* ── da leggere: una scheda per articolo o documento (l'immagine di anteprima della testata, la testata, il titolo, la data),
    dal più recente; l'immagine nel grigio dell'atlante, a colori al passaggio ── */
-.bb-reads { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.bb-reads { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }  /* tre per riga, come la pagina originale (sei schede, due righe) */
 .bb-rd { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 12px 14px 12px; background: var(--surface); border: 1px solid var(--rule); border-radius: 2px; color: inherit; text-decoration: none; transition: border-color 0.15s; }
 .bb-rd:hover, .bb-rd:focus-visible { border-color: var(--ink-2); }
 .bb-rd-img { position: relative; display: block; margin: -12px -14px 4px; aspect-ratio: 2 / 1; overflow: hidden; border-bottom: 1px solid var(--rule); border-radius: 1px 1px 0 0;
