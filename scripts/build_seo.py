@@ -696,12 +696,21 @@ def deep_pages():
 # Non conta nemmeno il blocco di Google Analytics in testa, arrivato l'8 novembre 2026 in tutte le pagine insieme.
 # Né la fila di pulsanti con tutti gli approfondimenti sotto il titolo di ognuno (<nav class="dd-nav">), dal 18 ottobre 2026:
 # a dicembre 2026 è stata tolta perché ripeteva «Gli altri approfondimenti» in fondo alla pagina, e come per WhatsApp
-# il pattern resta finché la storia di git la contiene, così togliere un menu non data gli approfondimenti a oggi
+# il pattern resta finché la storia di git la contiene, così togliere un menu non data gli approfondimenti a oggi.
+# Né quella griglia «Gli altri approfondimenti» in fondo (<section class="block dd-more">): ogni approfondimento nuovo ci
+# aggiunge la sua scheda in tutti gli altri, che non per questo sono aggiornati. Fino al 3 dicembre 2026 contava, e la
+# scheda di «Bombe a Roma» aveva datato al 29 novembre gli altri nove (prima ancora, il 24 ottobre, quelle di «Processi»
+# e «Fuori dal carcere»)
 CHROME = re.compile(r'<header class="masthead">.*?</header>|<footer class="colophon">.*?</footer>|\s*<a class="wa".*?</a>|'
                     r'\s*<script>[^<]*logo-draw[^<]*</script>|'
                     r'\s*<!-- Google tag \(gtag\.js\) -->\s*<script async src="https://www\.googletagmanager\.com/gtag/js[^"]*"></script>'
                     r'\s*<script>[^<]*</script>|'
-                    r'\s*<nav class="dd-nav".*?</nav>', re.S)
+                    r'\s*<nav class="dd-nav".*?</nav>|\s*<section class="block dd-more".*?</section>', re.S)
+# Le date che questo script scrive da sé con lastmod, la firma degli approfondimenti («Aggiornato il …», «Updated …») e il
+# dateModified dei dati strutturati, non sono contenuto: se contassero, il commit che le cambia daterebbe la pagina al
+# giorno di quel commit, e al giro dopo la firma andrebbe avanti fino a quel giorno
+DERIVED = re.compile(r'(?:Aggiornato (?:il |l’)|Updated )<time class="dd-date" datetime="[^"]*">[^<]*</time>|'
+                     r'"dateModified": "\d{4}-\d{2}-\d{2}"')
 
 
 def lastmod(rel):
@@ -712,16 +721,21 @@ def lastmod(rel):
     non vuol dire che un approfondimento sia stato aggiornato. Non contano nemmeno i <div> e gli a capo: sono
     l'impaginazione, e una nota spostata in un'altra colonna, con le stesse parole nello stesso ordine, non è un
     aggiornamento. Tutto il resto conta, testo e attributi (un placeholder, una didascalia, un alt). Il 6 novembre 2026,
-    con questa regola, le date di tutte le 133 pagine nella storia di git restavano quelle di prima."""
+    con questa regola, le date di tutte le 133 pagine nella storia di git restavano quelle di prima. Non contano neanche
+    la griglia «Gli altri approfondimenti» in fondo agli approfondimenti e le date che lo script scrive da sé (DERIVED):
+    il 3 dicembre 2026 questo ha riportato 18 approfondimenti, nove per lingua, dal 29 novembre alla data del loro ultimo
+    cambio vero, tra il 21 ottobre e il 6 novembre; nessun'altra delle 136 pagine si è mossa."""
     git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout  # noqa: E731
-    body = lambda t: re.sub(r"\s+", " ", re.sub(r"</?div\b[^>]*>", " ", CHROME.sub("", re.sub(r"\?v=\d+", "", t)))).strip()  # noqa: E731
+    body = lambda t: re.sub(r"\s+", " ", re.sub(r"</?div\b[^>]*>", " ", CHROME.sub("", DERIVED.sub("", re.sub(r"\?v=\d+", "", t))))).strip()  # noqa: E731
     try:
         if git("status", "--porcelain", "--", rel).strip() and \
                 body(git("show", f"HEAD:{rel}")) != body((ROOT / rel).read_text(encoding="utf-8")):
             return date.today().isoformat()
-        # 60 commit all'indietro, non 20: citta/index.html ha avuto 20 commit di soli ?v= e testata dopo l'ultimo cambio di
-        # contenuto (20 ottobre 2026), e con una finestra più corta prendeva la data del commit più vecchio della finestra
-        log = [ln.split() for ln in git("log", "-60", "--format=%H %cs", "--", rel).splitlines() if ln.strip()]
+        # tutta la storia del file, non una finestra fissa (prima 20 commit, poi 60): finita la finestra, la data diventava
+        # quella del commit più vecchio della finestra, e ogni ?v= è un commit in tutte le pagine; il 3 dicembre 2026
+        # l'ultimo cambio vero di Carceri era già 34 commit indietro. Il ciclo si ferma al primo cambio vero, quindi la
+        # storia intera costa qualcosa solo per le pagine ferme da tempo
+        log = [ln.split() for ln in git("log", "--format=%H %cs", "--", rel).splitlines() if ln.strip()]
     except OSError:
         return date.today().isoformat()
     # un file nuovo o appena aggiunto: git show del commit precedente non trova nulla, e conta come cambiato
