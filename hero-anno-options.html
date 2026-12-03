@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Atlante della Sicurezza — anno per anno, chi sale e chi scende</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="vc.css?v=89">
+<style>
+/* ============================================================
+   UNA QUARTA SCHEDA PER IL CAROSELLO DELL'APERTURA
+   Anno per anno, il reato le cui denunce salgono di più e quello
+   le cui denunce scendono di più rispetto all'anno prima.
+   Due forme con gli stessi numeri: gli anni in righe (A) e gli
+   anni in colonne (B). Ogni riquadro ha le misure vere del
+   carosello: 534 x 444 px su un computer (finestra di 1440 px),
+   301 x 240 px su un telefono (375 px).
+   ============================================================ */
+body { padding-block: 40px 96px; }
+.intro { max-width: 70ch; margin: 0 auto 36px; padding-inline: 16px; }
+.intro h1 { font-family: var(--font-body); font-weight: 400; font-size: var(--step-3); line-height: 1.1; margin: 0 0 12px; }
+.intro p { color: var(--ink-2); font-family: var(--font-body); font-size: var(--step-1); margin: 0 0 10px; }
+.opt { max-width: var(--wide); margin: 0 auto 56px; padding-inline: 16px; }
+.opt > h2 { font-size: var(--step-2); font-weight: 800; font-stretch: 112%; letter-spacing: -0.01em; margin: 0 0 4px; display: flex; align-items: baseline; gap: 12px; }
+.opt > h2 b { font-weight: 800; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
+.opt .why { color: var(--ink-2); font-family: var(--font-body); font-size: var(--step-1); max-width: 70ch; margin: 0 0 18px; }
+.frames { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+.frames figure { margin: 0; min-width: 0; }
+.frames figcaption { font-size: 11px; color: var(--muted); margin: 0 0 6px; }
+/* il riquadro del carosello, con le misure fisse della home */
+.frame-d { width: 576px; max-width: 100%; }
+.frame-m { width: 343px; max-width: 100%; }
+.frames .national { height: auto; }
+.frame-d .car-strip { flex: none; height: 444px; min-height: 0; }
+.frame-m .car-strip { flex: none; height: 240px; min-height: 0; }
+.frame-m h3 { font-size: 18px; }
+.frame-m .sub { font-size: 13px; }
+
+/* il grafico */
+.yy text { font-family: var(--font-display); }
+.yy .yr { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.yy .yr.last { fill: var(--ink); font-weight: 700; }
+.yy .nm { fill: var(--ink); }
+.yy .pc { font-weight: 700; font-variant-numeric: tabular-nums; }
+.yy .up .pc { fill: var(--rise); }
+.yy .down .pc { fill: var(--fall); }
+.yy .up rect.bar { fill: var(--rise); }
+.yy .down rect.bar { fill: var(--fall); }
+.yy .base { stroke: var(--ink-2); stroke-width: 1px; }
+.yy .head { fill: var(--muted); font-size: 11px; font-weight: 700; }
+.yy .cv { fill: var(--muted); font-size: 10px; }
+.yy .cell { transition: opacity 0.15s; }
+.yy.hl .cell:not(.on) { opacity: 0.18; }
+.yy .hit { fill: transparent; cursor: default; }
+
+/* la tabella dei numeri */
+.nums { width: 100%; border-collapse: collapse; font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+.nums th, .nums td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: baseline; }
+.nums th { font-size: 11px; color: var(--muted); font-weight: 700; border-bottom-color: var(--rule); }
+.nums td.r, .nums th.r { text-align: right; }
+.nums .up { color: var(--rise); font-weight: 700; }
+.nums .down { color: var(--fall); font-weight: 700; }
+.nums .muted { color: var(--muted); }
+.scroll-x { overflow-x: auto; }
+.notes { max-width: 70ch; font-family: var(--font-body); font-size: var(--step-1); color: var(--ink-2); }
+.notes li { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Anno per anno: il reato che sale di più e quello che scende di più</h1>
+  <p>Una quarta scheda per il carosello dell’apertura, dopo la carta delle città, l’Italia nel tempo e i reati. Per ogni anno dal 2007 al 2024, in rosso il reato le cui denunce ogni 100.000 abitanti sono salite di più rispetto all’anno prima, in blu quello le cui denunce sono scese di più.</p>
+  <p>I numeri sono quelli della home: ISTAT, delitti denunciati dalle forze di polizia, Italia. Contano 16 reati. Restano fuori i sei più rari (omicidi, tentati omicidi, violenze sessuali, usura, rapine in casa e nei negozi), che con poche centinaia di casi l’anno oscillano molto, e i totali di furti e rapine, già divisi per tipo. E conta solo una variazione che il sito chiama aumento o calo: oltre il 3% e più grande di quanto il caso spieghi. A livello nazionale la passano tutte.</p>
+  <p>Due forme con gli stessi numeri, nelle misure vere del carosello, su un computer e su un telefono. Passando sopra una barra si accendono tutti gli anni dello stesso reato.</p>
+</div>
+
+<section class="opt" id="a">
+  <h2><b>A</b> Gli anni in righe</h2>
+  <p class="why">Ogni riga un anno, dal 2007 in alto al 2024 in basso: a sinistra il calo più forte, a destra l’aumento più forte. È la forma della scheda «Per reato» che c’è già, e regge anche su un telefono, con i nomi accorciati.</p>
+  <div class="frames">
+    <figure class="frame-d"><figcaption>Computer, 534 × 444 px</figcaption><div class="national hero-car" data-form="rows"></div></figure>
+    <figure class="frame-m"><figcaption>Telefono, 301 × 240 px</figcaption><div class="national hero-car" data-form="rows"></div></figure>
+  </div>
+</section>
+
+<section class="opt" id="b">
+  <h2><b>B</b> Gli anni in colonne</h2>
+  <p class="why">L’idea com’è nata: gli anni da sinistra a destra, le barre in su per l’aumento più forte e in giù per il calo più forte, i nomi scritti lungo le barre. Si legge come il tempo nella scheda «Nel tempo», ma i nomi vanno girati di lato, e su un telefono non c’è posto: lì tornerebbe la forma A.</p>
+  <div class="frames">
+    <figure class="frame-d"><figcaption>Computer, 534 × 444 px</figcaption><div class="national hero-car" data-form="cols"></div></figure>
+  </div>
+</section>
+
+<section class="opt" id="numeri">
+  <h2>I numeri</h2>
+  <p class="why">Variazione delle denunce ogni 100.000 abitanti rispetto all’anno prima, calcolata dai conteggi e dalla popolazione come nel resto del sito. z dice quanto la variazione supera quella che il caso da solo spiegherebbe: il sito chiama aumento o calo solo |z| ≥ 2.</p>
+  <div class="scroll-x"><table class="nums" id="nums"></table></div>
+</section>
+
+<section class="opt" id="note">
+  <h2>Prima di estenderlo ai capoluoghi</h2>
+  <ul class="notes" id="city-notes"><li>Calcolo in corso…</li></ul>
+</section>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+(async () => {
+  const nf0 = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0 });
+  const nf1 = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const fmtPct = (p) => { const v = Math.round(p * 100); return v === 0 ? "0%" : (v > 0 ? "+" : "−") + nf0.format(Math.abs(v)) + "%"; };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]);
+  const tip = document.getElementById("tip");
+  const showTip = (html, ev) => { tip.innerHTML = html; tip.classList.add("on"); moveTip(ev); };
+  const moveTip = (ev) => {
+    const r = tip.getBoundingClientRect(); let x = ev.clientX + 14, y = ev.clientY + 14;
+    if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+    if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+    tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+  };
+  const hideTip = () => tip.classList.remove("on");
+
+  const D = await (await fetch("data/vc.json")).json();
+  await document.fonts.ready;
+  const Y = D.meta.years, LAST = Y.length - 1, IT = D.italy;
+  const TYPE = Object.fromEntries(D.types.map((t) => [t.id, t]));
+  const PARENTS = ["THEFT", "ROBBER"];
+  // i 16 reati: non i più rari, non i totali di furti e rapine (già divisi per tipo)
+  const IDS = D.types.filter((t) => t.id !== "TOT" && !t.rare && !PARENTS.includes(t.id)).map((t) => t.id);
+  const MIN_N = 20; // come in vc.js: sotto i 20 casi in uno dei due anni non si dice che qualcosa è cambiato
+  // nomi corti: per il telefono e per le colonne
+  const SHORT = { CYBERCRIM: "Delitti informatici", SWINCYB: "Truffe e frodi", BURGTHEF: "Furti in casa", CARTHEF: "Furti d’auto", VEHITHEF: "Furti su auto", SHOPTHEF: "Furti nei negozi", PICKTHEF: "Borseggi", BAGTHEF: "Scippi", STREETROB: "Rapine in strada", CULPINJU: "Lesioni", BLOWS: "Percosse", MENACE: "Minacce", EXTORT: "Estorsioni", RECEIV: "Ricettazione", DAMAGE: "Danneggiamenti", DRUG: "Stupefacenti" };
+  const name = (id) => TYPE[id].label.replace(/ \(.*\)$/, "");
+
+  // Popolazione dell'Italia implicita nel tasso di tutti i delitti (delitti / tasso), la stessa di vc.js (itPop)
+  const itPop = Y.map((_, i) => (IT.n.TOT[i] / IT.rate.TOT[i]) * 1e5);
+
+  // Per ogni anno dal secondo: il reato salito di più e quello sceso di più rispetto all'anno prima.
+  // Vale la regola del sito (natSig): un aumento o un calo solo oltre il 3% e con |z| ≥ 2 sui conteggi;
+  // minN serve per le città, dove un reato con pochi casi raddoppia per un caso in più.
+  // n: conteggi per reato, pop: popolazione per anno. Uguale per l'Italia e per un capoluogo.
+  function leaders(n, pop, ids, minN = 0) {
+    return Y.slice(1).map((y, k) => {
+      const i = k + 1;
+      const rows = ids.map((id) => {
+        const a = n[id] && n[id][i - 1], b = n[id] && n[id][i];
+        if (a == null || b == null || !(a > 0) || !pop[i] || !pop[i - 1]) return null;
+        const ch = (b / pop[i]) / (a / pop[i - 1]) - 1;
+        const a5 = Math.max(a, 0.5), b5 = Math.max(b, 0.5);
+        const z = Math.log((b5 / pop[i]) / (a5 / pop[i - 1])) / Math.sqrt(1 / a5 + 1 / b5);
+        return { id, ch, z, a, b, ok: Math.abs(ch) > 0.03 && Math.abs(z) >= 2 && Math.min(a, b) >= minN };
+      }).filter(Boolean);
+      const ok = rows.filter((r) => r.ok);
+      const up = ok.filter((r) => r.ch > 0).sort((p, q) => q.ch - p.ch)[0] || null;
+      const down = ok.filter((r) => r.ch < 0).sort((p, q) => p.ch - q.ch)[0] || null;
+      const tot = n.TOT && n.TOT[i - 1] > 0 ? (n.TOT[i] / pop[i]) / (n.TOT[i - 1] / pop[i - 1]) - 1 : null;
+      return { y, i, up, down, tot };
+    });
+  }
+  const L = leaders(IT.n, itPop, IDS);
+
+  // il titolo viene dai dati: il reato più spesso in testa agli aumenti, e se è anche in testa ai cali degli ultimi anni
+  function titleOf(rows) {
+    const cnt = d3.rollup(rows.filter((r) => r.up), (v) => v.length, (r) => r.up.id);
+    const [top, k] = [...cnt].sort((a, b) => b[1] - a[1])[0];
+    const downYears = [];
+    for (let j = rows.length - 1; j >= 0 && rows[j].down && rows[j].down.id === top; j--) downYears.unshift(rows[j].y);
+    const tail = downYears.length === 1 ? `, il calo più forte nel ${downYears[0]}`
+      : downYears.length > 1 ? `, il calo più forte nel ${downYears.slice(0, -1).join(", nel ")} e nel ${downYears[downYears.length - 1]}` : "";
+    return `${name(top)}: l’aumento più forte in ${k} anni su ${rows.length}${tail}`;
+  }
+  const TITLE = titleOf(L);
+
+  function tipHTML(r, side) {
+    const d = r[side], prev = r.y - 1;
+    return `<b>${r.y} · ${esc(TYPE[d.id].label)}</b><br>${nf0.format(d.b)} denunce, contro ${nf0.format(d.a)} nel ${prev}<br>` +
+      `${fmtPct(d.ch)} ogni 100.000 abitanti: ${side === "up" ? "l’aumento" : "il calo"} più forte dell’anno<br>` +
+      `<span class="small">Tutti i delitti ${fmtPct(r.tot)}${r.y === 2020 ? ", il primo anno del Covid" : r.y === 2021 ? ", la ripresa dopo il primo anno del Covid" : ""}</span>`;
+  }
+
+  // la cornice del carosello, come in index.html: titolo, striscia, punti (quattro, acceso il quarto) e fonte
+  function frame(box) {
+    box.innerHTML = `<div class="car-head"><div class="car-meta on">
+        <div class="kicker">Non sempre · anno per anno</div>
+        <h3>${esc(TITLE)}</h3>
+        <p class="sub">Per ogni anno, in rosso il reato le cui denunce ogni 100.000 abitanti salgono di più rispetto all’anno prima, in blu quello che scende di più, tra 16 reati con abbastanza casi. La fascia segna gli anni del Covid.</p>
+      </div></div>
+      <div class="car-strip"><div class="car-track"><div class="car-panel"><div class="chart"></div></div></div></div>
+      <div class="car-nav">
+        <button type="button" class="arr" aria-label="Grafico precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="car-dots" role="tablist" aria-label="Quattro grafici">
+          <button type="button" role="tab" aria-selected="false" aria-label="Nelle città"></button>
+          <button type="button" role="tab" aria-selected="false" aria-label="Nel tempo"></button>
+          <button type="button" role="tab" aria-selected="false" aria-label="Per reato"></button>
+          <button type="button" role="tab" aria-selected="true" aria-label="Anno per anno" style="--p:0.35"></button>
+        </div>
+        <button type="button" class="arr" aria-label="Grafico successivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <p class="car-src">Fonte: ISTAT</p>
+      </div>`;
+    return box.querySelector(".chart");
+  }
+
+  // Trova la scala più larga (px per 100%) che fa stare barre ed etichette nei due lati: per ogni lato conta la
+  // barra più lunga più la sua etichetta, perché la barra più lunga non è sempre quella con l'etichetta più lunga.
+  function fit(sideA, sideB, room) {
+    const need = (k, side) => d3.max(side, (s) => k * Math.abs(s.ch) + s.len) || 0;
+    let lo = 0, hi = 4000;
+    for (let it = 0; it < 40; it++) { const k = (lo + hi) / 2; if (need(k, sideA) + need(k, sideB) <= room) lo = k; else hi = k; }
+    return { k: lo, a: need(lo, sideA), b: need(lo, sideB) };
+  }
+
+  // hover: si accendono tutti gli anni dello stesso reato
+  function wireHover(svg, sel, r, side) {
+    sel.on("mouseenter", () => { svg.classed("hl", true); svg.selectAll(".cell").classed("on", function () { return this.dataset.t === r[side].id; }); })
+      .on("mousemove", (ev) => showTip(tipHTML(r, side), ev))
+      .on("mouseleave", () => { svg.classed("hl", false); svg.selectAll(".cell").classed("on", false); hideTip(); });
+  }
+
+  // A: gli anni in righe. A sinistra del nome dell'anno il calo, a destra l'aumento.
+  function drawRows(el, rows) {
+    const r0 = el.getBoundingClientRect(), w = Math.round(r0.width), h = Math.round(r0.height);
+    const small = w < 420, fs = small ? 10 : 12, yw = small ? 30 : 40, gap = 5;
+    const m = { t: 16, b: 2 };
+    const rowH = (h - m.t - m.b) / rows.length, bh = Math.max(4, Math.min(16, rowH * 0.6));
+    const label = (id) => (small ? SHORT[id] : name(id));
+    const svg = d3.select(el).append("svg").attr("class", "yy").attr("viewBox", `0 0 ${w} ${h}`).attr("role", "img")
+      .attr("aria-label", `Anno per anno dal ${Y[1]} al ${Y[LAST]}, il reato le cui denunce salgono di più e quello le cui denunce scendono di più rispetto all’anno prima, in Italia`);
+    // gli anni del Covid: una fascia, come nel grafico «Nel tempo»
+    const cy0 = (y) => m.t + rowH * rows.findIndex((r) => r.y === y);
+    svg.append("rect").attr("x", 0).attr("width", w).attr("y", cy0(2020)).attr("height", rowH * 2).style("fill", "var(--covid)");
+    // prima le etichette, per misurarle
+    const cells = [];
+    rows.forEach((r, k) => {
+      const cy = m.t + rowH * (k + 0.5);
+      ["down", "up"].forEach((side) => {
+        const d = r[side];
+        if (!d) return;
+        const g = svg.append("g").attr("class", `cell ${side}`).attr("data-t", d.id);
+        const t = g.append("text").attr("y", cy + fs * 0.36).style("font-size", fs + "px").attr("text-anchor", side === "up" ? "start" : "end");
+        t.append("tspan").attr("class", "nm").text(label(d.id) + " ");
+        t.append("tspan").attr("class", "pc").text(fmtPct(d.ch));
+        cells.push({ g, t, r, side, cy, ch: d.ch, len: t.node().getComputedTextLength() + gap });
+      });
+    });
+    const F = fit(cells.filter((c) => c.side === "down"), cells.filter((c) => c.side === "up"), w - yw);
+    const slack = w - yw - F.a - F.b;
+    const xL = F.a + slack / 2, xR = xL + yw; // dove partono le barre del calo (verso sinistra) e dell'aumento (verso destra)
+    cells.forEach((c) => {
+      const len = F.k * Math.abs(c.ch);
+      const x0 = c.side === "up" ? xR : xL - len;
+      c.g.insert("rect", "text").attr("class", "bar").attr("x", x0).attr("y", c.cy - bh / 2).attr("width", Math.max(1.5, len)).attr("height", bh)
+        .attr("rx", 1);
+      c.t.attr("x", c.side === "up" ? xR + len + gap : xL - len - gap);
+      // la zona sensibile: tutta la mezza riga
+      const hx = c.side === "up" ? xR : 0, hw = c.side === "up" ? w - xR : xL;
+      wireHover(svg, c.g.append("rect").attr("class", "hit").attr("x", hx).attr("y", c.cy - rowH / 2).attr("width", hw).attr("height", rowH), c.r, c.side);
+    });
+    rows.forEach((r, k) => {
+      svg.append("text").attr("class", "yr" + (k === rows.length - 1 ? " last" : "")).attr("x", xL + yw / 2).attr("y", m.t + rowH * (k + 0.5) + 4)
+        .attr("text-anchor", "middle").style("font-size", small ? "10px" : null).text(small ? "’" + String(r.y).slice(2) : r.y);
+    });
+    svg.append("line").attr("class", "base").attr("x1", xL).attr("x2", xL).attr("y1", m.t).attr("y2", h - m.b);
+    svg.append("line").attr("class", "base").attr("x1", xR).attr("x2", xR).attr("y1", m.t).attr("y2", h - m.b);
+    svg.append("text").attr("class", "head").attr("x", xL).attr("y", 11).attr("text-anchor", "end").style("font-size", small ? "10px" : null).text("Il calo più forte ←");
+    svg.append("text").attr("class", "head").attr("x", xR).attr("y", 11).text("→ L’aumento più forte").style("font-size", small ? "10px" : null);
+    // «Covid» nella fascia, dal lato che resta libero
+    const c20 = cells.filter((c) => c.r.y === 2020 || c.r.y === 2021);
+    const freeR = w - d3.max(c20.filter((c) => c.side === "up"), (c) => xR + F.k * c.ch + c.len);
+    const freeL = d3.min(c20.filter((c) => c.side === "down"), (c) => xL - F.k * Math.abs(c.ch) - c.len);
+    if (freeR > 34 || freeL > 34) svg.append("text").attr("class", "cv").attr("x", freeR >= freeL ? w - 2 : 2).attr("y", cy0(2020) + rowH + 3.5)
+      .attr("text-anchor", freeR >= freeL ? "end" : "start").text("Covid");
+  }
+
+  // B: gli anni in colonne. Barre in su per l'aumento, in giù per il calo; i nomi girati lungo le barre.
+  function drawCols(el, rows) {
+    const r0 = el.getBoundingClientRect(), w = Math.round(r0.width), h = Math.round(r0.height);
+    const fs = 11, gap = 5, m = { l: 2, r: 2, t: 2, b: 18 };
+    const band = (w - m.l - m.r) / rows.length, bw = Math.min(18, band * 0.62);
+    const xc = (k) => m.l + band * (k + 0.5);
+    const svg = d3.select(el).append("svg").attr("class", "yy").attr("viewBox", `0 0 ${w} ${h}`).attr("role", "img")
+      .attr("aria-label", `Anno per anno dal ${Y[1]} al ${Y[LAST]}, il reato le cui denunce salgono di più e quello le cui denunce scendono di più rispetto all’anno prima, in Italia`);
+    const k20 = rows.findIndex((r) => r.y === 2020);
+    svg.append("rect").attr("x", xc(k20) - band / 2).attr("width", band * 2).attr("y", 0).attr("height", h - m.b + 4).style("fill", "var(--covid)");
+    const cells = [];
+    rows.forEach((r, k) => {
+      ["up", "down"].forEach((side) => {
+        const d = r[side];
+        if (!d) return;
+        const g = svg.append("g").attr("class", `cell ${side}`).attr("data-t", d.id);
+        const t = g.append("text").style("font-size", fs + "px").attr("text-anchor", side === "up" ? "start" : "end");
+        t.append("tspan").attr("class", "nm").text(SHORT[d.id] + " ");
+        t.append("tspan").attr("class", "pc").text(fmtPct(d.ch));
+        cells.push({ g, t, r, k, side, ch: d.ch, len: t.node().getComputedTextLength() + gap });
+      });
+    });
+    const F = fit(cells.filter((c) => c.side === "up"), cells.filter((c) => c.side === "down"), h - m.t - m.b);
+    const y0 = m.t + F.a + (h - m.t - m.b - F.a - F.b) / 2;
+    cells.forEach((c) => {
+      const len = F.k * Math.abs(c.ch), x = xc(c.k);
+      c.g.insert("rect", "text").attr("class", "bar").attr("x", x - bw / 2).attr("y", c.side === "up" ? y0 - len : y0).attr("width", bw).attr("height", Math.max(1.5, len)).attr("rx", 1);
+      const ty = c.side === "up" ? y0 - len - gap : y0 + len + gap;
+      c.t.attr("transform", `translate(${x + fs * 0.36},${ty}) rotate(-90)`);
+      wireHover(svg, c.g.append("rect").attr("class", "hit").attr("x", x - band / 2).attr("y", c.side === "up" ? 0 : y0).attr("width", band).attr("height", c.side === "up" ? y0 : h - m.b - y0), c.r, c.side);
+    });
+    svg.append("line").attr("class", "base").attr("x1", m.l).attr("x2", w - m.r).attr("y1", y0).attr("y2", y0);
+    rows.forEach((r, k) => svg.append("text").attr("class", "yr" + (k === rows.length - 1 ? " last" : "")).attr("x", xc(k)).attr("y", h - 4)
+      .attr("text-anchor", "middle").style("font-size", "10px").text("’" + String(r.y).slice(2)));
+    svg.append("text").attr("class", "cv").attr("x", xc(k20) + band / 2).attr("y", 11).attr("text-anchor", "middle").text("Covid");
+  }
+
+  function drawAll() {
+    document.querySelectorAll(".national[data-form]").forEach((box) => {
+      const el = box.querySelector(".chart") || frame(box);
+      el.innerHTML = "";
+      // sotto i 420 px le colonne non ci stanno: anche B si disegna in righe, come farebbe nella home
+      (box.dataset.form === "rows" || el.getBoundingClientRect().width < 420 ? drawRows : drawCols)(el, L);
+    });
+  }
+  drawAll();
+  let rt;
+  addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawAll, 150); });
+
+  // la tabella
+  const zf = (z) => nf1.format(z).replace("-", "−");
+  document.getElementById("nums").innerHTML =
+    `<thead><tr><th>Anno</th><th>Sale di più</th><th class="r">Denunce</th><th class="r">Var.</th><th class="r">z</th><th>Scende di più</th><th class="r">Denunce</th><th class="r">Var.</th><th class="r">z</th><th class="r">Tutti i delitti</th></tr></thead><tbody>` +
+    L.map((r) => `<tr><td>${r.y}</td>` +
+      (r.up ? `<td>${esc(TYPE[r.up.id].label)}</td><td class="r muted">${nf0.format(r.up.a)} → ${nf0.format(r.up.b)}</td><td class="r up">${fmtPct(r.up.ch)}</td><td class="r muted">${zf(r.up.z)}</td>` : `<td colspan="4" class="muted">nessun aumento netto</td>`) +
+      (r.down ? `<td>${esc(TYPE[r.down.id].label)}</td><td class="r muted">${nf0.format(r.down.a)} → ${nf0.format(r.down.b)}</td><td class="r down">${fmtPct(r.down.ch)}</td><td class="r muted">${zf(r.down.z)}</td>` : `<td colspan="4" class="muted">nessun calo netto</td>`) +
+      `<td class="r">${fmtPct(r.tot)}</td></tr>`).join("") + `</tbody>`;
+
+  // Le città: la stessa regola su ognuno dei 108 capoluoghi, con almeno 20 casi in entrambi gli anni
+  const C = D.cities.map((c) => ({ c, L: leaders(c.n, c.pop, IDS, MIN_N) }));
+  const slots = C.length * L.length * 2;
+  const empty = d3.sum(C, (x) => d3.sum(x.L, (r) => (r.up ? 0 : 1) + (r.down ? 0 : 1)));
+  const fullCities = C.filter((x) => x.L.every((r) => r.up && r.down)).length;
+  const worst = C.map((x) => ({ name: x.c.name, e: d3.sum(x.L, (r) => (r.up ? 0 : 1) + (r.down ? 0 : 1)) })).sort((a, b) => b.e - a.e).slice(0, 3);
+  const ex = (nm) => { const x = C.find((q) => q.c.name === nm); return x ? x.L.slice(-3).map((r) => `${r.y}: ${r.up ? `${SHORT[r.up.id]} ${fmtPct(r.up.ch)} (${nf0.format(r.up.a)} → ${nf0.format(r.up.b)})` : "nessun aumento netto"}`).join("; ") : ""; };
+  // le barre delle città che poggiano su pochi casi: meno di 50 in uno dei due anni
+  const bars = C.flatMap((x) => x.L.flatMap((r) => [r.up, r.down].filter(Boolean).map((d) => ({ name: x.c.name, y: r.y, ...d }))));
+  const thin = bars.filter((d) => Math.min(d.a, d.b) < 50);
+  const big = thin.slice().sort((p, q) => q.ch - p.ch)[0];
+  document.getElementById("city-notes").innerHTML = [
+    `Con la stessa regola, sui 108 capoluoghi resta vuoto il ${Math.round((100 * empty) / slots)}% delle barre: ${nf0.format(empty)} su ${nf0.format(slots)}, anni senza un aumento o senza un calo che il caso non spieghi. Hanno tutte le 36 barre ${fullCities} città su ${C.length}; le più vuote sono ${worst.map((x) => `${x.name} (${x.e} vuote)`).join(", ")}. Il grafico dovrebbe dire «nessun aumento netto» al posto della barra.`,
+    `Nelle città le barre poggiano spesso su pochi casi: ${nf0.format(thin.length)} su ${nf0.format(bars.length)} hanno meno di 50 denunce in uno dei due anni, e lì le percentuali si gonfiano (${big.name}, ${big.y}: ${TYPE[big.id].label.replace(/ \(.*\)$/, "").toLowerCase()} ${fmtPct(big.ch)}, da ${big.a} a ${big.b}). Roma, gli ultimi tre anni: ${ex("Roma")}.`,
+    `La popolazione delle città è quella di data/vc.json (pop), anno per anno; i conteggi sono gli stessi delle schede.`,
+  ].map((s) => `<li>${s}</li>`).join("");
+})();
+</script>
+</body>
+</html>
