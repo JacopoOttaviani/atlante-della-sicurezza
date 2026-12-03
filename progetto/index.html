@@ -31,7 +31,7 @@
 <meta property="og:title" content="Il progetto · Atlante della Sicurezza">
 <meta property="og:description" content="Perché esiste l’Atlante della Sicurezza, chi lo ha fatto, le domande frequenti e come leggere i suoi numeri. Metodologia e fonti: ISTAT, Eurostat, Ministero della Giustizia e Garante nazionale.">
 <meta property="og:url" content="https://atlantedellasicurezza.it/progetto/">
-<meta property="og:image" content="https://atlantedellasicurezza.it/img/og-image.jpg?v=2">
+<meta property="og:image" content="https://atlantedellasicurezza.it/img/og-image.jpg?v=3">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -39,11 +39,11 @@
 <meta property="og:locale" content="it_IT">
 <meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://atlantedellasicurezza.it/img/og-image.jpg?v=2">
+<meta name="twitter:image" content="https://atlantedellasicurezza.it/img/og-image.jpg?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../vc.css?v=88">
+<link rel="stylesheet" href="../vc.css?v=89">
 <style>
   /* solo in questa pagina: l'indice in cima e la riga dei link dell'autore */
   .toc { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-block: 18px 0; font-size: var(--step--1); font-weight: 600; }
@@ -55,37 +55,43 @@
   .about .bio + .bio { font-size: var(--step-0); }
   .cta .web svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
   .cta .web:hover, .cta .web:focus-visible { background: var(--bg); }
-  /* I due loghi in grande: il globo dell'atlante accanto al progetto, la moka di jacopoottaviani.com accanto all'autore.
-     Sul desktop stanno in una colonna a destra, alla stessa larghezza: il globo a metà dei paragrafi, la moka all'altezza
-     del nome; sotto i 920px il globo sale sopra il titolo e la moka resta accanto al nome, più piccola. Si animano quando
+  /* I due loghi in grande: l'Italia dei punti dell'atlante accanto al progetto, la moka di jacopoottaviani.com accanto all'autore.
+     Sul desktop stanno in una colonna a destra, alla stessa larghezza: l'Italia a metà dei paragrafi, la moka all'altezza
+     del nome; sotto i 920px l'Italia sale sopra il titolo e la moka resta accanto al nome, più piccola. Si animano quando
      arrivano sullo schermo (lo script dopo #autore). */
   .marked > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(32px, 5vw, 72px); }
   .marked > .wrap > * { grid-column: 1; }
   .marked > .wrap > header > :last-child { margin-bottom: 0; }  /* nella griglia il margine del titolo non si fonde più con quello dell'intestazione */
   .marked > .wrap > .mark { grid-column: 2; grid-row: 1; align-self: start; margin-top: 8px; }
   #autore > .wrap > .mark { grid-row: 1 / span 4; }
-  /* il globo sta dentro l'intestazione, che diventa a sua volta una griglia, e copre le righe dopo il titolo: così si
+  /* il simbolo sta dentro l'intestazione, che diventa a sua volta una griglia, e copre le righe dopo il titolo: così si
      centra sui paragrafi, quanti che siano (le righe vuote sono alte zero) */
   #progetto > .wrap > header { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(32px, 5vw, 72px); }
   #progetto > .wrap > header > * { grid-column: 1; }
   #progetto > .wrap > header > .mark { grid-column: 2; grid-row: 3 / span 9; align-self: center; }
   .mark { width: 18em; font-size: clamp(15px, 1.6vw, 20px); display: flex; flex-direction: column; align-items: center; gap: 0.9em; }
   .mark svg { display: block; overflow: visible; }
-  /* il globo è quello della barra, con le stesse proporzioni, e si disegna con gli stessi tratti (wm-* in vc.css), più lento */
-  .mark.atlas svg { width: 7.5em; height: 7.5em; }
+  /* il simbolo della barra con tutti i 108 capoluoghi (scripts/make_logo.py): quelli del contorno più grandi e
+     nell'inchiostro del testo, gli altri più piccoli e grigi. Si disegna con gli stessi wm-* di vc.css, più lento */
+  .mark.atlas svg { width: 10.5em; height: 10.5em; }
+  .mark.atlas circle { transform-box: fill-box; transform-origin: center; }
+  .mark.atlas .v { fill: var(--ink); }
+  .mark.atlas .o { fill: var(--muted); }
   .mark.atlas .words { display: inline-flex; font-weight: 800; font-stretch: 118%; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }
   .mark.atlas .w1 { color: var(--ink); }
   .mark.atlas .w2 { font-weight: 400; color: var(--muted); }
   .mark.atlas .w3 { color: var(--gold-ink); }
-  /* aspetta fermo all'inizio del disegno (invisibile) finché lo script non aggiunge .go; senza JavaScript o con
-     «riduci movimento» è il logo di sempre */
+  /* aspetta fermo all'inizio del disegno (invisibile) finché lo script non aggiunge .go: i 108 capoluoghi si accendono
+     in ordine sparso, la linea d'oro unisce quelli del contorno, che passano dal grigio al nero quando li tocca, poi
+     vengono le parole; in meno di cinque secondi è fermo. Senza JavaScript o con «riduci movimento» è il logo e basta.
+     I selettori qui sono leggeri apposta: .go *, che viene dopo, deve pesare almeno quanto loro per farli partire */
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .mark.atlas circle { transform-box: fill-box; transform-origin: center; animation: wm-circle 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.2s backwards paused; }
-    .mark.atlas path { animation: wm-equator 0.6s cubic-bezier(0.65, 0, 0.35, 1) 0.9s backwards paused; }
-    .mark.atlas ellipse { animation: wm-meridian 0.9s cubic-bezier(0.65, 0, 0.35, 1) 1.1s backwards paused; }
-    .mark.atlas .w1 { animation: wm-word 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 1.3s backwards paused; }
-    .mark.atlas .w2 { animation: wm-word 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 1.65s backwards paused; }
-    .mark.atlas .w3 { animation: wm-word 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) 1.85s backwards paused; }
+    .mark.atlas circle { animation: wm-dot 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.15s + var(--i) * 12ms) backwards paused; }
+    .mark.atlas .v { animation: wm-dot 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.15s + var(--i) * 12ms) backwards paused, wm-ink 0.3s ease-out var(--t) backwards paused; }
+    .mark.atlas path { animation: wm-line var(--l) linear var(--d) backwards paused; }
+    .mark.atlas .w1 { animation: wm-word 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 3.55s backwards paused; }
+    .mark.atlas .w2 { animation: wm-word 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 3.9s backwards paused; }
+    .mark.atlas .w3 { animation: wm-word 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) 4.05s backwards paused; }
     .mark.atlas.go * { animation-play-state: running; }
   }
   /* la moka costruita con le forme del Bauhaus, nell'oro dell'atlante: coperchio e pomolo si aprono sul cardine vicino
@@ -113,7 +119,7 @@
   @media (max-width: 920px) {
     #progetto > .wrap > header { display: block; }
     .mark.atlas { width: auto; align-items: flex-start; margin-bottom: 24px; }
-    .mark.atlas svg { width: 5em; height: 5em; }
+    .mark.atlas svg { width: 6em; height: 6em; }
     #autore > .wrap { grid-template-columns: auto minmax(0, 1fr); }  /* la moka subito dopo il nome, non in fondo alla riga */
     #autore > .wrap > .mark { grid-row: 1; width: auto; justify-self: start; }
     #autore > .wrap > .bio, #autore > .wrap > .cta { grid-column: 1 / -1; }
@@ -189,7 +195,7 @@
 <a class="skip" href="#app">Vai al contenuto</a>
 <header class="masthead">
   <div class="wrap">
-    <h1 class="wordmark"><a href="../" aria-label="Atlante della Sicurezza: torna alla pagina principale"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--gold)" stroke-width="2"/><ellipse cx="10" cy="10" rx="3.3" ry="8" fill="none" stroke="var(--gold)" stroke-width="1.6"/><path d="M2 10h16" stroke="var(--gold)" stroke-width="1.6"/></svg><span class="w1">Atlante</span> <span class="w2">della</span> <span class="w3">Sicurezza</span></a></h1>
+    <h1 class="wordmark"><a href="../" aria-label="Atlante della Sicurezza: torna alla pagina principale"><svg viewBox="1.91 0 20.18 24" aria-hidden="true"><g class="ln" fill="none" stroke="var(--gold)" stroke-width=".8" stroke-linejoin="round"><path pathLength="1" d="M2.71 2.69 L7.07 1.7 L9.63 1 L12.87 1.97 L13.81 2.89 L11.33 3.34 L11.07 5.76 L13.29 7.69 L14.51 10.26 L16.86 12.55 L19.02 13.36 L20.82 14.5 L21.29 14.97 L19.75 14.81 L19.44 17.98 L17.09 20.23 L17.74 18.92 L15.54 14.34 L14.57 13.93 L12.24 12.53 L11.53 11.57 L9.18 9.54 L7.93 7.8 L7.01 6.46 L5.43 5.7 L3.91 6.94 L3.14 5.75 L3.35 4.25Z" style="--d:0.32s;--l:0.70s"/><path pathLength="1" d="M16.74 20.05 L13.01 20.19 L11.92 20.71 L13.41 22.05 L15.29 23 L16.23 22.7 L15.93 21.77Z" style="--d:0.74s;--l:0.25s"/><path pathLength="1" d="M4.52 14.19 L6.12 15.12 L5.76 17.68 L4.95 16.1Z" style="--d:0.89s;--l:0.20s"/></g><g class="pt" fill="currentColor"><circle cx="2.71" cy="2.69" r=".7" style="--i:5"/><circle cx="7.07" cy="1.7" r=".7" style="--i:9"/><circle cx="9.63" cy="1" r=".7" style="--i:19"/><circle cx="12.87" cy="1.97" r=".7" style="--i:3"/><circle cx="13.81" cy="2.89" r=".7" style="--i:18"/><circle cx="11.33" cy="3.34" r=".7" style="--i:16"/><circle cx="11.07" cy="5.76" r=".7" style="--i:14"/><circle cx="13.29" cy="7.69" r=".7" style="--i:10"/><circle cx="14.51" cy="10.26" r=".7" style="--i:2"/><circle cx="16.86" cy="12.55" r=".7" style="--i:1"/><circle cx="19.02" cy="13.36" r=".7" style="--i:31"/><circle cx="20.82" cy="14.5" r=".7" style="--i:11"/><circle cx="21.29" cy="14.97" r=".7" style="--i:24"/><circle cx="19.75" cy="14.81" r=".7" style="--i:27"/><circle cx="19.44" cy="17.98" r=".7" style="--i:13"/><circle cx="17.09" cy="20.23" r=".7" style="--i:20"/><circle cx="17.74" cy="18.92" r=".7" style="--i:25"/><circle cx="15.54" cy="14.34" r=".7" style="--i:32"/><circle cx="14.57" cy="13.93" r=".7" style="--i:12"/><circle cx="12.24" cy="12.53" r=".7" style="--i:36"/><circle cx="11.53" cy="11.57" r=".7" style="--i:21"/><circle cx="9.18" cy="9.54" r=".7" style="--i:33"/><circle cx="7.93" cy="7.8" r=".7" style="--i:28"/><circle cx="7.01" cy="6.46" r=".7" style="--i:22"/><circle cx="5.43" cy="5.7" r=".7" style="--i:6"/><circle cx="3.91" cy="6.94" r=".7" style="--i:7"/><circle cx="3.14" cy="5.75" r=".7" style="--i:17"/><circle cx="3.35" cy="4.25" r=".7" style="--i:35"/><circle cx="16.74" cy="20.05" r=".7" style="--i:38"/><circle cx="13.01" cy="20.19" r=".7" style="--i:26"/><circle cx="11.92" cy="20.71" r=".7" style="--i:29"/><circle cx="13.41" cy="22.05" r=".7" style="--i:0"/><circle cx="15.29" cy="23" r=".7" style="--i:4"/><circle cx="16.23" cy="22.7" r=".7" style="--i:30"/><circle cx="15.93" cy="21.77" r=".7" style="--i:23"/><circle cx="4.52" cy="14.19" r=".7" style="--i:8"/><circle cx="6.12" cy="15.12" r=".7" style="--i:34"/><circle cx="5.76" cy="17.68" r=".7" style="--i:37"/><circle cx="4.95" cy="16.1" r=".7" style="--i:15"/></g></svg><span class="w1">Atlante</span> <span class="w2">della</span> <span class="w3">Sicurezza</span></a></h1>
     <nav class="menu" aria-label="Sezioni dell'atlante">
       <ul>
         <li><a href="../#mappa">Mappa</a></li>
@@ -241,7 +247,7 @@
   <section class="block" id="progetto" aria-labelledby="project-title">
     <div class="wrap">
       <header>
-        <div class="mark atlas" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--gold)" stroke-width="2"/><ellipse cx="10" cy="10" rx="3.3" ry="8" fill="none" stroke="var(--gold)" stroke-width="1.6"/><path d="M2 10h16" stroke="var(--gold)" stroke-width="1.6"/></svg><span class="words"><span class="w1">Atlante</span> <span class="w2">della</span> <span class="w3">Sicurezza</span></span></div>
+        <div class="mark atlas" aria-hidden="true"><svg viewBox="0 0 100 100"><g class="ln" fill="none" stroke="var(--gold)" stroke-width="1.15" stroke-linejoin="round"><path pathLength="1" d="M11.14 11.07 L29.4 6.94 L40.07 4 L53.63 8.05 L57.58 11.89 L47.2 13.79 L46.11 23.91 L55.39 31.98 L60.48 42.71 L70.34 52.3 L79.37 55.7 L86.9 60.47 L88.86 62.42 L82.43 61.73 L81.1 75 L71.3 84.42 L73.99 78.94 L64.81 59.78 L60.74 58.07 L51 52.21 L48.03 48.2 L38.22 39.72 L32.99 32.44 L29.15 26.82 L22.51 23.63 L16.16 28.84 L12.94 23.88 L13.83 17.58Z" style="--d:1.55s;--l:2.00s"/><path pathLength="1" d="M69.82 83.67 L54.24 84.25 L49.68 86.41 L55.92 92.01 L63.77 96 L67.7 94.73 L66.43 90.86Z" style="--d:2.74s;--l:0.60s"/><path pathLength="1" d="M18.74 59.14 L25.42 63.03 L23.91 73.74 L20.52 67.16Z" style="--d:3.18s;--l:0.45s"/></g><g class="pt"><circle class="v" cx="13.83" cy="17.58" r="1.45" style="--i:92;--t:3.50s"/><circle class="o" cx="19.07" cy="15.2" r="1.05" style="--i:32"/><circle class="o" cx="20.53" cy="14.05" r="1.05" style="--i:57"/><circle class="v" cx="12.94" cy="23.88" r="1.45" style="--i:22;--t:3.45s"/><circle class="o" cx="17.52" cy="19.1" r="1.05" style="--i:0"/><circle class="o" cx="20.74" cy="19.14" r="1.05" style="--i:99"/><circle class="v" cx="11.14" cy="11.07" r="1.45" style="--i:67;--t:1.55s"/><circle class="v" cx="16.16" cy="28.84" r="1.45" style="--i:90;--t:3.41s"/><circle class="o" cx="19.16" cy="24.65" r="1.05" style="--i:42"/><circle class="v" cx="22.51" cy="23.63" r="1.45" style="--i:14;--t:3.35s"/><circle class="v" cx="29.15" cy="26.82" r="1.45" style="--i:59;--t:3.30s"/><circle class="o" cx="21.94" cy="10.35" r="1.05" style="--i:78"/><circle class="o" cx="23.86" cy="10.54" r="1.05" style="--i:89"/><circle class="v" cx="29.4" cy="6.94" r="1.45" style="--i:24;--t:1.69s"/><circle class="o" cx="24.52" cy="13.77" r="1.05" style="--i:38"/><circle class="o" cx="28.03" cy="11.58" r="1.05" style="--i:26"/><circle class="o" cx="32.04" cy="13.15" r="1.05" style="--i:107"/><circle class="o" cx="24.46" cy="16.37" r="1.05" style="--i:87"/><circle class="o" cx="30.64" cy="16.92" r="1.05" style="--i:47"/><circle class="o" cx="36.2" cy="16.84" r="1.05" style="--i:1"/><circle class="v" cx="40.07" cy="4" r="1.45" style="--i:25;--t:1.77s"/><circle class="o" cx="38.37" cy="8.08" r="1.05" style="--i:48"/><circle class="o" cx="37.59" cy="13.96" r="1.05" style="--i:86"/><circle class="o" cx="41.54" cy="13.04" r="1.05" style="--i:10"/><circle class="o" cx="46.29" cy="7.32" r="1.05" style="--i:101"/><circle class="o" cx="46.35" cy="11.9" r="1.05" style="--i:75"/><circle class="v" cx="47.2" cy="13.79" r="1.45" style="--i:16;--t:1.99s"/><circle class="o" cx="43.89" cy="14.4" r="1.05" style="--i:52"/><circle class="o" cx="43.26" cy="17.6" r="1.05" style="--i:2"/><circle class="v" cx="53.63" cy="8.05" r="1.45" style="--i:56;--t:1.87s"/><circle class="o" cx="56.16" cy="9.2" r="1.05" style="--i:102"/><circle class="v" cx="57.58" cy="11.89" r="1.45" style="--i:77;--t:1.91s"/><circle class="o" cx="28.41" cy="17.87" r="1.05" style="--i:21"/><circle class="o" cx="32.77" cy="20.25" r="1.05" style="--i:49"/><circle class="o" cx="34.96" cy="21.18" r="1.05" style="--i:33"/><circle class="o" cx="36.97" cy="21.69" r="1.05" style="--i:60"/><circle class="o" cx="39.96" cy="23.09" r="1.05" style="--i:84"/><circle class="o" cx="42.22" cy="19.97" r="1.05" style="--i:51"/><circle class="v" cx="46.11" cy="23.91" r="1.45" style="--i:88;--t:2.06s"/><circle class="o" cx="45.08" cy="25.69" r="1.05" style="--i:66"/><circle class="o" cx="50.84" cy="29.09" r="1.05" style="--i:106"/><circle class="v" cx="55.39" cy="31.98" r="1.45" style="--i:58;--t:2.15s"/><circle class="o" cx="55.1" cy="34.57" r="1.05" style="--i:44"/><circle class="o" cx="55.95" cy="38.91" r="1.05" style="--i:62"/><circle class="o" cx="31.58" cy="27.35" r="1.05" style="--i:29"/><circle class="o" cx="33.81" cy="29.17" r="1.05" style="--i:20"/><circle class="o" cx="36.97" cy="28.1" r="1.05" style="--i:95"/><circle class="o" cx="39.33" cy="29.99" r="1.05" style="--i:34"/><circle class="v" cx="32.99" cy="32.44" r="1.45" style="--i:43;--t:3.25s"/><circle class="o" cx="32.96" cy="31.02" r="1.05" style="--i:31"/><circle class="o" cx="44.04" cy="33.21" r="1.05" style="--i:63"/><circle class="o" cx="39.96" cy="34.5" r="1.05" style="--i:65"/><circle class="v" cx="38.22" cy="39.72" r="1.45" style="--i:3;--t:3.18s"/><circle class="o" cx="47.55" cy="36.17" r="1.05" style="--i:61"/><circle class="o" cx="49.45" cy="41.52" r="1.05" style="--i:94"/><circle class="o" cx="45.18" cy="42.88" r="1.05" style="--i:45"/><circle class="o" cx="50.84" cy="43.23" r="1.05" style="--i:35"/><circle class="v" cx="48.03" cy="48.2" r="1.45" style="--i:76;--t:3.09s"/><circle class="v" cx="51" cy="52.21" r="1.45" style="--i:96;--t:3.05s"/><circle class="o" cx="54.24" cy="50.59" r="1.05" style="--i:100"/><circle class="o" cx="61.58" cy="55.85" r="1.05" style="--i:40"/><circle class="o" cx="64.62" cy="55.26" r="1.05" style="--i:36"/><circle class="v" cx="60.74" cy="58.07" r="1.45" style="--i:69;--t:2.97s"/><circle class="o" cx="64.66" cy="57.51" r="1.05" style="--i:13"/><circle class="v" cx="64.81" cy="59.78" r="1.45" style="--i:23;--t:2.94s"/><circle class="o" cx="54.91" cy="43.28" r="1.05" style="--i:39"/><circle class="o" cx="56.96" cy="40.76" r="1.05" style="--i:104"/><circle class="v" cx="60.48" cy="42.71" r="1.45" style="--i:18;--t:2.24s"/><circle class="o" cx="60.19" cy="43.64" r="1.05" style="--i:91"/><circle class="o" cx="63.78" cy="51.27" r="1.05" style="--i:37"/><circle class="v" cx="70.34" cy="52.3" r="1.45" style="--i:17;--t:2.34s"/><circle class="v" cx="79.37" cy="55.7" r="1.45" style="--i:71;--t:2.41s"/><circle class="v" cx="82.43" cy="61.73" r="1.45" style="--i:5;--t:2.54s"/><circle class="v" cx="86.9" cy="60.47" r="1.45" style="--i:82;--t:2.47s"/><circle class="v" cx="88.86" cy="62.42" r="1.45" style="--i:103;--t:2.49s"/><circle class="o" cx="71.94" cy="59.96" r="1.05" style="--i:105"/><circle class="o" cx="77.46" cy="59.86" r="1.05" style="--i:79"/><circle class="o" cx="75.26" cy="73.22" r="1.05" style="--i:73"/><circle class="o" cx="77.63" cy="76.95" r="1.05" style="--i:85"/><circle class="v" cx="71.3" cy="84.42" r="1.45" style="--i:98;--t:2.74s"/><circle class="v" cx="49.68" cy="86.41" r="1.45" style="--i:81;--t:2.97s"/><circle class="v" cx="54.24" cy="84.25" r="1.45" style="--i:80;--t:2.91s"/><circle class="v" cx="69.82" cy="83.67" r="1.45" style="--i:28;--t:2.74s"/><circle class="v" cx="55.92" cy="92.01" r="1.45" style="--i:15;--t:3.06s"/><circle class="o" cx="59.08" cy="90.6" r="1.05" style="--i:72"/><circle class="o" cx="61.11" cy="90.16" r="1.05" style="--i:97"/><circle class="v" cx="66.43" cy="90.86" r="1.45" style="--i:54;--t:3.25s"/><circle class="v" cx="63.77" cy="96" r="1.45" style="--i:70;--t:3.16s"/><circle class="v" cx="67.7" cy="94.73" r="1.45" style="--i:93;--t:3.20s"/><circle class="v" cx="18.74" cy="59.14" r="1.45" style="--i:30;--t:3.18s"/><circle class="v" cx="25.42" cy="63.03" r="1.45" style="--i:8;--t:3.28s"/><circle class="v" cx="23.91" cy="73.74" r="1.45" style="--i:53;--t:3.43s"/><circle class="o" cx="49.42" cy="9.11" r="1.05" style="--i:55"/><circle class="o" cx="60.57" cy="50.86" r="1.05" style="--i:11"/><circle class="v" cx="20.52" cy="67.16" r="1.45" style="--i:4;--t:3.52s"/><circle class="o" cx="16.27" cy="12.58" r="1.05" style="--i:27"/><circle class="o" cx="26.3" cy="10.03" r="1.05" style="--i:64"/><circle class="o" cx="26.88" cy="15.25" r="1.05" style="--i:7"/><circle class="o" cx="48.52" cy="27.5" r="1.05" style="--i:74"/><circle class="o" cx="38.19" cy="29.04" r="1.05" style="--i:46"/><circle class="v" cx="81.1" cy="75" r="1.45" style="--i:12;--t:2.64s"/><circle class="v" cx="73.99" cy="78.94" r="1.45" style="--i:68;--t:2.78s"/><circle class="o" cx="19.99" cy="9.29" r="1.05" style="--i:9"/><circle class="o" cx="25.25" cy="12.65" r="1.05" style="--i:6"/><circle class="o" cx="57.06" cy="35.94" r="1.05" style="--i:83"/><circle class="o" cx="75" cy="55.18" r="1.05" style="--i:50"/><circle class="o" cx="74.86" cy="53.91" r="1.05" style="--i:19"/><circle class="o" cx="76.11" cy="54.39" r="1.05" style="--i:41"/></g></svg><span class="words"><span class="w1">Atlante</span> <span class="w2">della</span> <span class="w3">Sicurezza</span></span></div>
         <div class="kicker">Sul progetto</div>
         <h2 id="project-title">Perché un atlante della sicurezza</h2>
         <p class="dek">Ogni anno escono le classifiche delle città «più pericolose» d’Italia, e ogni anno diventano un titolo. Poi i dati sulla sicurezza passano alla politica, e da un lato e dall’altro dello spettro vengono strumentalizzati o ignorati: da chi vuole dimostrare che c’è un’emergenza e da chi vuole dimostrare che non c’è. Così arrivano al pubblico a pezzi, selettivi, aneddotici, allusivi: un anno scelto perché conviene, un fatto di cronaca preso per una tendenza, un numero decontestualizzato, un’allusione al posto di un dato.</p>
@@ -289,8 +295,8 @@
     </div>
   </section>
 
-  <!-- I due loghi grandi si animano una volta, quando arrivano sullo schermo: il globo si disegna, la moka sbuffa e si
-       richiude dopo 5,1 secondi (l'ultimo sbuffo). Sta qui e non in fondo perché il globo aspetta invisibile finché
+  <!-- I due loghi grandi si animano una volta, quando arrivano sullo schermo: l'Italia dei punti si disegna, la moka sbuffa e si
+       richiude dopo 5,1 secondi (l'ultimo sbuffo). Sta qui e non in fondo perché l'Italia aspetta invisibile finché
        questo non gira, e in fondo dovrebbe aspettare d3. Con «riduci movimento» restano fermi. -->
   <script>
     (() => {
@@ -392,6 +398,6 @@
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
-<script src="../vc.js?v=88"></script>
+<script src="../vc.js?v=89"></script>
 </body>
 </html>
