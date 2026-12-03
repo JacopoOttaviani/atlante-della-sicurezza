@@ -1096,52 +1096,48 @@
   // Anno per anno: per ogni anno dal secondo, il reato le cui denunce per abitante salgono di più rispetto all'anno
   // prima e quello che scende di più. Ogni riga un anno (dal più vecchio in alto), il calo a sinistra e l'aumento a
   // destra. Contano 16 reati: non i sei rari, che con poche centinaia di casi l'anno oscillano molto, e non i totali
-  // di furti e rapine, già divisi per tipo; e vale la regola di natSig (oltre il 3% e |z| ≥ 2), che a livello nazionale
-  // passano tutti i primi. Scelto il 3 dicembre 2026 tra due forme (l'altra, gli anni in colonne, è in
-  // hero-anno-options.html). Passando sopra una barra si accendono tutti gli anni dello stesso reato.
-  function renderHeroYears() {
-    const el = $("#years-chart");
-    if (!el) return;
-    const parents = new Set(Object.values(PARENT));
-    const ids = TYPES.filter((t) => t.id !== "TOT" && !t.rare && !parents.has(t.id)).map((t) => t.id);
-    const rows = Y.slice(1).map((y, k) => {
-      const i = k + 1;
-      const all = ids.map((id) => ({ id, ch: natCh(id, i - 1, i), s: natSig(id, i - 1, i) })).filter((d) => isFinite(d.ch));
+  // di furti e rapine, già divisi per tipo. Un reato conta solo se sale o scende davvero, con la regola del posto:
+  // per l'Italia quella di natSig (oltre il 3% e |z| ≥ 2), per un capoluogo quella di sig (|z| ≥ 2 e almeno MIN_N casi
+  // in tutti e due gli anni). In Italia la passano tutti i primi; in una città un anno può restare senza, e lo dice.
+  // Scelto il 3 dicembre 2026 tra due forme (l'altra, gli anni in colonne, è in hero-anno-options.html): sta nella
+  // striscia dell'apertura (renderHeroYears) e nella scheda di ogni capoluogo (cityYears).
+  const yoyIds = () => { const parents = new Set(Object.values(PARENT)); return TYPES.filter((t) => t.id !== "TOT" && !t.rare && !parents.has(t.id)).map((t) => t.id); };
+  // pick(id, i) dà { ch, s } per il reato id tra l'anno i-1 e l'anno i; ok(i) dice se l'anno ha dati (i capoluoghi nati nel 2009 partono dal 2011)
+  function yoyRows(pick, ok = () => true) {
+    const ids = yoyIds();
+    return Y.map((y, i) => ({ y, i })).filter((r) => r.i > 0 && ok(r.i)).map(({ y, i }) => {
+      const all = ids.map((id) => ({ id, ...pick(id, i) })).filter((d) => Number.isFinite(d.ch));
       const up = all.filter((d) => d.s === "up").sort((a, b) => b.ch - a.ch)[0] || null;
       const down = all.filter((d) => d.s === "down").sort((a, b) => a.ch - b.ch)[0] || null;
-      return { y, i, up, down, tot: natCh("TOT", i - 1, i) };
+      return { y, i, up, down };
     });
-    if (rows.length < 2) return;
-    const full = (id) => TYPE[id].label.replace(/ \(.*\)$/, "");
-    // il titolo viene dai dati: il reato più spesso in testa agli aumenti e, se c'è, la serie di anni recenti in cui è in testa ai cali
-    const cnt = d3.rollup(rows.filter((r) => r.up), (v) => v.length, (r) => r.up.id);
-    const [top, nTop] = [...cnt].sort((a, b) => b[1] - a[1])[0];
+  }
+  // il reato più spesso in testa agli aumenti e, se c'è, la serie di anni recenti in cui è in testa ai cali
+  function yoyLead(rows) {
+    const cnt = [...d3.rollup(rows.filter((r) => r.up), (v) => v.length, (r) => r.up.id)].sort((a, b) => b[1] - a[1]);
+    if (!cnt.length) return null;
+    const [top, n] = cnt[0], tie = cnt.length > 1 && cnt[1][1] === n;
     const downYears = [];
     for (let j = rows.length - 1; j >= 0 && rows[j].down && rows[j].down.id === top; j--) downYears.unshift(rows[j].y);
-    const and = L(" e nel ", " and ");
-    const tail = !downYears.length ? ""
-      : L(`, il calo più forte nel ${downYears.slice(0, -1).join(", nel ")}${downYears.length > 1 ? and : ""}${downYears[downYears.length - 1]}`,
-        `, the biggest fall in ${downYears.slice(0, -1).join(", ")}${downYears.length > 1 ? and : ""}${downYears[downYears.length - 1]}`);
-    $("#years-kicker").textContent = L(`Non sempre · anno per anno`, `Not always · year by year`);
-    $("#years-title").textContent = L(`${full(top)}: l’aumento più forte in ${nTop} anni su ${rows.length}${tail}`,
-      `${full(top)}: the biggest rise in ${nTop} years out of ${rows.length}${tail}`);
-    $("#years-sub").textContent = L(
-      `Per ogni anno, in rosso il reato le cui denunce ogni 100.000 abitanti salgono di più rispetto all’anno prima, in blu quello che scende di più, tra ${ids.length} reati con abbastanza casi. La fascia segna gli anni del Covid.`,
-      `Each year, in red the crime whose reports per 100,000 residents rose most compared with the year before, in blue the one that fell most, among ${ids.length} crimes with enough cases. The band marks the Covid years.`);
+    return { top, n, tie, downYears };
+  }
+  const yoyName = (id) => TYPE[id].label.replace(/ \(.*\)$/, "");
+  // «nel 2023 e nel 2024», «in 2023 and 2024»
+  const yoyYears = (ys) => ys.length < 2 ? `${ys[0]}` : EN ? `${ys.slice(0, -1).join(", ")} and ${ys[ys.length - 1]}` : `${ys.slice(0, -1).join(", nel ")} e nel ${ys[ys.length - 1]}`;
 
-    const r0 = el.getBoundingClientRect();
-    const w = Math.max(260, Math.round(r0.width)), h = Math.min(560, Math.max(240, Math.round(r0.height)));
-    // su un telefono i nomi corti, e caratteri più piccoli
+  // Il disegno, uguale nella striscia e nella scheda. o: { w, h, n: conteggi per reato, tot(r): variazione di tutti i
+  // delitti nell'anno, cap: tetto delle barre (il numero dice il valore vero), label: testo per i lettori di schermo }.
+  function drawYears(el, rows, o) {
+    const w = o.w, h = o.h;
     const small = w < 420, fs = small ? 10 : 12, yw = small ? 30 : 40, gap = 5;
     const SHORT = L({ CULPINJU: "Lesioni" }, { CULPINJU: "Assault, injury", BLOWS: "Assault, no injury", RECEIV: "Stolen goods", DRUG: "Drugs" });
-    const label = (id) => (small ? SHORT[id] || tShort(id) : full(id));
+    const label = (id) => (small ? SHORT[id] || tShort(id) : yoyName(id));
+    const cap = o.cap || Infinity, len0 = (ch) => Math.min(cap, Math.abs(ch));
     const m = { t: 16, b: 2 };
     const rowH = (h - m.t - m.b) / rows.length, bh = Math.max(4, Math.min(16, rowH * 0.6));
     el.innerHTML = "";
     const svg = d3.select(el).classed("years", true).append("svg").attr("viewBox", `0 0 ${w} ${h}`).attr("role", "img")
-      .attr("aria-label", L(`Anno per anno dal ${Y[1]} al ${Y[LAST]}, in Italia, il reato le cui denunce salgono di più e quello le cui denunce scendono di più rispetto all’anno prima: `,
-        `Year by year from ${Y[1]} to ${Y[LAST]}, in Italy, the crime whose reports rose most and the one whose reports fell most compared with the year before: `) +
-        rows.map((r) => `${r.y}, ${r.up ? `${full(r.up.id)} ${fmtPct(r.up.ch)}` : "–"}, ${r.down ? `${full(r.down.id)} ${fmtPct(r.down.ch)}` : "–"}`).join("; "));
+      .attr("aria-label", o.label + rows.map((r) => `${r.y}, ${r.up ? `${yoyName(r.up.id)} ${fmtPct(r.up.ch)}` : "–"}, ${r.down ? `${yoyName(r.down.id)} ${fmtPct(r.down.ch)}` : "–"}`).join("; "));
     // gli anni del Covid, una fascia come nel grafico «Nel tempo»
     const k20 = rows.findIndex((r) => r.y === 2020);
     if (k20 >= 0) svg.append("rect").attr("x", 0).attr("width", w).attr("y", m.t + rowH * k20).attr("height", rowH * Math.min(2, rows.length - k20)).style("fill", "var(--covid)");
@@ -1151,35 +1147,50 @@
       const cy = m.t + rowH * (k + 0.5);
       ["down", "up"].forEach((side) => {
         const d = r[side];
-        if (!d) return;
-        const g = svg.append("g").attr("class", `cell ${side}`).attr("data-t", d.id).style("--i", k);
+        const g = svg.append("g").attr("class", `cell ${side}${d ? "" : " none"}`).attr("data-t", d ? d.id : "").style("--i", k);
         const t = g.append("text").attr("class", "rv-fade").attr("y", cy + fs * 0.36).style("font-size", fs + "px").attr("text-anchor", side === "up" ? "start" : "end");
-        t.append("tspan").attr("class", "nm").text(label(d.id) + " ");
-        t.append("tspan").attr("class", "pc").text(fmtPct(d.ch));
-        cells.push({ g, t, r, side, cy, ch: d.ch, len: t.node().getComputedTextLength() + gap });
+        if (d) {
+          t.append("tspan").attr("class", "nm").text(label(d.id) + " ");
+          t.append("tspan").attr("class", "pc").text(fmtPct(d.ch));
+        } else t.text("–");
+        cells.push({ g, t, r, side, d, cy, ch: d ? d.ch : 0, len: t.node().getComputedTextLength() + gap });
       });
     });
-    const need = (k, side) => d3.max(cells.filter((c) => c.side === side), (c) => k * Math.abs(c.ch) + c.len) || 0;
+    const need = (k, side) => d3.max(cells.filter((c) => c.side === side), (c) => k * len0(c.ch) + c.len) || 0;
     let lo = 0, hi = 4000;
     for (let it = 0; it < 40; it++) { const k = (lo + hi) / 2; if (need(k, "down") + need(k, "up") <= w - yw) lo = k; else hi = k; }
     const kx = lo, xL = need(kx, "down") + (w - yw - need(kx, "down") - need(kx, "up")) / 2, xR = xL + yw;
-    const tipOf = (r, side) => {
-      const d = r[side], n = ITALY.n[d.id];
+    const tipOf = (c) => {
+      const r = c.r, d = c.d, tot = o.tot(r);
       const cv = r.y === 2020 ? L(", il primo anno del Covid", ", the first year of Covid") : r.y === 2021 ? L(", la ripresa dopo il primo anno del Covid", ", the recovery after the first year of Covid") : "";
-      return L(`<b>${r.y} · ${esc(TYPE[d.id].label)}</b><br>${nf0.format(n[r.i])} denunce, contro ${nf0.format(n[r.i - 1])} nel ${r.y - 1}<br>${fmtPct(d.ch)} ogni 100.000 abitanti: ${side === "up" ? "l’aumento" : "il calo"} più forte dell’anno<br>Tutti i delitti ${fmtPct(r.tot)}${cv}<br><span class="small">Clic: questo reato sulla mappa delle città</span>`,
-        `<b>${r.y} · ${esc(TYPE[d.id].label)}</b><br>${nf0.format(n[r.i])} reports, against ${nf0.format(n[r.i - 1])} in ${r.y - 1}<br>${fmtPct(d.ch)} per 100,000 residents: the biggest ${side === "up" ? "rise" : "fall"} of the year<br>All crimes ${fmtPct(r.tot)}${cv}<br><span class="small">Click: this crime on the city map</span>`);
+      const totLine = Number.isFinite(tot) ? `<br>${L("Tutti i delitti", "All crimes")} ${fmtPct(tot)}${cv}` : "";
+      if (!d) return `<b>${r.y}</b><br>` + (c.side === "up"
+        ? L("Nessun reato con un aumento che il caso non spieghi", "No crime with a rise that chance does not explain")
+        : L("Nessun reato con un calo che il caso non spieghi", "No crime with a fall that chance does not explain")) + (o.minN ? L(`, con almeno ${o.minN} casi in tutti e due gli anni`, `, with at least ${o.minN} cases in both years`) : "") + totLine;
+      const a = o.n[d.id][r.i - 1], b = o.n[d.id][r.i];
+      return L(`<b>${r.y} · ${esc(TYPE[d.id].label)}</b><br>${nf0.format(b)} ${b === 1 ? "denuncia" : "denunce"}, contro ${nf0.format(a)} nel ${r.y - 1}<br>${fmtPct(d.ch)} ogni 100.000 abitanti: ${c.side === "up" ? "l’aumento" : "il calo"} più forte dell’anno${totLine}${o.click ? `<br><span class="small">${o.click[0]}</span>` : ""}`,
+        `<b>${r.y} · ${esc(TYPE[d.id].label)}</b><br>${nf0.format(b)} ${b === 1 ? "report" : "reports"}, against ${nf0.format(a)} in ${r.y - 1}<br>${fmtPct(d.ch)} per 100,000 residents: the biggest ${c.side === "up" ? "rise" : "fall"} of the year${totLine}${o.click ? `<br><span class="small">${o.click[1]}</span>` : ""}`);
     };
     cells.forEach((c) => {
-      const len = kx * Math.abs(c.ch);
-      c.g.insert("rect", "text").attr("class", "bar rv-grow").attr("x", c.side === "up" ? xR : xL - len).attr("y", c.cy - bh / 2)
-        .attr("width", Math.max(1.5, len)).attr("height", bh).attr("rx", 1).style("transform-origin", c.side === "up" ? "0 50%" : "100% 50%");
-      c.t.attr("x", c.side === "up" ? xR + len + gap : xL - len - gap);
+      const len = kx * len0(c.ch), up = c.side === "up";
+      if (c.d) {
+        c.g.insert("rect", "text").attr("class", "bar rv-grow").attr("x", up ? xR : xL - len).attr("y", c.cy - bh / 2)
+          .attr("width", Math.max(1.5, len)).attr("height", bh).attr("rx", 1).style("transform-origin", up ? "0 50%" : "100% 50%");
+        // oltre il tetto la barra si ferma con un taglio: il numero dice il valore vero
+        if (Math.abs(c.ch) > cap) {
+          const xe = up ? xR + len - 7 : xL - len + 7;
+          [0, 4].forEach((dx) => c.g.append("line").attr("class", "cut rv-fade").attr("x1", xe + (up ? dx : -dx) - 2).attr("x2", xe + (up ? dx : -dx) + 2).attr("y1", c.cy + bh / 2 + 1).attr("y2", c.cy - bh / 2 - 1));
+        }
+      }
+      c.t.attr("x", up ? xR + len + gap : xL - len - gap);
       // la zona sensibile è tutta la mezza riga; si accendono tutti gli anni dello stesso reato
-      c.g.append("rect").attr("class", "hit").attr("x", c.side === "up" ? xR : 0).attr("y", c.cy - rowH / 2).attr("width", c.side === "up" ? w - xR : xL).attr("height", rowH)
-        .on("mouseenter", () => { svg.classed("hl", true); svg.selectAll(".cell").classed("on", function () { return this.dataset.t === c.r[c.side].id; }); })
-        .on("mousemove", (ev) => showTip(tipOf(c.r, c.side), ev))
-        .on("mouseleave", () => { svg.classed("hl", false); svg.selectAll(".cell").classed("on", false); hideTip(); })
-        .on("click", () => { hideTip(); showOnMap(c.r[c.side].id); });
+      const hit = c.g.append("rect").attr("class", "hit").attr("x", up ? xR : 0).attr("y", c.cy - rowH / 2).attr("width", up ? w - xR : xL).attr("height", rowH)
+        .on("mousemove", (ev) => showTip(tipOf(c), ev))
+        .on("mouseleave", () => { svg.classed("hl", false); svg.selectAll(".cell").classed("on", false); hideTip(); });
+      if (c.d) {
+        hit.on("mouseenter", () => { svg.classed("hl", true); svg.selectAll(".cell").classed("on", function () { return this.dataset.t === c.d.id; }); });
+        if (o.onClick) hit.style("cursor", "pointer").on("click", () => { hideTip(); o.onClick(c.d.id); });
+      }
     });
     const yg = svg.append("g").attr("class", "rv-fade");
     rows.forEach((r, k) => yg.append("text").attr("class", "yr" + (k === rows.length - 1 ? " last" : "")).attr("x", xL + yw / 2).attr("y", m.t + rowH * (k + 0.5) + (small ? 3.5 : 4))
@@ -1190,12 +1201,84 @@
     // «Covid» nella fascia, dal lato che resta libero
     if (k20 >= 0) {
       const cv = cells.filter((c) => c.r.y === 2020 || c.r.y === 2021);
-      const freeR = w - (d3.max(cv.filter((c) => c.side === "up"), (c) => xR + kx * c.ch + c.len) ?? xR);
-      const freeL = d3.min(cv.filter((c) => c.side === "down"), (c) => xL - kx * Math.abs(c.ch) - c.len) ?? xL;
+      const freeR = w - (d3.max(cv.filter((c) => c.side === "up"), (c) => xR + kx * len0(c.ch) + c.len) ?? xR);
+      const freeL = d3.min(cv.filter((c) => c.side === "down"), (c) => xL - kx * len0(c.ch) - c.len) ?? xL;
       if (Math.max(freeR, freeL) > 34) svg.append("text").attr("class", "lbl cv").attr("x", freeR >= freeL ? w - 2 : 2).attr("y", m.t + rowH * (k20 + 1) + 3.5)
         .attr("text-anchor", freeR >= freeL ? "end" : "start").text("Covid");
     }
+  }
+
+  function renderHeroYears() {
+    const el = $("#years-chart");
+    if (!el) return;
+    const rows = yoyRows((id, i) => ({ ch: natCh(id, i - 1, i), s: natSig(id, i - 1, i) }));
+    const lead = yoyLead(rows);
+    if (rows.length < 2 || !lead) return;
+    const ids = yoyIds();
+    const tail = lead.downYears.length ? L(`, il calo più forte nel ${yoyYears(lead.downYears)}`, `, the biggest fall in ${yoyYears(lead.downYears)}`) : "";
+    $("#years-kicker").textContent = L(`Non sempre · anno per anno`, `Not always · year by year`);
+    $("#years-title").textContent = L(`${yoyName(lead.top)}: l’aumento più forte in ${lead.n} anni su ${rows.length}${tail}`,
+      `${yoyName(lead.top)}: the biggest rise in ${lead.n} years out of ${rows.length}${tail}`);
+    $("#years-sub").textContent = L(
+      `Per ogni anno, in rosso il reato le cui denunce ogni 100.000 abitanti salgono di più rispetto all’anno prima, in blu quello che scende di più, tra ${ids.length} reati con abbastanza casi. La fascia segna gli anni del Covid.`,
+      `Each year, in red the crime whose reports per 100,000 residents rose most compared with the year before, in blue the one that fell most, among ${ids.length} crimes with enough cases. The band marks the Covid years.`);
+    const r0 = el.getBoundingClientRect();
+    drawYears(el, rows, {
+      w: Math.max(260, Math.round(r0.width)), h: Math.min(560, Math.max(240, Math.round(r0.height))), n: ITALY.n,
+      tot: (r) => natCh("TOT", r.i - 1, r.i),
+      label: L(`Anno per anno dal ${rows[0].y} al ${Y[LAST]}, in Italia, il reato le cui denunce salgono di più e quello le cui denunce scendono di più rispetto all’anno prima: `,
+        `Year by year from ${rows[0].y} to ${Y[LAST]}, in Italy, the crime whose reports rose most and the one whose reports fell most compared with the year before: `),
+      click: ["Clic: questo reato sulla mappa delle città", "Click: this crime on the city map"], onClick: (id) => showOnMap(id),
+    });
     reveal(el);
+  }
+
+  // La stessa cosa nella scheda di un capoluogo, con la regola delle città. Le barre si fermano al +150%, come in
+  // «Cosa sale e cosa scende»: in una città un reato con poche decine di casi può fare +400% e schiaccerebbe le altre.
+  // Restituisce le righe, per il sottotitolo; disegna solo se c'è il riquadro.
+  const YOY_CAP = 1.5;
+  function cityYearsRows(c) {
+    const has = (i) => c.n.TOT[i - 1] != null && c.n.TOT[i] != null && c.pop[i - 1] && c.pop[i];
+    return yoyRows((id, i) => { const cmp = rrTest(c.n[id][i], c.pop[i], c.n[id][i - 1], c.pop[i - 1]); return { ch: cmp && cmp.pct, s: sig(cmp) }; }, has);
+  }
+  function cityYearsDek(c, rows) {
+    const lead = yoyLead(rows), empty = d3.sum(rows, (r) => (r.up ? 0 : 1) + (r.down ? 0 : 1));
+    const capped = rows.some((r) => r.up && r.up.ch > YOY_CAP);
+    const where = EN ? `in ${esc(c.name)}` : (/^[Aa]/.test(c.name) ? "ad " : "a ") + esc(c.name);
+    let s = EN
+      ? `Each year, among ${yoyIds().length} crimes, in red the one whose reports per 100,000 residents rose most compared with the year before, in blue the one that fell most. A crime counts only with a change that chance does not explain and at least ${MIN_N} cases in both years; a dash means that year had none.${capped ? " Bars stop at +150%: the number gives the real value." : ""}`
+      : `Per ogni anno, tra ${yoyIds().length} reati, in rosso quello le cui denunce ogni 100.000 abitanti salgono di più rispetto all’anno prima, in blu quello che scende di più. Conta solo una variazione che il caso non spiega, con almeno ${MIN_N} casi in tutti e due gli anni; un trattino vuol dire che quell’anno non ce n’è.${capped ? " Le barre si fermano al +150%: il numero dice il valore vero." : ""}`;
+    // i nomi dei reati sono plurali («Furti in abitazione»): la frase li mette davanti ai due punti, come il titolo della striscia
+    if (lead && lead.n >= 3 && !lead.tie) s = (EN
+      ? `${yoyName(lead.top)}: the biggest rise ${where} in ${lead.n} years out of ${rows.length}${lead.downYears.length ? `, the biggest fall in ${yoyYears(lead.downYears)}` : ""}. `
+      : `${yoyName(lead.top)}: l’aumento più forte ${where} in ${lead.n} anni su ${rows.length}${lead.downYears.length ? `, il calo più forte nel ${yoyYears(lead.downYears)}` : ""}. `) + s;
+    // nelle città piccole il grafico resta in gran parte vuoto: lo si dice, perché è il risultato e non un errore
+    if (empty >= rows.length) s += EN
+      ? ` Here ${empty} of the ${2 * rows.length} bars are empty: with few cases a year, few changes go beyond what chance explains.`
+      : ` Qui restano vuote ${empty} barre su ${2 * rows.length}: con pochi casi l’anno, poche variazioni vanno oltre quello che il caso spiega.`;
+    return { text: s, empty };
+  }
+  function cityYears(c, rows) {
+    const el = $("#city-years");
+    if (!el) return null;
+    const w = Math.max(260, Math.round(el.getBoundingClientRect().width)), small = w < 420;
+    drawYears(el, rows, {
+      w, h: 18 + rows.length * (small ? 17 : 23), n: c.n, cap: YOY_CAP, minN: MIN_N,
+      tot: (r) => { const cmp = rrTest(c.n.TOT[r.i], c.pop[r.i], c.n.TOT[r.i - 1], c.pop[r.i - 1]); return cmp ? cmp.pct : NaN; },
+      label: L(`Anno per anno dal ${rows[0].y} al ${Y[LAST]}, a ${c.name}, il reato le cui denunce salgono di più e quello le cui denunce scendono di più rispetto all’anno prima: `,
+        `Year by year from ${rows[0].y} to ${Y[LAST]}, in ${c.name}, the crime whose reports rose most and the one whose reports fell most compared with the year before: `),
+      click: ["Clic: questo reato in questa scheda", "Click: this crime in this profile"],
+      // la scheda si ridisegna sul reato scelto: si sale al suo grafico, che altrimenti cambierebbe fuori dallo schermo,
+      // fermandosi sotto la testata fissa della scheda (alta due righe o quattro, secondo la larghezza)
+      onClick: (id) => {
+        setCardType(id);
+        const pc = dlg.querySelector(".place-chart"), top = dlg.querySelector(".top");
+        if (!pc) return;
+        const y = dlg.scrollTop + pc.getBoundingClientRect().top - (top ? top.getBoundingClientRect().bottom : dlg.getBoundingClientRect().top) - 12;
+        dlg.scrollTo({ top: Math.max(0, y), behavior: stillMotion.matches ? "auto" : "smooth" });
+      },
+    });
+    return el;
   }
 
   // La striscia: avanza da sola ogni otto secondi, si ferma finché il mouse o il fuoco sono sul riquadro e quando il
@@ -1965,9 +2048,10 @@
   }
 
   // Il grafico nel tempo e i riquadri di tutti i reati si disegnano dopo l'apertura, quando la scheda ha la sua larghezza.
-  function drawCard(series, an, rows, hoverRow) {
+  function drawCard(series, an, rows, hoverRow, extra) {
     requestAnimationFrame(() => {
       const el = $("#place-chart");
+      const ex = extra ? extra() : null; // anno per anno, nella scheda di un capoluogo
       if (el) multiLine(el, { series, an, label: EN ? `${TYPE[state.cardType].label} per 100,000 residents, ${Y[0]}–${Y[LAST]}` : `${TYPE[state.cardType].label} ogni 100.000 abitanti, ${Y[0]}–${Y[LAST]}` });
       const svgs = $("#city-grid").querySelectorAll("svg");
       const w = svgs.length ? svgs[0].getBoundingClientRect().width || 140 : 0;
@@ -1977,7 +2061,7 @@
         drawSpark(s, { w, h: 58, values: row.s, italy: it, an: row.an, yMax: Math.max(d3.max(row.s) || 0, d3.max(it)) * 1.08, hover: (i) => hoverRow(t, row, i) });
       });
       // il grafico e i riquadri si animano insieme a ogni apertura (showCard azzera il ricordo della scheda)
-      reveal(dlg, [el].concat(Array.from(svgs, (s) => s.closest(".sm"))).filter(Boolean));
+      reveal(dlg, [el, ex].concat(Array.from(svgs, (s) => s.closest(".sm"))).filter(Boolean));
     });
   }
 
@@ -2150,6 +2234,7 @@
     // le note di data/vc.json (meta.note): dati ISTAT che non tornano, confini cambiati
     const cn = META.note && META.note[c.id], dropped = (yr) => !!(cn && cn.null && (cn.null[yr] || []).includes(state.cardType));
     const court = courtHTML(GIUS ? GIUS.capoluoghi[c.id] : null, c.name);
+    const yrs = cityYearsRows(c), yDek = cityYearsDek(c, yrs);
     $("#city-body").innerHTML = `
       <div class="card-head">
       <div class="card-main">
@@ -2170,6 +2255,9 @@
       ${chartBlock(m.label + L(" a ", " in ") + c.name, `<span><i class="k-city"></i>${esc(c.name)}</span>${P ? `<span><i class="k-prov"></i>${L("provincia di", "province of")} ${esc(P.name)}</span>` : ""}<span><i class="k-it"></i>${L("Italia", "Italy")}</span><span><i class="k-gold"></i>${L("impennata", "spike")}</span>`)}
       <p class="note">${spikeNote((t) => model(t, state.cardBase).rows.find((d) => d.c.id === c.id))}</p>
       ${q ? quartHTML(q) : ""}
+      ${yrs.length > 1 ? `<h3 class="subhead">${faseTag("denuncia")}${L("Anno per anno a", "Year by year in")} ${esc(c.name)}: ${L("il reato salito e quello sceso di più", "the crime that rose most and the one that fell most")}</h3>
+      <p class="small">${yDek.text}</p>
+      <div class="chart years-card" id="city-years"></div>` : ""}
       <h3 class="subhead">${faseTag("denuncia")}${L("Tutti i reati a", "Every crime type in")} ${esc(c.name)}</h3>
       <p class="small">${L("Ogni riquadro ha la sua scala. Linea grigia: Italia. Tocca un reato per vederlo in questa scheda.", "Each panel has its own scale. Grey line: Italy. Tap a crime to see it in this profile.")}</p>
       <div class="sm-grid" id="city-grid"></div>
@@ -2187,7 +2275,7 @@
     const series = [{ name: c.name, values: r.s, color: "var(--ink)", width: 2.25 }];
     if (pr) series.push({ name: EN ? `Province of ${P.name}` : `Provincia di ${P.name}`, values: pr.s, color: "var(--ink-2)", width: 1.75, dash: "5 4" });
     series.push({ name: L("Italia", "Italy"), values: m.it, color: "var(--muted)", width: 1.5 });
-    drawCard(series, r.an, rows, (t, row, i) => `<b>${esc(t.label)}</b> · ${Y[i]}<br>${nf0.format(c.n[t.id][i] ?? 0)} ${casi(c.n[t.id][i] ?? 0)}, ${fmtRate(row.s[i])} ${L("ogni 100.000 ab.", "per 100,000 res.")} (${L("Italia", "Italy")} ${fmtRate(ITALY.rate[t.id][i])})`);
+    drawCard(series, r.an, rows, (t, row, i) => `<b>${esc(t.label)}</b> · ${Y[i]}<br>${nf0.format(c.n[t.id][i] ?? 0)} ${casi(c.n[t.id][i] ?? 0)}, ${fmtRate(row.s[i])} ${L("ogni 100.000 ab.", "per 100,000 res.")} (${L("Italia", "Italy")} ${fmtRate(ITALY.rate[t.id][i])})`, () => (yrs.length > 1 ? cityYears(c, yrs) : null));
     if (q) requestAnimationFrame(() => renderQuart(q));
   }
 

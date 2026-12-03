@@ -440,22 +440,26 @@ button, select, input { font: inherit; color: inherit; }
 .hero-car .types .val { font-size: 12px; font-weight: 700; font-family: var(--font-display); font-variant-numeric: tabular-nums; }
 .hero-car .types .zero { stroke: var(--ink-2); }
 .hero-car .types .ref { stroke: var(--ink-2); stroke-dasharray: 2 3; }
-/* anno per anno: il reato salito e quello sceso di più, una riga per anno */
-.hero-car .years text { font-family: var(--font-display); }
-.hero-car .years .nm { fill: var(--ink); }
-.hero-car .years .pc { font-weight: 700; font-variant-numeric: tabular-nums; }
-.hero-car .years .up .pc { fill: var(--rise); }
-.hero-car .years .down .pc { fill: var(--fall); }
-.hero-car .years .up .bar { fill: var(--rise); }
-.hero-car .years .down .bar { fill: var(--fall); }
-.hero-car .years .yr { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-.hero-car .years .yr.last { fill: var(--ink); font-weight: 700; }
-.hero-car .years .zero { stroke: var(--ink-2); }
-.hero-car .years .head { fill: var(--muted); font-size: 11px; font-weight: 700; }
-.hero-car .years .cv { fill: var(--muted); font-size: 10px; }
-.hero-car .years .cell { transition: opacity 0.15s; }
-.hero-car .years svg.hl .cell:not(.on) { opacity: 0.18; }
-.hero-car .years .hit { fill: transparent; cursor: pointer; }
+/* anno per anno: il reato salito e quello sceso di più, una riga per anno; nella striscia dell'apertura e nella scheda di un capoluogo */
+.years text { font-family: var(--font-display); }
+.years .nm { fill: var(--ink); }
+.years .pc { font-weight: 700; font-variant-numeric: tabular-nums; }
+.years .up .pc { fill: var(--rise); }
+.years .down .pc { fill: var(--fall); }
+.years .up .bar { fill: var(--rise); }
+.years .down .bar { fill: var(--fall); }
+.years .yr { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.years .yr.last { fill: var(--ink); font-weight: 700; }
+.years .zero { stroke: var(--ink-2); }
+.years .head { fill: var(--muted); font-size: 11px; font-weight: 700; }
+.years .cv { fill: var(--muted); font-size: 10px; }
+.years .cell { transition: opacity 0.15s; }
+.years svg.hl .cell:not(.on) { opacity: 0.18; }
+.years .hit { fill: transparent; }
+.years .none text { fill: var(--muted); }
+.years .cut { stroke: var(--bg); stroke-width: 1.5px; }
+.cityd .years-card { max-width: 720px; margin-top: 8px; }
+.cityd .years-card svg { display: block; width: 100%; height: auto; }
 
 /* ---------------------------------------------------------------- comandi */
 /* Le ancore si fermano sotto la barra incollata (selettore più specifico del margine generico di section.block, più sotto). */
