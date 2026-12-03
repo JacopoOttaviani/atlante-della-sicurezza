@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Disegna le icone del sito (favicon, icona per la schermata iniziale, manifest) dal marchio del meridiano.
+"""Disegna le icone del sito (favicon, icona per la schermata iniziale, manifest) dal simbolo dell'atlante.
 
-Il marchio è lo stesso del wordmark in index.html: cerchio, ellisse e linea dell'equatore. Qui sta in oro
-su un quadrato scuro dagli angoli arrotondati. Tre varianti della stessa geometria:
+Il simbolo è l'Italia dei punti di scripts/make_logo.py: qui il contorno dei capoluoghi diventa una sagoma piena d'oro
+su un quadrato scuro dagli angoli arrotondati, con otto città in chiaro (Aosta, Trieste, Lecce, Reggio Calabria, Roma,
+Genova, Trapani e Cagliari): a 16 pixel i punti non si leggerebbero, la forma sì. Tre varianti della stessa geometria:
 
-- grande:  img/favicon.svg (sorgente vettoriale, usata dai browser moderni), img/icon-192.png, img/icon-512.png;
-- piccola: tratti più spessi, perché a 16 e 32 pixel quelli del wordmark si impastano; finisce in favicon.ico
-           (a 16 pixel una variante ancora più netta, con i tratti allineati alla griglia dei pixel);
-- piena:   fondo a tutto campo e marchio un po' più piccolo, per le icone che il sistema ritaglia da sé
+- grande:  img/favicon.svg (sorgente vettoriale, usata dai browser moderni), img/icon-192.png, img/icon-512.png,
+           e a 32 e 48 pixel in favicon.ico;
+- minima:  a 16 pixel, in favicon.ico: la sagoma senza le città, che lì sarebbero solo granelli chiari;
+- piena:   fondo a tutto campo e simbolo un po' più piccolo, per le icone che il sistema ritaglia da sé
            (iOS la arrotonda, Android la può rendere circolare): img/apple-touch-icon.png e img/icon-512-maskable.png.
 
 I PNG li fotografa Chrome headless a 1024 pixel su fondo trasparente, poi Pillow li riduce (LANCZOS).
 
-Uso:  python3 scripts/make_icons.py
+Uso:  python3 scripts/make_icons.py   (dopo scripts/make_logo.py, se il contorno cambia)
 """
 import os
 import pathlib
@@ -20,33 +21,37 @@ import subprocess
 import sys
 import tempfile
 
+import make_logo
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 INK = "#121614"     # --ink del tema chiaro: il fondo dell'icona
-GOLD = "#d9a226"    # --gold-ink del tema scuro: il marchio
+GOLD = "#d9a226"    # --gold-ink del tema scuro: la sagoma
+LIGHT = "#eef0ec"   # --ink del tema scuro: le città
+CITIES = ["Aosta", "Trieste", "Lecce", "Reggio Calabria", "Roma", "Genova", "Trapani", "Cagliari"]
 
-# Ogni variante è nel riquadro 0-64: (raggio angoli, raggio del globo, tratto cerchio, tratto ellisse/equatore).
+# Ogni variante è nel riquadro 0-64: raggio degli angoli, scala e spostamento del contorno (che sta in 24), raggio
+# delle città (0: senza).
 VARIANTS = {
-    "large": dict(corner=14, r=19, w1=5.0, w2=4.0),
-    "small": dict(corner=14, r=24, w1=8.0, w2=6.4),
-    "tiny":  dict(corner=14, r=24, w1=8.0, w2=8.0, rx=12),   # a 16 px ogni tratto cade su righe intere di pixel
-    "full":  dict(corner=0,  r=17.5, w1=5.0, w2=4.0),
+    "large": dict(corner=14, k=2.36, tx=3.7, ty=3.4, dot=0.95),
+    "tiny":  dict(corner=14, k=2.36, tx=3.7, ty=3.4, dot=0),
+    "full":  dict(corner=0, k=1.62, tx=12.6, ty=12.4, dot=0.95),
 }
 
 
 def svg(variant, size=None):
     v = VARIANTS[variant]
-    rx = v.get("rx") or round(v["r"] * 3.3 / 8, 2)   # proporzione dell'ellisse del wordmark (rx 3.3 su r 8)
+    g = make_logo.G24
+    shape = "".join(f'<path d="{make_logo.d_of(pts)}"/>' for pts in make_logo.outline(g).values())
+    dots = "".join(f'<circle cx="{g[c][0]}" cy="{g[c][1]}" r="{v["dot"]}"/>' for c in CITIES) if v["dot"] else ""
     dims = f' width="{size}" height="{size}"' if size else ""
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"{dims}>\n'
         f'  <rect width="64" height="64" rx="{v["corner"]}" fill="{INK}"/>\n'
-        f'  <g fill="none" stroke="{GOLD}" stroke-linecap="round">\n'
-        f'    <circle cx="32" cy="32" r="{v["r"]}" stroke-width="{v["w1"]}"/>\n'
-        f'    <ellipse cx="32" cy="32" rx="{rx}" ry="{v["r"]}" stroke-width="{v["w2"]}"/>\n'
-        f'    <path d="M{32 - v["r"]} 32h{2 * v["r"]}" stroke-width="{v["w2"]}"/>\n'
-        f'  </g>\n'
-        f'</svg>\n'
+        f'  <g transform="translate({v["tx"]} {v["ty"]}) scale({v["k"]})">\n'
+        f'    <g fill="{GOLD}" stroke="{GOLD}" stroke-width="1.1" stroke-linejoin="round">{shape}</g>\n'
+        + (f'    <g fill="{LIGHT}">{dots}</g>\n' if dots else "")
+        + '  </g>\n</svg>\n'
     )
 
 
@@ -82,7 +87,6 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         large = render("large", 1024, tmp)
-        small = render("small", 512, tmp)
         tiny = render("tiny", 512, tmp)
         full = render("full", 1024, tmp)
 
@@ -94,7 +98,7 @@ def main():
     down(full, 512).save(img / "icon-512-maskable.png", optimize=True)
     down(full, 180).convert("RGB").save(img / "apple-touch-icon.png", optimize=True)  # iOS non vuole trasparenza
 
-    ico = [down(large, 48), down(small, 32), down(tiny, 16)]
+    ico = [down(large, 48), down(large, 32), down(tiny, 16)]
     ico[0].save(ROOT / "favicon.ico", format="ICO", sizes=[i.size for i in ico], append_images=ico[1:])
     check = Image.open(ROOT / "favicon.ico")
     if sorted(check.info.get("sizes", [])) != [(16, 16), (32, 32), (48, 48)]:
