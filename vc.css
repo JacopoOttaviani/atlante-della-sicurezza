@@ -822,13 +822,28 @@ footer.colophon .moka { display: inline-block; width: auto; height: 1.2em; verti
   mask: center / contain no-repeat;
   transition: background-color 0.2s;
 }
-.source-logos .logo:hover, .source-logos .logo:focus-visible { background: var(--ink); }
+.source-logos a.logo:hover, .source-logos a.logo:focus-visible { background: var(--ink); }
 .source-logos .logo-istat { -webkit-mask-image: url(img/istat.svg); mask-image: url(img/istat.svg); aspect-ratio: 142 / 40; }
 .source-logos .logo-eurostat { -webkit-mask-image: url(img/eurostat.svg); mask-image: url(img/eurostat.svg); aspect-ratio: 1608 / 217; height: 16px; }
 .source-logos .logo-openpolis { -webkit-mask-image: url(img/openpolis.svg); mask-image: url(img/openpolis.svg); aspect-ratio: 198 / 40; }
 .source-logos .logo-giustizia { -webkit-mask-image: url(img/giustizia.svg); mask-image: url(img/giustizia.svg); aspect-ratio: 301 / 41; height: 24px; }
 /* il Garante pubblica il suo logo solo in png: come maschera vale lo stesso, conta la trasparenza */
 .source-logos .logo-garante { -webkit-mask-image: url(img/garante.png); mask-image: url(img/garante.png); aspect-ratio: 548 / 154; height: 22px; }
+/* sotto le fonti, le testate che hanno parlato dell'atlante (la mappa delle bombe a Roma), con gli stessi loghi in monocromia;
+   le etichette stanno in una colonna comune, così le due file di loghi partono dallo stesso punto */
+/* in fondo a destra anche quando il credito è troppo lungo per starci accanto e i loghi vanno a capo */
+footer.colophon .logos { display: grid; grid-template-columns: auto auto; gap: 14px 18px; margin-left: auto; }
+footer.colophon .logos .source-logos { display: grid; grid-column: 1 / -1; grid-template-columns: auto auto; grid-template-columns: subgrid; align-items: center; }
+footer.colophon .logos .lbl { margin-right: 0; }
+footer.colophon .logos .set { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.source-logos .logo-fatto { -webkit-mask-image: url(img/press/il-fatto-quotidiano.svg); mask-image: url(img/press/il-fatto-quotidiano.svg); aspect-ratio: 108 / 39.3; height: 28px; }
+.source-logos .logo-rainews { -webkit-mask-image: url(img/press/rainews24.svg); mask-image: url(img/press/rainews24.svg); aspect-ratio: 1634.684 / 500; height: 22px; }
+.source-logos .logo-foglio { -webkit-mask-image: url(img/press/il-foglio.svg); mask-image: url(img/press/il-foglio.svg); aspect-ratio: 1079.3 / 272; height: 24px; }
+/* sul telefono l'etichetta va sopra i suoi loghi */
+@media (max-width: 560px) {
+  footer.colophon .logos { grid-template-columns: auto; }
+  footer.colophon .logos .source-logos { row-gap: 8px; }
+}
 
 /* ---------------------------------------------------------------- assi */
 .axis text { fill: var(--muted); font-size: 11px; font-family: var(--font-display); font-variant-numeric: tabular-nums; }
