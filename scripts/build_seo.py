@@ -700,12 +700,13 @@ def deep_pages():
 # Né quella griglia «Gli altri approfondimenti» in fondo (<section class="block dd-more">): ogni approfondimento nuovo ci
 # aggiunge la sua scheda in tutti gli altri, che non per questo sono aggiornati. Fino al 3 dicembre 2026 contava, e la
 # scheda di «Bombe a Roma» aveva datato al 29 novembre gli altri nove (prima ancora, il 24 ottobre, quelle di «Processi»
-# e «Fuori dal carcere»)
+# e «Fuori dal carcere»). Né la riga «Ne hanno parlato» che stava sotto il metodo di «Bombe a Roma» (<p class="bb-press">):
+# il 3 dicembre 2026 è passata nel piè di pagina di tutto il sito, e toglierla dalla pagina non la aggiorna
 CHROME = re.compile(r'<header class="masthead">.*?</header>|<footer class="colophon">.*?</footer>|\s*<a class="wa".*?</a>|'
                     r'\s*<script>[^<]*logo-draw[^<]*</script>|'
                     r'\s*<!-- Google tag \(gtag\.js\) -->\s*<script async src="https://www\.googletagmanager\.com/gtag/js[^"]*"></script>'
                     r'\s*<script>[^<]*</script>|'
-                    r'\s*<nav class="dd-nav".*?</nav>|\s*<section class="block dd-more".*?</section>', re.S)
+                    r'\s*<nav class="dd-nav".*?</nav>|\s*<section class="block dd-more".*?</section>|\s*<p class="bb-press">.*?</p>', re.S)
 # Le date che questo script scrive da sé con lastmod, la firma degli approfondimenti («Aggiornato il …», «Updated …») e il
 # dateModified dei dati strutturati, non sono contenuto: se contassero, il commit che le cambia daterebbe la pagina al
 # giorno di quel commit, e al giro dopo la firma andrebbe avanti fino a quel giorno
@@ -716,7 +717,8 @@ DERIVED = re.compile(r'(?:Aggiornato (?:il |l’)|Updated )<time class="dd-date"
 def lastmod(rel):
     """Data dell'ultimo commit che ha cambiato il contenuto del file; oggi se il file è nuovo o modificato e non ancora
     salvato. Non contano i ?v= di vc.css e vc.js, la testata, il piè di pagina, il pulsante di WhatsApp, la vecchia riga
-    del logo, il blocco di Google Analytics in testa e la vecchia fila di pulsanti degli approfondimenti: cambiano tutte
+    del logo, il blocco di Google Analytics in testa, la vecchia fila di pulsanti degli approfondimenti e la vecchia
+    riga «Ne hanno parlato» di «Bombe a Roma», ora nel piè di pagina: cambiano tutte
     le pagine insieme, e un logo in più tra le fonti
     non vuol dire che un approfondimento sia stato aggiornato. Non contano nemmeno i <div> e gli a capo: sono
     l'impaginazione, e una nota spostata in un'altra colonna, con le stesse parole nello stesso ordine, non è un

@@ -249,11 +249,6 @@
 
 /* ── metodo e fonti ── */
 .bb-dl { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
-.bb-press { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 18px 0 0; font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
-.bb-press img { display: block; height: 30px; width: auto; opacity: 0.85; }
-.bb-press a:hover img, .bb-press a:focus-visible img { opacity: 1; }
-:root[data-theme="dark"] .bb-press img { filter: invert(1); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bb-press img { filter: invert(1); } }
 
 @media (max-width: 1179px) {
   .bb-reads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
