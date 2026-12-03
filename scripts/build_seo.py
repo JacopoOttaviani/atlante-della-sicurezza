@@ -693,17 +693,22 @@ def deep_pages():
 # altrimenti il commit che lo ha tolto conterebbe come modifica di contenuto e daterebbe tutte le pagine a oggi.
 # L'ultima alternativa è la riga che il 24 ottobre 2026, per un paio di versioni da 054427f, stava in testa a ogni pagina
 # per disegnare il logo una volta per visita: le pagine non l'hanno più, ma la storia di git sì.
-# Non conta nemmeno il blocco di Google Analytics in testa, arrivato l'8 novembre 2026 in tutte le pagine insieme
+# Non conta nemmeno il blocco di Google Analytics in testa, arrivato l'8 novembre 2026 in tutte le pagine insieme.
+# Né la fila di pulsanti con tutti gli approfondimenti sotto il titolo di ognuno (<nav class="dd-nav">), dal 18 ottobre 2026:
+# a dicembre 2026 è stata tolta perché ripeteva «Gli altri approfondimenti» in fondo alla pagina, e come per WhatsApp
+# il pattern resta finché la storia di git la contiene, così togliere un menu non data gli approfondimenti a oggi
 CHROME = re.compile(r'<header class="masthead">.*?</header>|<footer class="colophon">.*?</footer>|\s*<a class="wa".*?</a>|'
                     r'\s*<script>[^<]*logo-draw[^<]*</script>|'
                     r'\s*<!-- Google tag \(gtag\.js\) -->\s*<script async src="https://www\.googletagmanager\.com/gtag/js[^"]*"></script>'
-                    r'\s*<script>[^<]*</script>', re.S)
+                    r'\s*<script>[^<]*</script>|'
+                    r'\s*<nav class="dd-nav".*?</nav>', re.S)
 
 
 def lastmod(rel):
     """Data dell'ultimo commit che ha cambiato il contenuto del file; oggi se il file è nuovo o modificato e non ancora
     salvato. Non contano i ?v= di vc.css e vc.js, la testata, il piè di pagina, il pulsante di WhatsApp, la vecchia riga
-    del logo e il blocco di Google Analytics in testa: cambiano tutte le pagine insieme, e un logo in più tra le fonti
+    del logo, il blocco di Google Analytics in testa e la vecchia fila di pulsanti degli approfondimenti: cambiano tutte
+    le pagine insieme, e un logo in più tra le fonti
     non vuol dire che un approfondimento sia stato aggiornato. Non contano nemmeno i <div> e gli a capo: sono
     l'impaginazione, e una nota spostata in un'altra colonna, con le stesse parole nello stesso ordine, non è un
     aggiornamento. Tutto il resto conta, testo e attributi (un placeholder, una didascalia, un alt). Il 6 novembre 2026,

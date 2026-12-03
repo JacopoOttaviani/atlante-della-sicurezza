@@ -1359,10 +1359,15 @@
     const top = m.ranked.slice(0, 10);
     const bottom = m.ranked.slice().sort((a, b) => a.lvl - b.lvl || b.c.pop[LAST] - a.c.pop[LAST]).slice(0, 10);
     const maxL = top[0] ? top[0].lvl : 1;
-    const nSpikeLast = m.rows.filter((d) => d.an[LAST] && d.an[LAST].flag === "spike").length;
+    // la nota sotto le classifiche nomina le città con molti pendolari e turisti quando sono in cima e il reato è di quelli
+    // dove contano (non i furti e le rapine in casa, le cui vittime sono i residenti)
+    const topTourist = top.filter((d) => TOURIST.includes(d.c.name)).map((d) => d.c.name);
+    const touristNote = topTourist.length > 0 && TOURIST_GROUPS.includes(TYPE[m.t].group) && !TOURIST_NOT.includes(m.t);
+    // Il sommario non ripete quello che la sezione dice già: colore, altezza e bordo d'oro (con il conto delle città in
+    // impennata) li spiega la legenda sotto la mappa; pendolari e turisti li dice qui solo quando non li dice la nota.
     $("#map-dek").textContent = EN
-      ? `These are the cities that rankings call “most dangerous” and “safest”. Here we count reports of ${lower(m.label)} per 100,000 residents (${m.levelNote}): a figure that runs higher where commuters and tourists arrive every day. On the map, the height of the spire shows how much is reported, and the colour whether reports have risen or fallen compared with ${m.base}${nSpikeLast ? `; the gold edge marks ${nSpikeLast === 1 ? "the only city" : `the ${nSpikeLast} cities`} with a spike in ${Y[LAST]}` : `; no provincial capital had a spike in ${Y[LAST]} for this crime`}.${GLOSS[m.t] ? ` ${m.label}: ${GLOSS[m.t]}.` : ""}`
-      : `Sono le città che le classifiche chiamano “più pericolose” e “più sicure”. Qui contiamo le denunce per ${lower(m.label)} ogni 100.000 residenti (${m.levelNote}): un numero che pesa di più dove arrivano ogni giorno pendolari e turisti. Nella mappa l’altezza della guglia dice quanto si denuncia, il colore se le denunce sono salite o scese rispetto al ${m.base}${nSpikeLast ? `, il bordo d’oro segna ${nSpikeLast === 1 ? "l’unica città" : `le ${nSpikeLast} città`} con un’impennata nel ${Y[LAST]}` : `; nessun capoluogo ha avuto un’impennata nel ${Y[LAST]} per questo reato`}.${GLOSS[m.t] ? ` ${m.label}: ${GLOSS[m.t]}.` : ""}`;
+      ? `These are the cities that rankings call “most dangerous” and “safest”. Here we count reports of ${lower(m.label)} per 100,000 residents (${m.levelNote})${touristNote ? "" : ": a figure that runs higher where commuters and tourists arrive every day"}.${GLOSS[m.t] ? ` ${m.label}: ${GLOSS[m.t]}.` : ""}`
+      : `Sono le città che le classifiche chiamano “più pericolose” e “più sicure”. Qui contiamo le denunce per ${lower(m.label)} ogni 100.000 residenti (${m.levelNote})${touristNote ? "" : ": un numero che pesa di più dove arrivano ogni giorno pendolari e turisti"}.${GLOSS[m.t] ? ` ${m.label}: ${GLOSS[m.t]}.` : ""}`;
     $("#rank-top-title").textContent = `${L("Più denunce", "Most reports")} · ${m.levelNote}`;
     $("#rank-bottom-title").textContent = `${L("Meno denunce", "Fewest reports")} · ${m.levelNote}`;
     const li = (d, pos) => {
@@ -1375,9 +1380,8 @@
     $("#rank-bottom").innerHTML = bottom.map((d) => li(d, d.rank)).join("");
     reveal($(".rank-cols"), document.querySelectorAll(".rank-cols li"));
     const zeros = m.ranked.filter((d) => d.lvl === 0).length;
-    const topTourist = top.filter((d) => TOURIST.includes(d.c.name)).map((d) => d.c.name);
     let note = EN ? `The thin line on each bar is the Italian average: ${fmtRate(m.itLvl)}. ` : `La linea sottile su ogni barra è la media italiana: ${fmtRate(m.itLvl)}. `;
-    if (topTourist.length && TOURIST_GROUPS.includes(TYPE[m.t].group) && !TOURIST_NOT.includes(m.t)) note += EN
+    if (touristNote) note += EN
       ? `${andList(topTourist.slice(0, 3))} ${topTourist.length > 1 ? "rank" : "ranks"} high partly because every day ${topTourist.length > 1 ? "they take" : "it takes"} in commuters and tourists who are not counted among residents. `
       : `${topTourist.slice(0, 3).join(", ")} ${topTourist.length > 1 ? "sono" : "è"} in alto anche perché ogni giorno ${topTourist.length > 1 ? "accolgono" : "accoglie"} pendolari e turisti che non entrano nel conto dei residenti. `;
     if (zeros) note += EN
