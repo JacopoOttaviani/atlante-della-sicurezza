@@ -294,12 +294,13 @@
   // Con prefers-reduced-motion o senza IntersectionObserver non succede niente: i grafici compaiono e basta.
   const RV_MS = 3200;
   const stillMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const revealer = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+  const rvSeen = (entries, io) => {
     const k = new Map();
     entries.forEach((e) => {
-      if (!e.isIntersecting) return;
+      // con una soglia, la prima notizia arriva anche sotto la soglia: isIntersecting da solo non basta
+      if (!e.isIntersecting || e.intersectionRatio < io.thresholds[0] - 0.01) return;
       const el = e.target, host = el._rvHost || el;
-      revealer.unobserve(el);
+      io.unobserve(el);
       host._rvShown = true;
       const i = k.get(host) || 0;
       k.set(host, i + 1);
@@ -308,12 +309,17 @@
       el.dataset.reveal = "on";
       setTimeout(() => { if (el.dataset.reveal === "on") { delete el.dataset.reveal; el.style.removeProperty("--i"); } }, RV_MS);
     });
-  }, { rootMargin: "0px 0px -8% 0px" }) : null;
-  function reveal(host, items) {
-    if (!revealer || stillMotion.matches || host._rvShown) return;
-    (host._rvItems || []).forEach((el) => revealer.unobserve(el));
+  };
+  const revealer = "IntersectionObserver" in window ? new IntersectionObserver(rvSeen, { rootMargin: "0px 0px -8% 0px" }) : null;
+  // tall: per un grafico alto quasi uno schermo, come la mappa di «Classifica e mappa». Con il primo spicchio in vista
+  // le guglie si alzerebbero quasi tutte sotto il bordo dello schermo: aspetta che se ne veda un terzo.
+  const revealerTall = revealer && new IntersectionObserver(rvSeen, { threshold: 0.33 });
+  function reveal(host, items, tall) {
+    const io = tall ? revealerTall : revealer;
+    if (!io || stillMotion.matches || host._rvShown) return;
+    (host._rvItems || []).forEach((el) => io.unobserve(el));
     host._rvItems = items ? Array.from(items) : [host];
-    host._rvItems.forEach((el) => { el._rvHost = host; el.dataset.reveal = "pending"; revealer.observe(el); });
+    host._rvItems.forEach((el) => { el._rvHost = host; el.dataset.reveal = "pending"; io.observe(el); });
   }
 
   // ------------------------------------------------------------------ grafici
@@ -1402,10 +1408,28 @@
 
   // Mappa: una guglia in piedi su ogni capoluogo. Altezza = tasso, colore = variazione sul riferimento, bordo d'oro = impennata.
   // Sotto le guglie, tre strati di confini (province, regioni, costa) perché la carta si legga anche nel tema scuro.
-  function renderMap() {
+  // morph (dai comandi della sezione, setMap): ogni guglia parte dall'altezza e dal colore che ha in quel momento e va
+  // ai nuovi in MAP_MS: cambiando reato si vede quali città salgono e quali scendono; cambiando l'anno di confronto
+  // l'altezza (le denunce dell'ultimo anno) resta e cambia solo il colore.
+  // Si legge il disegno e non i dati, così un secondo clic a metà riparte da dove le guglie sono arrivate.
+  // Non succede se la larghezza è cambiata, se la mappa non ha ancora fatto il suo ingresso (le guglie si alzano
+  // da terra, reveal) o con prefers-reduced-motion: lì le guglie si ridisegnano e basta.
+  const MAP_MS = 700;
+  function renderMap(morph) {
     const m = model(state.mapType, state.mapBase);
     const el = $("#map");
     const w = Math.max(280, el.clientWidth);
+    const from = new Map();
+    const prev = el.querySelector("svg");
+    if (morph && prev && +prev.getAttribute("width") === w && !el.parentNode.dataset.reveal && !stillMotion.matches) {
+      prev.querySelectorAll(".city").forEach((n) => {
+        const p = n.querySelector(".pin");
+        const v = p && (p.getAttribute("d").match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/g) || []).map(Number);
+        if (v && v.length >= 4) from.set(n.dataset.c, { l: v[1] - v[3], color: n.style.color });
+      });
+    }
+    d3.select(prev).selectAll("*").interrupt();
+    const T = from.size ? d3.transition().duration(MAP_MS).ease(d3.easeCubicInOut) : null;
     // La guglia più alta è un quinto della larghezza; sopra l'Italia resta mezza guglia di cielo, perché le città
     // in cima alla carta (Bolzano, Sondrio) hanno spesso tassi alti e la loro punta deve starci.
     const maxLen = Math.round(w * 0.2), sky = Math.round(maxLen / 2);
@@ -1442,12 +1466,15 @@
       const [x, y] = d._xy;
       const spike = isSpike(d);
       // data-c e non data-city: il clic lo gestisce la guglia, non il gestore globale della pagina
-      const c = g.append("g").attr("class", spike ? "city spike" : "city").attr("data-c", d.c.id).style("color", divColor(d.cmp)).style("--i", k)
+      // in un passaggio, una città che prima non c'era (nessun dato per quel reato) sale da terra
+      const o = T && (from.get(d.c.id) || { l: 0, color: "" }), col = divColor(d.cmp);
+      const c = g.append("g").attr("class", spike ? "city spike" : "city").attr("data-c", d.c.id).style("color", (o && o.color) || col).style("--i", k)
         .on("mouseenter", () => hotCity(d.c.id, true))
         .on("mousemove", (ev) => showTip(cityTip(d, m), ev))
         .on("mouseleave", () => { hideTip(); hotCity(d.c.id, false); })
         .on("click", () => openCity(d.c, m.t, m.base));
-      c.append("path").attr("class", "pin rv-rise").attr("d", pin(x, y, d._len, pw / 2));
+      const p = c.append("path").attr("class", "pin rv-rise").attr("d", pin(x, y, o ? o.l : d._len, pw / 2));
+      if (o) { p.transition(T).attr("d", pin(x, y, d._len, pw / 2)); c.transition(T).style("color", col); }
       // zona sensibile più larga della guglia, perché le guglie basse si prendano col mouse
       c.append("path").attr("class", "hit").attr("d", pin(x, y + 2, Math.max(d._len, 8) + 4, pw / 2 + 3));
     });
@@ -1515,7 +1542,7 @@
         <div class="lg-t">Bordo d’oro · impennata nel ${Y[LAST]}</div>
         <div class="lg-row"><svg class="pin-k${nSpike ? "" : " none"}" viewBox="0 0 14 20" aria-hidden="true"><path d="M2,19L7,1L12,19Z"/></svg>${nSpike ? `${nSpike} capoluogh${nSpike === 1 ? "o" : "i"} su ${rows.length}` : "nessun capoluogo, per questo reato"}</div>
       </div>`;
-    reveal(el.parentNode);
+    reveal(el.parentNode, null, true);
   }
 
   // Evidenzia la stessa città nella mappa e nelle classifiche, al passaggio del mouse sull'una o sull'altra.
@@ -2870,7 +2897,7 @@
     if (base) state.mapBase = base;
     $("#map-type").value = state.mapType;
     $("#base-seg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", +x.dataset.base === state.mapBase));
-    renderMap();
+    renderMap(true);
     renderRanking();
   }
   // un reato toccato nell'apertura o in «Cosa sale e cosa scende»: lo si vede sulla mappa, e la pagina scende lì;
