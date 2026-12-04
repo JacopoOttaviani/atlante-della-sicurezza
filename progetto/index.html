@@ -120,7 +120,10 @@
     #progetto > .wrap > header { display: block; }
     .mark.atlas { width: auto; align-items: flex-start; margin-bottom: 24px; }
     .mark.atlas svg { width: 12em; height: 12em; }
-    #autore > .wrap { grid-template-columns: auto minmax(0, 1fr); }  /* la moka subito dopo il nome, non in fondo alla riga */
+    /* la moka subito dopo il nome, non in fondo alla riga. 1fr e non minmax(0, 1fr): la sua colonna non scende sotto la
+       larghezza della moka, e sotto i 390px circa è il nome ad andare su due righe; con il minimo a zero il nome si teneva
+       tutta la riga e spingeva la moka fuori dallo schermo (51px a 320px) */
+    #autore > .wrap { grid-template-columns: auto 1fr; }
     #autore > .wrap > .mark { grid-row: 1; width: auto; justify-self: start; }
     #autore > .wrap > .bio, #autore > .wrap > .cta { grid-column: 1 / -1; }
     .mark.moka svg { height: 5.5em; }
