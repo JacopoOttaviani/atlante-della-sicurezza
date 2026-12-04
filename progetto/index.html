@@ -69,11 +69,11 @@
   #progetto > .wrap > header { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(32px, 5vw, 72px); }
   #progetto > .wrap > header > * { grid-column: 1; }
   #progetto > .wrap > header > .mark { grid-column: 2; grid-row: 3 / span 9; align-self: center; }
-  .mark { width: 18em; font-size: clamp(15px, 1.6vw, 20px); display: flex; flex-direction: column; align-items: center; gap: 0.9em; }
+  .mark { width: 21em; font-size: clamp(15px, 1.6vw, 20px); display: flex; flex-direction: column; align-items: center; gap: 0.9em; }
   .mark svg { display: block; overflow: visible; }
   /* il simbolo della barra con tutti i 108 capoluoghi (scripts/make_logo.py): quelli del contorno più grandi e
      nell'inchiostro del testo, gli altri più piccoli e grigi. Si disegna con gli stessi wm-* di vc.css, più lento */
-  .mark.atlas svg { width: 10.5em; height: 10.5em; }
+  .mark.atlas svg { width: 21em; height: 21em; }
   .mark.atlas circle { transform-box: fill-box; transform-origin: center; }
   .mark.atlas .v { fill: var(--ink); }
   .mark.atlas .o { fill: var(--muted); }
@@ -119,7 +119,7 @@
   @media (max-width: 920px) {
     #progetto > .wrap > header { display: block; }
     .mark.atlas { width: auto; align-items: flex-start; margin-bottom: 24px; }
-    .mark.atlas svg { width: 6em; height: 6em; }
+    .mark.atlas svg { width: 12em; height: 12em; }
     #autore > .wrap { grid-template-columns: auto minmax(0, 1fr); }  /* la moka subito dopo il nome, non in fondo alla riga */
     #autore > .wrap > .mark { grid-row: 1; width: auto; justify-self: start; }
     #autore > .wrap > .bio, #autore > .wrap > .cta { grid-column: 1 / -1; }
