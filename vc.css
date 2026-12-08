@@ -185,11 +185,11 @@ button, select, input { font: inherit; color: inherit; }
    freddo e duro, righe di scansione con una banda che scorre, vignetta e grana; in sovrimpressione REC, il nome della
    camera e l'ora vera (vc.js). Scelto fra quattro proposte, che restano in hero-video-options.html.
    L'apertura scivola sotto la barra incollata: la barra ci passa sopra trasparente (.on-film) con i colori del film,
-   ridefinendo i token della testata così logo, voci, lente, pulsanti e tendina seguono da soli; appena il film comincia
-   a salire diventa smerigliata (.drift), e passato il film torna quella di sempre. Con la ricerca aperta torna piena:
-   l'elenco dei comuni scende sopra il film. */
+   ridefinendo i token della testata così logo, voci, lente e pulsanti seguono da soli; appena il film comincia
+   a salire diventa smerigliata (.drift), e passato il film torna quella di sempre. Con la ricerca o il menu a tre linee
+   aperti torna piena: l'elenco dei comuni o le voci scendono sopra il film. */
 .masthead { transition: background-color 0.3s ease, border-color 0.3s ease; }
-.masthead.on-film:not(.searching) {
+.masthead.on-film:not(.searching):not(.menu-open) {
   --ink: #f3f4f0;
   --ink-2: rgba(243, 244, 240, 0.84);
   --muted: rgba(243, 244, 240, 0.62);
@@ -202,8 +202,8 @@ button, select, input { font: inherit; color: inherit; }
   background: transparent;
   border-bottom-color: transparent;
 }
-.masthead.on-film:not(.searching) .menu a:hover { border-bottom-color: currentColor; }
-.masthead.on-film.drift:not(.searching) {
+.masthead.on-film:not(.searching):not(.menu-open) .menu a:hover { border-bottom-color: currentColor; }
+.masthead.on-film.drift:not(.searching):not(.menu-open) {
   background: rgba(10, 12, 11, 0.55);
   -webkit-backdrop-filter: blur(12px) saturate(1.2);
   backdrop-filter: blur(12px) saturate(1.2);
@@ -1095,7 +1095,8 @@ dialog.cityd::backdrop { background: rgba(10, 12, 11, 0.5); }
   .national .chart, .hero-car .car-strip { flex: 0 0 auto; height: clamp(240px, 40vw, 360px); min-height: 0; }
 }
 /* La lente, in fondo alla barra a ogni larghezza: toccata, il campo per cercare un comune prende il posto delle voci
-   e dei pulsanti dell'autore (.searching). Sotto i 560px le voci diventano un menu a tendina (#section-select). */
+   e dei pulsanti dell'autore (.searching). Sotto i 720px le voci stanno nel menu a tre linee (.bar-burger, più giù).
+   #section-select, il menu a tendina che c'era prima sul telefono, resta nascosto per i prototipi *-options.html. */
 /* la lente sta accanto ai pulsanti dell'autore, alla loro distanza (8px), così tutte le voci restano in vista sul desktop */
 .bar-tools { display: flex; flex: none; align-items: center; gap: 6px; margin-left: -10px; }
 #section-select, .bar-tools > .control-search { display: none; }
@@ -1114,22 +1115,88 @@ dialog.cityd::backdrop { background: rgba(10, 12, 11, 0.5); }
 .bar-lang { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 7px; border: 1px solid var(--rule); border-radius: 3px; background: var(--surface); color: var(--ink); font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; line-height: 1; text-decoration: none; }
 .bar-lang:hover, .bar-lang:focus-visible { background: var(--land); }
 .masthead.searching .bar-lang { display: none; }
+/* Il menu a tre linee, sotto i 720px: lì la riga delle voci in italiano non ci sta più (in inglese sotto i 650px), e
+   invece di scorrere di lato si apre da un pulsante in fondo alla barra, dopo la lente. Toccato, le tre linee diventano
+   una X e le voci scendono da sotto la barra in colonna, una per riga, la sezione in vista sottolineata in oro come sul
+   desktop; il resto della pagina si scurisce (un'ombra larga quanto lo schermo, tagliata sopra il pannello così la barra
+   resta chiara). Si chiude toccando una voce, la X o la pagina scurita, con Esc o aprendo la ricerca (vc.js).
+   Nel markup il pulsante sta prima delle voci, così col tasto Tab dal pulsante si passa alle voci; order lo porta in fondo. */
+.bar-burger { display: none; }
+@media (max-width: 719px) {
+  /* solo dove c'è il pulsante: i prototipi *-options.html, che non l'hanno, tengono la riga che scorre */
+  .bar-burger + .menu { display: none; }
+  .bar-burger { order: 9; flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-left: -6px; padding: 0; border: 1px solid var(--rule); border-radius: 3px; background: var(--surface); color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .bar-burger:hover, .bar-burger:focus-visible { background: var(--land); }
+  .bar-burger .bb, .bar-burger .bb::before, .bar-burger .bb::after { display: block; width: 16px; height: 2px; border-radius: 1px; background: currentColor; }
+  .bar-burger .bb { position: relative; transition: background-color 0.12s; }
+  .bar-burger .bb::before, .bar-burger .bb::after { content: ""; position: absolute; left: 0; top: 0; transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .bar-burger .bb::before { transform: translateY(-5px); }
+  .bar-burger .bb::after { transform: translateY(5px); }
+  .masthead.menu-open .bar-burger .bb { background-color: transparent; }
+  .masthead.menu-open .bar-burger .bb::before { transform: rotate(45deg); }
+  .masthead.menu-open .bar-burger .bb::after { transform: rotate(-45deg); }
+  .masthead.searching .bar-burger { display: none; }
+  .masthead.menu-open .menu {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100dvh - var(--bar-h));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-mask-image: none;
+    mask-image: none;
+    background: var(--bg);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: 0 0 0 100vmax rgba(8, 10, 9, 0.38);
+    clip-path: inset(0 -100vmax -100vmax -100vmax);
+    animation: menu-fade 0.2s ease-out;
+  }
+  .masthead.menu-open .menu ul {
+    flex-direction: column;
+    max-width: var(--wide);
+    margin: 0 auto;
+    padding: 4px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+    animation: menu-drop 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .masthead.menu-open .menu li { display: block; }
+  .masthead.menu-open .menu a {
+    display: flex;
+    min-height: 50px;
+    padding: 0 2px;
+    font-size: 18px;
+    font-weight: 650;
+    font-stretch: 108%;
+    letter-spacing: 0;
+    color: var(--ink-2);
+    border-bottom: 1px solid var(--rule);
+    outline-offset: -2px;
+  }
+  .masthead.menu-open .menu li:last-child a { border-bottom-color: transparent; }
+  .masthead.menu-open .menu a:hover { color: var(--ink); }
+  .masthead.menu-open .menu a[aria-current] { color: var(--ink); text-decoration-line: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 7px; }
+}
+@keyframes menu-fade { from { opacity: 0; } }
+@keyframes menu-drop { from { opacity: 0; transform: translateY(-8px); } }
 @media (max-width: 560px) {
   :root { --step-3: 1.85rem; --step-2: 1.3rem; --section: 44px; --bar-h: 48px; }
   .hero { padding-block: 28px 24px; }
   .hero-car .car-nav { flex-wrap: wrap; row-gap: 6px; }
   .hero-car .car-src { position: static; transform: none; flex: 0 0 100%; text-align: right; }
   .masthead .menu, .masthead .bar-cta { display: none; }
-  .bar-tools { flex: 1 1 auto; min-width: 0; margin-left: 0; }
+  .bar-tools { flex: 1 1 auto; min-width: 0; margin-left: 0; justify-content: flex-end; }
   .masthead.searching .bar-tools { max-width: none; }
   /* 16px: sotto questa misura Safari su iPhone ingrandisce la pagina quando si tocca il campo (anche i menu dei reati nelle sezioni) */
-  .bar-tools select, .bar-tools input[type="search"] { font-size: 16px; min-height: 36px; }
+  .bar-tools input[type="search"] { font-size: 16px; min-height: 36px; }
   .map-picks select, .gridbar select { font-size: 16px; }
-  #section-select { display: block; flex: 1 1 auto; min-width: 0; max-width: 240px; margin-right: auto; font-weight: 500; }
-  .masthead.searching #section-select { display: none; }
   .bar-find { width: 36px; height: 36px; border-radius: 2px; }
   .bar-find svg { width: 18px; height: 18px; }
   .bar-lang { min-width: 36px; height: 36px; border-radius: 2px; font-size: 12.5px; }
+  .bar-burger { width: 36px; height: 36px; border-radius: 2px; }
+  .bar-burger .bb, .bar-burger .bb::before, .bar-burger .bb::after { width: 18px; }
   .finder { padding-block: 24px 26px; }
   .cityd .top { padding: 12px 14px 10px; }
   .cityd .body { padding: 14px 14px 20px; }

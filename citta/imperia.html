@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../vc.css?v=95">
+<link rel="stylesheet" href="../vc.css?v=96">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Atlante della Sicurezza">
 <meta property="og:title" content="Reati denunciati a Imperia, 2006–2025 · Atlante della Sicurezza">
@@ -128,7 +128,8 @@
 <header class="masthead">
   <div class="wrap">
     <p class="wordmark"><a href="../" aria-label="Atlante della Sicurezza: torna alla pagina principale"><svg viewBox="1.91 0 20.18 24" aria-hidden="true"><g class="ln" fill="none" stroke="var(--gold)" stroke-width=".8" stroke-linejoin="round"><path pathLength="1" d="M2.71 2.69 L7.07 1.7 L9.63 1 L12.87 1.97 L13.81 2.89 L11.33 3.34 L11.07 5.76 L13.29 7.69 L14.51 10.26 L16.86 12.55 L19.02 13.36 L20.82 14.5 L21.29 14.97 L19.75 14.81 L19.44 17.98 L17.09 20.23 L17.74 18.92 L15.54 14.34 L14.57 13.93 L12.24 12.53 L11.53 11.57 L9.18 9.54 L7.93 7.8 L7.01 6.46 L5.43 5.7 L3.91 6.94 L3.14 5.75 L3.35 4.25Z" style="--d:0.32s;--l:0.70s"/><path pathLength="1" d="M16.74 20.05 L13.01 20.19 L11.92 20.71 L13.41 22.05 L15.29 23 L16.23 22.7 L15.93 21.77Z" style="--d:0.74s;--l:0.25s"/><path pathLength="1" d="M4.52 14.19 L6.12 15.12 L5.76 17.68 L4.95 16.1Z" style="--d:0.89s;--l:0.20s"/></g><g class="pt" fill="currentColor"><circle cx="2.71" cy="2.69" r=".7" style="--i:5"/><circle cx="7.07" cy="1.7" r=".7" style="--i:9"/><circle cx="9.63" cy="1" r=".7" style="--i:19"/><circle cx="12.87" cy="1.97" r=".7" style="--i:3"/><circle cx="13.81" cy="2.89" r=".7" style="--i:18"/><circle cx="11.33" cy="3.34" r=".7" style="--i:16"/><circle cx="11.07" cy="5.76" r=".7" style="--i:14"/><circle cx="13.29" cy="7.69" r=".7" style="--i:10"/><circle cx="14.51" cy="10.26" r=".7" style="--i:2"/><circle cx="16.86" cy="12.55" r=".7" style="--i:1"/><circle cx="19.02" cy="13.36" r=".7" style="--i:31"/><circle cx="20.82" cy="14.5" r=".7" style="--i:11"/><circle cx="21.29" cy="14.97" r=".7" style="--i:24"/><circle cx="19.75" cy="14.81" r=".7" style="--i:27"/><circle cx="19.44" cy="17.98" r=".7" style="--i:13"/><circle cx="17.09" cy="20.23" r=".7" style="--i:20"/><circle cx="17.74" cy="18.92" r=".7" style="--i:25"/><circle cx="15.54" cy="14.34" r=".7" style="--i:32"/><circle cx="14.57" cy="13.93" r=".7" style="--i:12"/><circle cx="12.24" cy="12.53" r=".7" style="--i:36"/><circle cx="11.53" cy="11.57" r=".7" style="--i:21"/><circle cx="9.18" cy="9.54" r=".7" style="--i:33"/><circle cx="7.93" cy="7.8" r=".7" style="--i:28"/><circle cx="7.01" cy="6.46" r=".7" style="--i:22"/><circle cx="5.43" cy="5.7" r=".7" style="--i:6"/><circle cx="3.91" cy="6.94" r=".7" style="--i:7"/><circle cx="3.14" cy="5.75" r=".7" style="--i:17"/><circle cx="3.35" cy="4.25" r=".7" style="--i:35"/><circle cx="16.74" cy="20.05" r=".7" style="--i:38"/><circle cx="13.01" cy="20.19" r=".7" style="--i:26"/><circle cx="11.92" cy="20.71" r=".7" style="--i:29"/><circle cx="13.41" cy="22.05" r=".7" style="--i:0"/><circle cx="15.29" cy="23" r=".7" style="--i:4"/><circle cx="16.23" cy="22.7" r=".7" style="--i:30"/><circle cx="15.93" cy="21.77" r=".7" style="--i:23"/><circle cx="4.52" cy="14.19" r=".7" style="--i:8"/><circle cx="6.12" cy="15.12" r=".7" style="--i:34"/><circle cx="5.76" cy="17.68" r=".7" style="--i:37"/><circle cx="4.95" cy="16.1" r=".7" style="--i:15"/></g></svg><span class="w1">Atlante</span> <span class="w2">della</span> <span class="w3">Sicurezza</span></a></p>
-    <nav class="menu" aria-label="Sezioni dell'atlante">
+    <button type="button" class="bar-burger" id="bar-burger" aria-label="Menu" aria-expanded="false" aria-controls="site-menu"><span class="bb" aria-hidden="true"></span></button>
+    <nav class="menu" id="site-menu" aria-label="Sezioni dell'atlante">
       <ul>
         <li><a href="../#mappa">Mappa</a></li>
         <li><a href="../#mix">Reati</a></li>
@@ -148,9 +149,8 @@
         <span>LinkedIn</span>
       </a>
     </div>
-    <!-- La lente apre la ricerca del comune al posto delle voci; sul telefono le voci diventano il menu a tendina. -->
+    <!-- La lente apre la ricerca del comune al posto delle voci; sul telefono le voci stanno nel menu che apre il pulsante a tre linee (bar-burger, prima del menu perché col tasto Tab si passi dal pulsante alle voci). -->
     <div class="bar-tools">
-      <select id="section-select" aria-label="Vai a una sezione dell'atlante"></select>
       <div class="control control-search">
         <div class="combo" id="city-combo">
           <input type="search" id="city-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-list" aria-label="Cerca un comune" placeholder="Cerca un comune" autocomplete="off" spellcheck="false" enterkeyhint="search">
@@ -306,6 +306,6 @@
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
-<script src="../vc.js?v=95"></script>
+<script src="../vc.js?v=96"></script>
 </body>
 </html>
