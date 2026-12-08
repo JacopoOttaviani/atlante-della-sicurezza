@@ -51,7 +51,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../vc.css?v=96">
+<link rel="stylesheet" href="../vc.css?v=97">
 <!-- Dati strutturati (schema.org) per i motori di ricerca e gli assistenti AI. -->
 <script type="application/ld+json">
 {
@@ -215,69 +215,61 @@
     </div>
   </section>
 
-  <section class="hero" aria-label="The headline numbers and charts">
+  <section class="hero" aria-label="The opening charts">
     <div class="wrap">
-      <div class="hero-grid">
-        <div>
-          <ol class="eyechart" id="eyechart" aria-label="The key numbers">
-            <li><span class="fig">…</span><span class="cap">Loading ISTAT data</span></li>
-          </ol>
-          <p class="hero-note">A tool for reading the official crime data up close: city by city, crime by crime, year by year.</p>
-          <div class="mix-key hero-key">
-            <span class="lead">In the charts</span>
-            <span><i class="k-up"></i>red: rising</span>
-            <span><i class="k-down"></i>blue: falling</span>
-            <span><i class="k-flat"></i>grey: a difference too small, or with too few cases, to say that anything has changed</span>
-            <span><i class="k-gold"></i>gold: spike, a sudden increase</span>
+      <p class="hero-note">A tool for reading the official crime data up close: city by city, crime by crime, year by year.</p>
+      <!-- Quattro grafici su una striscia larga quanto la pagina: per prima la carta dei capoluoghi (non ovunque), poi
+           l'Italia nel tempo, i reati (non tutti) e, anno per anno, il reato salito e quello sceso di più (non sempre).
+           Sul desktop titolo, sottotitolo e legenda stanno a sinistra e il grafico a destra; sotto i 1080px uno sopra
+           l'altro. La legenda dei colori sta solo dove serve: nella carta (car-key, rosso, blu, grigio e oro) e nei reati
+           se c'è una barra grigia; anno per anno i colori li dice il sottotitolo, nel tempo non ce ne sono. Avanza da
+           sola ogni otto secondi, si ferma con il mouse sopra; frecce, punti e dito per sfogliare. Titoli, legende e
+           grafici li riempie vc.js: i primi tre confrontano tutti i delitti con il 2019, il quarto ogni anno con quello prima.
+           Fino all'8 dicembre 2026 a sinistra c'erano cinque numeri (eyechart), tolti su richiesta di Jacopo. -->
+      <div class="national hero-car car-wide" id="national">
+        <div class="car-head">
+          <div class="car-meta on" data-k="0">
+            <div class="kicker" id="cities-kicker">Not everywhere · the cities</div>
+            <h3 id="cities-title">…</h3>
+            <p class="sub" id="cities-sub"></p>
+            <div class="mix-key car-key" id="cities-key"></div>
+          </div>
+          <div class="car-meta" data-k="1">
+            <div class="kicker">Italy, 2006–2025</div>
+            <h3 id="national-title">…</h3>
+            <p class="sub" id="national-sub">Reported crimes per 100,000 residents</p>
+          </div>
+          <div class="car-meta" data-k="2">
+            <div class="kicker" id="types-kicker">Not all of them · the crimes</div>
+            <h3 id="types-title">…</h3>
+            <p class="sub" id="types-sub"></p>
+            <div class="mix-key car-key" id="types-key" hidden></div>
+          </div>
+          <div class="car-meta" data-k="3">
+            <div class="kicker" id="years-kicker">Not always · year by year</div>
+            <h3 id="years-title">…</h3>
+            <p class="sub" id="years-sub"></p>
           </div>
         </div>
-        <!-- Quattro grafici su una striscia: per prima la carta dei capoluoghi (non ovunque), poi l'Italia nel tempo,
-             i reati (non tutti) e, anno per anno, il reato salito e quello sceso di più (non sempre). Avanza da sola ogni
-             otto secondi, si ferma con il mouse sopra; frecce, punti e dito per sfogliare. Titoli e grafici li riempie vc.js:
-             i primi tre confrontano tutti i delitti con il 2019, il quarto ogni anno con quello prima. -->
-        <div class="national hero-car" id="national">
-          <div class="car-head">
-            <div class="car-meta on" data-k="0">
-              <div class="kicker" id="cities-kicker">Not everywhere · the cities</div>
-              <h3 id="cities-title">…</h3>
-              <p class="sub" id="cities-sub"></p>
-            </div>
-            <div class="car-meta" data-k="1">
-              <div class="kicker">Italy, 2006–2025</div>
-              <h3 id="national-title">…</h3>
-              <p class="sub" id="national-sub">Reported crimes per 100,000 residents</p>
-            </div>
-            <div class="car-meta" data-k="2">
-              <div class="kicker" id="types-kicker">Not all of them · the crimes</div>
-              <h3 id="types-title">…</h3>
-              <p class="sub" id="types-sub"></p>
-            </div>
-            <div class="car-meta" data-k="3">
-              <div class="kicker" id="years-kicker">Not always · year by year</div>
-              <h3 id="years-title">…</h3>
-              <p class="sub" id="years-sub"></p>
-            </div>
+        <div class="car-strip">
+          <div class="car-track">
+            <div class="car-panel" data-k="0" role="group" aria-roledescription="chart" aria-label="In the cities"><div class="chart" id="cities-chart"></div></div>
+            <div class="car-panel" data-k="1" role="group" aria-roledescription="chart" aria-label="Over time" aria-hidden="true"><div class="chart" id="national-chart"></div></div>
+            <div class="car-panel" data-k="2" role="group" aria-roledescription="chart" aria-label="By crime" aria-hidden="true"><div class="chart" id="types-chart"></div></div>
+            <div class="car-panel" data-k="3" role="group" aria-roledescription="chart" aria-label="Year by year" aria-hidden="true"><div class="chart" id="years-chart"></div></div>
           </div>
-          <div class="car-strip">
-            <div class="car-track">
-              <div class="car-panel" data-k="0" role="group" aria-roledescription="chart" aria-label="In the cities"><div class="chart" id="cities-chart"></div></div>
-              <div class="car-panel" data-k="1" role="group" aria-roledescription="chart" aria-label="Over time" aria-hidden="true"><div class="chart" id="national-chart"></div></div>
-              <div class="car-panel" data-k="2" role="group" aria-roledescription="chart" aria-label="By crime" aria-hidden="true"><div class="chart" id="types-chart"></div></div>
-              <div class="car-panel" data-k="3" role="group" aria-roledescription="chart" aria-label="Year by year" aria-hidden="true"><div class="chart" id="years-chart"></div></div>
-            </div>
+        </div>
+        <div class="car-nav">
+          <button type="button" class="arr" data-dir="-1" aria-label="Previous chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <div class="car-dots" role="tablist" aria-label="Four charts">
+            <button type="button" role="tab" aria-selected="true" aria-label="In the cities" data-k="0"></button>
+            <button type="button" role="tab" aria-selected="false" aria-label="Over time" data-k="1"></button>
+            <button type="button" role="tab" aria-selected="false" aria-label="By crime" data-k="2"></button>
+            <button type="button" role="tab" aria-selected="false" aria-label="Year by year" data-k="3"></button>
           </div>
-          <div class="car-nav">
-            <button type="button" class="arr" data-dir="-1" aria-label="Previous chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-            <div class="car-dots" role="tablist" aria-label="Four charts">
-              <button type="button" role="tab" aria-selected="true" aria-label="In the cities" data-k="0"></button>
-              <button type="button" role="tab" aria-selected="false" aria-label="Over time" data-k="1"></button>
-              <button type="button" role="tab" aria-selected="false" aria-label="By crime" data-k="2"></button>
-              <button type="button" role="tab" aria-selected="false" aria-label="Year by year" data-k="3"></button>
-            </div>
-            <button type="button" class="arr" data-dir="1" aria-label="Next chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-            <!-- la fonte, uguale per i quattro grafici: in basso a destra, sulla riga di frecce e punti -->
-            <p class="car-src">Source: ISTAT</p>
-          </div>
+          <button type="button" class="arr" data-dir="1" aria-label="Next chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <!-- la fonte, uguale per i quattro grafici: in basso a destra, sulla riga di frecce e punti -->
+          <p class="car-src">Source: ISTAT</p>
         </div>
       </div>
     </div>
@@ -572,6 +564,6 @@
 <!-- /vc:content -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
-<script src="../vc.js?v=96"></script>
+<script src="../vc.js?v=97"></script>
 </body>
 </html>
