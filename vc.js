@@ -1218,16 +1218,13 @@
     const el = $("#years-chart");
     if (!el) return;
     const rows = yoyRows((id, i) => ({ ch: natCh(id, i - 1, i), s: natSig(id, i - 1, i) }));
-    const lead = yoyLead(rows);
-    if (rows.length < 2 || !lead) return;
+    if (rows.length < 2) return;
     const ids = yoyIds();
-    const tail = lead.downYears.length ? L(`, il calo più forte nel ${yoyYears(lead.downYears)}`, `, the biggest fall in ${yoyYears(lead.downYears)}`) : "";
     $("#years-kicker").textContent = L(`Non sempre · anno per anno`, `Not always · year by year`);
-    $("#years-title").textContent = L(`${yoyName(lead.top)}: l’aumento più forte in ${lead.n} anni su ${rows.length}${tail}`,
-      `${yoyName(lead.top)}: the biggest rise in ${lead.n} years out of ${rows.length}${tail}`);
+    $("#years-title").textContent = L("Ogni anno, quale reato sale di più e quale scende di più?", "Each year, which crime rose most and which fell most?");
     $("#years-sub").textContent = L(
-      `Per ogni anno, in rosso il reato le cui denunce ogni 100.000 abitanti salgono di più rispetto all’anno prima, in blu quello che scende di più, tra ${ids.length} reati con abbastanza casi. La fascia segna gli anni del Covid.`,
-      `Each year, in red the crime whose reports per 100,000 residents rose most compared with the year before, in blue the one that fell most, among ${ids.length} crimes with enough cases. The band marks the Covid years.`);
+      `In rosso, il reato le cui denunce ogni 100.000 abitanti salgono di più rispetto all’anno prima, in blu quello che scende di più, tra ${ids.length} reati con abbastanza casi. La fascia segna gli anni del Covid.`,
+      `In red, the crime whose reports per 100,000 residents rose most compared with the year before, in blue the one that fell most, among ${ids.length} crimes with enough cases. The band marks the Covid years.`);
     const r0 = el.getBoundingClientRect();
     drawYears(el, rows, {
       w: Math.max(260, Math.round(r0.width)), h: Math.min(560, Math.max(240, Math.round(r0.height))), n: ITALY.n,
