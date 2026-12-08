@@ -5363,17 +5363,24 @@
       if (home && home.getAttribute("href") === "#") home.addEventListener("click", (ev) => { ev.preventDefault(); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
     }
     // Una barra sola, a ogni larghezza. La lente in fondo apre la ricerca del comune al posto delle voci; sotto i
-    // 560px le sezioni diventano un menu a tendina che segue la sezione in vista (vc.css).
+    // 720px le voci stanno nel menu a tre linee, che scende da sotto la barra (vc.css).
     // con lo zoom il menu scorre di lato: la voce che prende il fuoco si porta in vista, non resta sfumata a metà
     // il link «Vai al contenuto» porta il fuoco dentro il contenuto, non solo la pagina
     const appMain = $("main#app");
     if (appMain && !appMain.hasAttribute("tabindex")) appMain.setAttribute("tabindex", "-1");
     const menuNav = $(".masthead .menu");
     if (menuNav) menuNav.addEventListener("focusin", (ev) => { if (ev.target.matches("a")) ev.target.scrollIntoView({ block: "nearest", inline: "nearest" }); });
-    const tools = $(".bar-tools"), secSel = $("#section-select"), findBtn = $("#bar-find");
-    if (tools && secSel && findBtn) {
-      const mast = $(".masthead"), input = $("#city-search");
-      const searching = (on) => {
+    const tools = $(".bar-tools"), findBtn = $("#bar-find"), burger = $("#bar-burger"), mast = $(".masthead");
+    const menuOpen = (on) => {
+      if (!burger || !menuNav) return;
+      mast.classList.toggle("menu-open", on);
+      burger.setAttribute("aria-expanded", on);
+    };
+    let searching = () => {};
+    if (tools && findBtn) {
+      const input = $("#city-search");
+      searching = (on) => {
+        if (on) menuOpen(false);
         mast.classList.toggle("searching", on);
         findBtn.setAttribute("aria-expanded", on);
         findBtn.setAttribute("aria-label", on ? L("Chiudi la ricerca", "Close the search") : L("Cerca un comune", "Search for a town"));
@@ -5389,20 +5396,36 @@
         if (!mast.classList.contains("searching") || tools.contains(ev.relatedTarget) || input.value) return;
         setTimeout(() => { if (!tools.contains(document.activeElement) && !input.value) searching(false); }, 200);
       });
-      // tutte le voci, anche quelle che portano a un'altra pagina: gli approfondimenti, e dagli approfondimenti la home
-      const links = [...document.querySelectorAll(".masthead .menu a")];
-      secSel.innerHTML = `<option value="" hidden>${L("Sezioni", "Sections")}</option>` + links.map((a) => `<option value="${esc(a.getAttribute("href"))}">${esc(a.textContent)}</option>`).join("");
-      // segue la voce che il menu in testata segna come in vista (il suo ascoltatore di scroll gira prima di questo)
-      const sync = () => { const a = $(".masthead .menu a[aria-current]"), v = a ? a.getAttribute("href") : ""; if (secSel.value !== v) secSel.value = v; };
-      secSel.addEventListener("change", () => {
-        const v = secSel.value;
-        if (v.charAt(0) !== "#") { location.href = v; return; }
-        const t = document.getElementById(v.slice(1));
-        if (t) t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-        secSel.blur();
+    }
+    // Il menu a tre linee (sotto i 720px, vc.css): le voci sono quelle del menu in testata, che la sezione in vista
+    // continua a segnare (aria-current). Il pulsante apre e chiude; si chiude anche toccando una voce, toccando la pagina
+    // scurita (quel tocco chiude soltanto, non apre quello che c'era sotto), con Esc, con il fuoco che esce dalla barra,
+    // aprendo la ricerca e allargando la finestra oltre i 720px.
+    if (burger && menuNav) {
+      const isOpen = () => mast.classList.contains("menu-open");
+      burger.addEventListener("click", () => {
+        const on = !isOpen();
+        if (on && mast.classList.contains("searching")) searching(false);
+        menuOpen(on);
       });
-      addEventListener("scroll", sync, { passive: true });
-      sync();
+      menuNav.addEventListener("click", (ev) => { if (ev.target.closest("a")) menuOpen(false); });
+      document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && isOpen()) { menuOpen(false); burger.focus(); } });
+      // al tocco (pointerdown: su iPhone un tocco su testo o su un div non sempre arriva come click al documento),
+      // e il click che segue, se arriva, non va oltre; se il tocco diventa uno scorrimento il click non c'è, e dopo
+      // 700 ms il prossimo click torna libero
+      let swallow = 0;
+      document.addEventListener("pointerdown", (ev) => {
+        if (!isOpen() || mast.contains(ev.target)) return;
+        menuOpen(false);
+        swallow = Date.now() + 700;
+      }, true);
+      document.addEventListener("click", (ev) => {
+        if (Date.now() > swallow) return;
+        swallow = 0;
+        ev.preventDefault(); ev.stopPropagation();
+      }, true);
+      mast.addEventListener("focusout", (ev) => { if (isOpen() && ev.relatedTarget && !mast.contains(ev.relatedTarget)) menuOpen(false); });
+      matchMedia("(max-width: 719px)").addEventListener("change", (ev) => { if (!ev.matches) menuOpen(false); });
     }
     new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
