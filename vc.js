@@ -622,42 +622,6 @@
     reveal(el, el.querySelectorAll(".waffle"));
   }
 
-  // ------------------------------------------------------------------ apertura
-
-  // I numeri d'apertura: sotto ogni cifra gli anni che confronta, accanto due frasi che dicono cosa conta e perché
-  // proprio quegli anni (il primo della serie, il picco, l'ultimo prima del Covid). Tutto dai dati, anche il crollo
-  // del 2020 e la risalita, così il testo segue gli anni nuovi.
-  function renderEyechart() {
-    const tot = ITALY.rate.TOT;
-    const iPeak = d3.maxIndex(tot);
-    const i19 = Y.indexOf(REF), i20 = Y.indexOf(2020);
-    const hom = ITALY.n.INTENHOM, fr = ITALY.n.SWINCYB;
-    const span = (i) => L(`dal ${Y[i]} al ${Y[LAST]}`, `${Y[i]} to ${Y[LAST]}`);
-    // il 2019 è il punto più basso prima del Covid? (come in renderHeroCities)
-    const low = tot[i19] === d3.min(Y.filter((y) => y < 2020), (y) => tot[Y.indexOf(y)]);
-    const drop = i20 > 0 ? tot[i20] / tot[i20 - 1] - 1 : NaN;
-    const everyYear = i20 >= 0 && i20 < LAST && d3.range(i20 + 1, LAST + 1).every((i) => tot[i] > tot[i - 1]);
-    const peakWhen = iPeak > 0 ? L(` da quando la serie comincia, nel ${Y[0]}`, ` since the series began in ${Y[0]}`) : L(", il primo della serie", ", the first in the series");
-    const covid = drop < 0 ? (EN
-      ? ` In 2020, with the lockdowns, reports collapsed ${delPct(drop)}, then rose again${everyYear ? " every year" : ""}.`
-      : ` Nel 2020, con i lockdown, sono crollate ${delPct(drop)}, poi sono risalite${everyYear ? " ogni anno" : ""}.`) : "";
-    const k = (v) => nf0.format(Math.round(v / 1000));
-    const rows = EN ? [
-      [nf0.format(tot[LAST]), `in ${Y[LAST]}`, `crimes reported to the police per 100,000 residents in Italy: about ${k(tot[LAST])} for every 100 people in a year. These are reports, not convictions; ${Y[LAST]} is the latest year in the ISTAT data.`],
-      [fmtPct(tot[LAST] / tot[iPeak] - 1), span(iPeak), `in crimes reported per resident. ${Y[iPeak]} is the year with the most reports${peakWhen}: ${nf0.format(tot[iPeak])} per 100,000 residents, against ${nf0.format(tot[LAST])} in ${Y[LAST]}.`],
-      [fmtPct(tot[LAST] / tot[i19] - 1), span(i19), `in crimes reported per resident. ${REF} is the last year before Covid${low ? ", and the one with the fewest reports up to then" : ""}.${covid}`],
-      [fmtPct(hom[LAST] / hom[0] - 1), span(0), `in intentional homicides: there were ${nf0.format(hom[0])} in ${Y[0]}, the first year of these data, and ${nf0.format(hom[LAST])} in ${Y[LAST]}.`],
-      [fmtPct(fr[LAST] / fr[0] - 1), span(0), `in reports of fraud and online fraud: from ${k(fr[0])},000 in ${Y[0]} to ${k(fr[LAST])},000 in ${Y[LAST]}, ${nf1.format(fr[LAST] / fr[0])} times as many.`],
-    ] : [
-      [nf0.format(tot[LAST]), `nel ${Y[LAST]}`, `delitti denunciati alle forze di polizia ogni 100.000 abitanti in Italia: circa ${k(tot[LAST])} ogni 100 persone in un anno. Sono denunce, non condanne; il ${Y[LAST]} è l’anno più recente dei dati ISTAT.`],
-      [fmtPct(tot[LAST] / tot[iPeak] - 1), span(iPeak), `di denunce per abitante. Il ${Y[iPeak]} è l’anno con più denunce${peakWhen}: ${nf0.format(tot[iPeak])} ogni 100.000 abitanti, contro ${nf0.format(tot[LAST])} nel ${Y[LAST]}.`],
-      [fmtPct(tot[LAST] / tot[i19] - 1), span(i19), `di denunce per abitante. Il ${REF} è l’ultimo anno prima del Covid${low ? ", e quello con meno denunce fino ad allora" : ""}.${covid}`],
-      [fmtPct(hom[LAST] / hom[0] - 1), span(0), `di omicidi volontari: erano ${nf0.format(hom[0])} nel ${Y[0]}, il primo anno di questi dati, e ${nf0.format(hom[LAST])} nel ${Y[LAST]}.`],
-      [fmtPct(fr[LAST] / fr[0] - 1), span(0), `di denunce per truffe e frodi informatiche: da ${k(fr[0])} mila nel ${Y[0]} a ${k(fr[LAST])} mila nel ${Y[LAST]}, ${nf1.format(fr[LAST] / fr[0])} volte tante.`],
-    ];
-    $("#eyechart").innerHTML = rows.map(([f, w, c]) => `<li><span class="fig">${f}<span class="when">${w}</span></span><span class="cap">${c}</span></li>`).join("");
-  }
-
   // ------------------------------------------------------------------ domande frequenti
 
   // Le domande che chiunque si fa, nella pagina del progetto: una riga per domanda, la risposta in poche righe si apre al tocco. Ogni cifra viene dagli stessi calcoli
@@ -915,6 +879,8 @@
     }
   }
 
+  // ------------------------------------------------------------------ apertura: l'Italia nel tempo
+
   function renderNational() {
     const m = model("TOT");
     const it = m.it;
@@ -927,7 +893,7 @@
       ? `${m.t === "TOT" ? "Reported crimes" : "Reports"} per 100,000 residents, Italy`
       : `${m.t === "TOT" ? "Delitti denunciati" : "Denunce"} ogni 100.000 abitanti, Italia`;
     const el = $("#national-chart");
-    // il riquadro è alto quanto la colonna dei numeri: il grafico prende tutto lo spazio che gli resta
+    // il grafico prende tutta l'altezza della striscia (vc.css, .car-wide)
     const h = Math.min(560, Math.max(240, Math.round(el.getBoundingClientRect().height)));
     lineChart(el, {
       label: EN ? `${m.label} per 100,000 residents in Italy, ${Y[0]}–${Y[LAST]}: ${fmtRate(it[0])} in ${Y[0]}, ${fmtRate(it[iB])} in ${REF}, ${fmtRate(it[LAST])} in ${Y[LAST]}` : `${m.label} ogni 100.000 abitanti in Italia, ${Y[0]}–${Y[LAST]}: ${fmtRate(it[0])} nel ${Y[0]}, ${fmtRate(it[iB])} nel ${REF}, ${fmtRate(it[LAST])} nel ${Y[LAST]}`,
@@ -945,7 +911,7 @@
 
   // ------------------------------------------------------------------ apertura: le città e i reati sulla striscia
 
-  // Il riquadro a destra dell'apertura fa scorrere quattro grafici: per prima la carta delle città (guglie come nella
+  // Il riquadro dell'apertura fa scorrere quattro grafici: per prima la carta delle città (guglie come nella
   // mappa, con i movimenti più netti accanto), poi l'Italia nel tempo (renderNational, un'area sfumata), i reati
   // (quali salgono e quali calano) e, anno per anno, il reato salito e quello sceso di più (renderHeroYears). I primi tre
   // confrontano con il 2019, il quarto ogni anno con quello prima; i comandi delle sezioni sotto non li toccano.
@@ -964,12 +930,24 @@
     if (EN) {
       $("#cities-kicker").textContent = `Not everywhere · ${rows.length} provincial capitals`;
       $("#cities-title").textContent = `${m.label}: since ${REF}, reports have risen in ${up.length} ${up.length === 1 ? "city" : "cities"} and fallen in ${down.length}`;
-      $("#cities-sub").textContent = `Each spire is a provincial capital, as tall as its reports per resident (${m.levelNote}); red if they have risen since ${REF}, blue if they have fallen; spikes in gold.${alt}`;
+      $("#cities-sub").textContent = `Each spire is a provincial capital, as tall as its reports per resident (${m.levelNote}).${alt}`;
     } else {
     $("#cities-kicker").textContent = `Non ovunque · ${rows.length} capoluoghi`;
     $("#cities-title").textContent = `${m.label}: dal ${REF} le denunce salgono in ${up.length} città e calano in ${down.length}`;
-    $("#cities-sub").textContent = `Ogni guglia un capoluogo, alta quanto le denunce per abitante (${m.levelNote}); rossa se dal ${REF} salgono, blu se calano; in oro le impennate.${alt}`;
+    $("#cities-sub").textContent = `Ogni guglia un capoluogo, alta quanto le denunce per abitante (${m.levelNote}).${alt}`;
     }
+    // la legenda dei colori, qui dove servono tutti (rosso, blu, grigio e il bordo d'oro delle impennate): una guglia
+    // per voce, disegnata come quelle della carta; il grigio e l'oro solo se sulla carta ci sono
+    const nSpike = rows.filter((r) => r.an[LAST] && r.an[LAST].flag === "spike").length;
+    const spire = (cls) => `<svg class="sp ${cls}" viewBox="0 0 10 14" aria-hidden="true"><path d="M1.5 13L5 1.5L8.5 13Z"/></svg>`;
+    const keyItem = (cls, text) => `<span>${spire(cls)}<span>${text}</span></span>`;
+    const ck = $("#cities-key");
+    if (ck) ck.innerHTML = [
+      keyItem("up", L(`rosso: in aumento dal ${REF}`, `red: rising since ${REF}`)),
+      keyItem("down", L("blu: in calo", "blue: falling")),
+      flat ? keyItem("flat", L("grigio: differenza troppo piccola, o con troppo pochi casi, per dire che qualcosa sia cambiato", "grey: a difference too small, or with too few cases, to say that anything has changed")) : "",
+      nSpike ? keyItem("spike", L(`oro: impennata nel ${Y[LAST]}, un aumento improvviso`, `gold: spike in ${Y[LAST]}, a sudden increase`)) : "",
+    ].join("");
     const r0 = el.getBoundingClientRect();
     const w = Math.max(260, Math.round(r0.width)), h = Math.min(560, Math.max(240, Math.round(r0.height)));
     el.innerHTML = "";
@@ -1063,6 +1041,17 @@
     $("#types-kicker").textContent = `Non tutti · ${items.length} reati`;
     $("#types-title").textContent = `${short(first.t)} ${fmtPct(first.ch)}, ${lower(short(last.t))} ${fmtPct(last.ch)}: i reati non si muovono insieme`;
     $("#types-sub").textContent = `Variazione delle denunce ogni 100.000 abitanti in Italia, ${Y[LAST]} rispetto al ${REF}. Più denunce non vuol dire sempre più reati: per le violenze sessuali può voler dire anche più fiducia nel denunciare`;
+    }
+    // il rosso e il blu li dicono già il verso della barra e il segno del numero: la legenda serve solo se c'è una barra grigia
+    const tk = $("#types-key");
+    if (tk) {
+      const anyFlat = rows.some((d) => d.s === "flat");
+      tk.hidden = !anyFlat;
+      tk.innerHTML = anyFlat ? [
+        `<span><i class="k-up"></i>${L("rosso: in aumento", "red: rising")}</span>`,
+        `<span><i class="k-down"></i>${L("blu: in calo", "blue: falling")}</span>`,
+        `<span><i class="k-flat"></i>${L("grigio: differenza troppo piccola, o con troppo pochi casi, per dire che qualcosa sia cambiato", "grey: a difference too small, or with too few cases, to say that anything has changed")}</span>`,
+      ].join("") : "";
     }
     const r0 = el.getBoundingClientRect();
     const w = Math.max(260, Math.round(r0.width)), h = Math.min(560, Math.max(240, Math.round(r0.height)));
@@ -2927,8 +2916,8 @@
 
   // Ogni pagina disegna solo le sezioni che ha: la home quelle sui reati, ogni approfondimento le sue.
   function renderAll() {
-    if (has("eyechart")) {
-      renderEyechart();
+    // la striscia dei grafici d'apertura (fino all'8 dicembre 2026 si controllava #eyechart, i cinque numeri accanto, tolti)
+    if (has("national-chart")) {
       renderNational();
       renderHeroCities();
       renderHeroTypes();

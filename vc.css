@@ -358,6 +358,8 @@ button, select, input { font: inherit; color: inherit; }
   text-wrap: balance;
 }
 .hero h2 em { font-style: italic; color: var(--gold-ink); }
+/* i cinque numeri d'apertura (eyechart) e la colonna accanto ai grafici (hero-grid): la home non li ha più dall'8 dicembre
+   2026 (vc.js non li scrive più); restano per l'impaginazione dei prototipi hero-video-options.html e hero-carousel-options.html */
 .eyechart { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
 .eyechart li {
   display: grid;
@@ -390,7 +392,7 @@ button, select, input { font: inherit; color: inherit; }
 .national { background: var(--bg); border: 1px solid var(--rule); border-radius: 2px; padding: 18px 20px 14px; display: flex; flex-direction: column; }
 .national h3 { font-weight: 700; font-size: var(--step-1); margin: 6px 0 2px; line-height: 1.3; text-wrap: balance; }
 .national .sub { font-size: var(--step--1); color: var(--muted); margin: 0 0 10px; }
-/* il grafico riempie lo spazio che resta nel riquadro, alto quanto la colonna dei numeri; l'svg è fuori flusso così non allunga il riquadro */
+/* il grafico riempie lo spazio che resta nel riquadro; l'svg è fuori flusso così non allunga il riquadro */
 .national .chart { position: relative; flex: 1 1 auto; min-height: 240px; }
 .national .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
@@ -418,6 +420,35 @@ button, select, input { font: inherit; color: inherit; }
 .hero-car .car-dots button:hover { background: var(--ink-2); }
 .hero-car .car-dots button[aria-selected="true"] { width: 32px; background: var(--rule); }
 .hero-car .car-dots button[aria-selected="true"]::before { content: ""; position: absolute; inset: 0; background: var(--gold); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
+/* La home dall'8 dicembre 2026: niente numeri accanto, la striscia è larga quanto la pagina (car-wide). La frase della
+   home le sta sopra. Sul desktop titolo, sottotitolo e legenda in una colonna a sinistra, il grafico nei due terzi a destra,
+   frecce e punti sotto tutti e due; sotto i 1080px uno sopra l'altro come prima. L'altezza la fissa qui il CSS: prima la
+   dava la colonna dei numeri. */
+.hero > .wrap > .hero-note { margin: 0 0 22px; text-wrap: balance; }
+.hero-car.car-wide .cities { justify-content: center; gap: 32px; }
+.hero-car.car-wide .clist { flex: 0 1 340px; }
+@media (min-width: 921px) {
+  .hero-car.car-wide .car-strip { flex: 0 0 auto; height: clamp(340px, 40vw, 440px); min-height: 0; }
+}
+@media (min-width: 1080px) {
+  .hero-car.car-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 44px; padding: 26px 28px 16px; }
+  .hero-car.car-wide .car-head { grid-column: 1; grid-row: 1; align-self: start; }
+  .hero-car.car-wide .car-strip { grid-column: 2; grid-row: 1; height: clamp(420px, 34vw, 500px); }
+  .hero-car.car-wide .car-nav { grid-column: 1 / -1; margin-top: 14px; }
+  .hero-car.car-wide h3 { font-size: var(--step-2); line-height: 1.2; margin-top: 8px; }
+  .hero-car.car-wide .car-key { flex-direction: column; align-items: flex-start; }
+}
+/* la legenda dei colori dentro il grafico che la usa (vc.js): nella carta una guglia per voce, come quelle disegnate */
+.hero-car .car-key { margin: 12px 0 0; gap: 6px 18px; }
+.hero-car .car-key[hidden] { display: none; }
+.hero-car .car-key > span { display: inline-flex; align-items: flex-start; gap: 7px; line-height: 1.35; }
+.hero-car .car-key i { flex: none; margin: 4px 0 0; }
+.hero-car .car-key .sp { flex: none; width: 10px; height: 14px; margin-top: 1px; overflow: visible; }
+.hero-car .car-key .sp.up path { fill: var(--rise); }
+.hero-car .car-key .sp.down path { fill: var(--fall); }
+.hero-car .car-key .sp.flat path { fill: var(--mid); }
+.hero-car .car-key .sp.spike path { fill: var(--rise); stroke: var(--gold); stroke-width: 2.2px; stroke-linejoin: round; paint-order: stroke; }
+
 /* il pannello delle città: la carta a sinistra, alta quanto il pannello; a destra i movimenti più netti */
 .hero-car .cities { display: flex; gap: 14px; align-items: stretch; }
 .hero-car .cmap { position: relative; flex: none; height: 100%; }
@@ -911,7 +942,8 @@ dialog.cityd::backdrop { background: rgba(10, 12, 11, 0.5); }
 
 /* la mappa segue la ricerca del comune: la riga sotto la ricerca basta, niente doppio filo */
 .finder + section.block { border-top: 0; }
-/* la legenda dei colori, sotto la nota dell'apertura: vale per tutti i grafici che seguono */
+/* la legenda dei colori sotto la nota dell'apertura, accanto ai numeri: dall'8 dicembre 2026 solo nel prototipo
+   hero-video-options.html; nella home ogni grafico della striscia ha la sua (.car-key) */
 .hero-key { margin: 18px 0 0; max-width: var(--measure); }
 .hero-key .lead { font-weight: 700; color: var(--ink); }
 .hero-key .k-gold { width: 14px; height: 10px; background: var(--gold); border-radius: 2px; }
