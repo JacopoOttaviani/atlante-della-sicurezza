@@ -5,7 +5,7 @@ Di quanti delitti denunciati si conosce l'autore: l'ISTAT pubblica, sui dati del
 i delitti commessi nell'anno di cui l'autore è noto al momento della denuncia o è stato scoperto entro l'anno.
 Scrive data/autori.json con:
 
-  italia     quota con autore noto per tipo di delitto, 2014-2024 (DCCV_DELITTIPS_6, percentuali)
+  italia     quota con autore noto per tipo di delitto, 2014-2025 (DCCV_DELITTIPS_6, percentuali)
   citta      i 12 grandi comuni: delitti commessi nell'anno e quanti con autore noto, per tipo (DCCV_DELITTIPS_2, conteggi)
   province   quota con autore noto sul totale dei delitti, per provincia (DCCV_DELITTIPS_7, percentuali), e quanti
              dei delitti denunciati sono furti (dai tassi di data/province.json, DCCV_DELITTIPS_9)
@@ -23,7 +23,7 @@ from datetime import date
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_data import OUT, TYPE_IDS, log, sdmx  # noqa: E402
 
-YEARS = list(range(2014, 2025))
+YEARS = list(range(2014, 2026))
 KEY = "all?startPeriod=2014"
 NOTO, TOTALE = "1", "9"  # Y_KNOWN_OFFENDER_IDEN: 1 autore noto, 9 tutti i delitti
 

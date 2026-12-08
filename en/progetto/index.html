@@ -31,7 +31,7 @@
 <meta property="og:title" content="About · Atlante della Sicurezza">
 <meta property="og:description" content="Why the Atlante della Sicurezza exists, who made it, frequently asked questions and how to read its numbers. Methodology and sources: ISTAT, Eurostat, the Ministry of Justice and the national Guarantor.">
 <meta property="og:url" content="https://atlantedellasicurezza.it/en/progetto/">
-<meta property="og:image" content="https://atlantedellasicurezza.it/img/og-image-en.jpg?v=2">
+<meta property="og:image" content="https://atlantedellasicurezza.it/img/og-image-en.jpg?v=3">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -39,11 +39,11 @@
 <meta property="og:locale" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://atlantedellasicurezza.it/img/og-image-en.jpg?v=2">
+<meta name="twitter:image" content="https://atlantedellasicurezza.it/img/og-image-en.jpg?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../../vc.css?v=94">
+<link rel="stylesheet" href="../../vc.css?v=95">
 <style>
   /* solo in questa pagina: l'indice in cima e la riga dei link dell'autore */
   .toc { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-block: 18px 0; font-size: var(--step--1); font-weight: 600; }
@@ -238,7 +238,7 @@
 </header>
 
 <main id="app">
-<noscript class="sintesi"><div class="wrap"><p><strong>Without JavaScript the charts do not show. In short:</strong></p><p>In 2024, 2,399,347 crimes were reported in Italy, 4,070 per 100,000 residents: −14% on 2006, +6% on 2019. Most reports per resident: Firenze (11,429), Milano (10,301), Bologna (9,950); fewest: Potenza (2,386), Enna (2,498), Andria (2,515). These are reports, not all crimes committed, and a rate on residents weighs more where commuters and tourists arrive: the ranking tells you how much is reported, not how much risk residents face.</p><p><a href="/citta/">The 108 provincial capitals (in Italian)</a> · <a href="/llms.txt">the main figures</a></p></div></noscript>
+<noscript class="sintesi"><div class="wrap"><p><strong>Without JavaScript the charts do not show. In short:</strong></p><p>In 2025, 2,357,105 crimes were reported in Italy, 3,999 per 100,000 residents: −16% on 2006, +4% on 2019. Most reports per resident: Firenze (11,116), Milano (10,240), Bologna (9,885); fewest: Andria (2,194), Enna (2,233), Potenza (2,516). These are reports, not all crimes committed, and a rate on residents weighs more where commuters and tourists arrive: the ranking tells you how much is reported, not how much risk residents face.</p><p><a href="/citta/">The 108 provincial capitals (in Italian)</a> · <a href="/llms.txt">the main figures</a></p></div></noscript>
   <nav class="wrap toc" aria-label="On this page">
     <span>On this page</span>
     <a href="#progetto">About the project</a>
@@ -350,7 +350,7 @@
         <p>For each city, crime and year we compare the rate with that of the previous three years, skipping 2020 and 2021. We mark a spike when the increase is at least 25%, there are at least 20 cases, and the difference is at least three times larger than the fluctuation you would expect by chance with that number of cases (a rate-ratio test, z ≥ 3). Sharp falls follow the same rule in reverse. On the maps and in the changes, a difference that does not pass the statistical threshold (z below 2) is shown in grey.</p>
         <p>Two consequences to bear in mind. Steady growth, like that of online fraud, produces a spike almost every year, so a year’s count of spikes also includes long-term trends. And with the 20-case threshold, rare crimes such as homicide or loan sharking almost never show up as spikes, and only where a year has at least twenty cases.</p>
         <h3>Years to read with care</h3>
-        <p>In 2020 the lockdowns made almost all street crime collapse. Since 2016 insult (ingiuria) and simple criminal damage have no longer been crimes but civil wrongs: this slightly lowers the total number of crimes and, from that year, reports of criminal damage (−12% in 2016). Rare crimes, such as homicides, should be read over several years: that is why the rankings use the 2022–2024 average.</p>
+        <p>In 2020 the lockdowns made almost all street crime collapse. Since 2016 insult (ingiuria) and simple criminal damage have no longer been crimes but civil wrongs: this slightly lowers the total number of crimes and, from that year, reports of criminal damage (−12% in 2016). Rare crimes, such as homicides, should be read over several years: that is why the rankings use the 2023–2025 average.</p>
         <h3>Sources</h3>
         <ul class="sources" id="sources"></ul>
         <p style="margin-top:16px">Data downloaded from the SDMX API of <a href="https://esploradati.istat.it/" rel="noopener">esploradati.istat.it</a>. The dataset is rebuilt with <code>python3 scripts/build_data.py</code>; the municipalities and provinces with <code>python3 scripts/build_comuni.py</code>. Not from ISTAT are returns (from the <a href="https://ec.europa.eu/eurostat/web/migration-asylum/managed-migration/database" rel="noopener">Eurostat</a> API, with <code>python3 scripts/build_rimpatri.py</code>), pre-trial measures and compensation (the Ministry of Justice’s reports to Parliament, with <code>python3 scripts/build_cautelari.py</code>) and prison by prison (Ministry of Justice, national Guarantor, Ristretti Orizzonti and Antigone, with <code>python3 scripts/build_istituti.py</code>).</p>
@@ -413,6 +413,6 @@
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
-<script src="../../vc.js?v=94"></script>
+<script src="../../vc.js?v=95"></script>
 </body>
 </html>

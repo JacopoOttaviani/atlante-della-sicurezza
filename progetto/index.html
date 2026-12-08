@@ -31,7 +31,7 @@
 <meta property="og:title" content="Il progetto · Atlante della Sicurezza">
 <meta property="og:description" content="Perché esiste l’Atlante della Sicurezza, chi lo ha fatto, le domande frequenti e come leggere i suoi numeri. Metodologia e fonti: ISTAT, Eurostat, Ministero della Giustizia e Garante nazionale.">
 <meta property="og:url" content="https://atlantedellasicurezza.it/progetto/">
-<meta property="og:image" content="https://atlantedellasicurezza.it/img/og-image.jpg?v=3">
+<meta property="og:image" content="https://atlantedellasicurezza.it/img/og-image.jpg?v=4">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -39,11 +39,11 @@
 <meta property="og:locale" content="it_IT">
 <meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://atlantedellasicurezza.it/img/og-image.jpg?v=3">
+<meta name="twitter:image" content="https://atlantedellasicurezza.it/img/og-image.jpg?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../vc.css?v=94">
+<link rel="stylesheet" href="../vc.css?v=95">
 <style>
   /* solo in questa pagina: l'indice in cima e la riga dei link dell'autore */
   .toc { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-block: 18px 0; font-size: var(--step--1); font-weight: 600; }
@@ -238,7 +238,7 @@
 </header>
 
 <main id="app">
-<noscript class="sintesi"><div class="wrap"><p><strong>Senza JavaScript i grafici non si vedono. In breve:</strong></p><p>Nel 2024 in Italia sono stati denunciati 2.399.347 delitti, 4.070 ogni 100.000 abitanti: −14% rispetto al 2006, +6% rispetto al 2019. Più denunce per abitante: Firenze (11.429), Milano (10.301), Bologna (9.950); meno: Potenza (2.386), Enna (2.498), Andria (2.515). Sono denunce, non tutti i reati commessi, e il tasso sui residenti pesa di più dove arrivano pendolari e turisti: la classifica dice quanto si denuncia, non quanto rischia chi ci abita.</p><p><a href="/citta/">I 108 capoluoghi, città per città</a> · <a href="/llms.txt">i numeri principali</a></p></div></noscript>
+<noscript class="sintesi"><div class="wrap"><p><strong>Senza JavaScript i grafici non si vedono. In breve:</strong></p><p>Nel 2025 in Italia sono stati denunciati 2.357.105 delitti, 3.999 ogni 100.000 abitanti: −16% rispetto al 2006, +4% rispetto al 2019. Più denunce per abitante: Firenze (11.116), Milano (10.240), Bologna (9.885); meno: Andria (2.194), Enna (2.233), Potenza (2.516). Sono denunce, non tutti i reati commessi, e il tasso sui residenti pesa di più dove arrivano pendolari e turisti: la classifica dice quanto si denuncia, non quanto rischia chi ci abita.</p><p><a href="/citta/">I 108 capoluoghi, città per città</a> · <a href="/llms.txt">i numeri principali</a></p></div></noscript>
   <nav class="wrap toc" aria-label="In questa pagina">
     <span>In questa pagina</span>
     <a href="#progetto">Sul progetto</a>
@@ -350,7 +350,7 @@
         <p>Per ogni città, reato e anno confrontiamo il tasso con quello dei tre anni precedenti, saltando il 2020 e il 2021. Segniamo un’impennata quando l’aumento è di almeno il 25%, gli episodi sono almeno 20 e la differenza è almeno tre volte più grande dell’oscillazione che ci si aspetterebbe per caso con quel numero di episodi (test sul rapporto tra tassi, z ≥ 3). I cali netti seguono la stessa regola al contrario. Nelle mappe e nelle variazioni, una differenza che non supera la soglia statistica (z sotto 2) è mostrata in grigio.</p>
         <p>Due conseguenze da tenere a mente. Una crescita costante, come quella delle truffe informatiche, produce un’impennata quasi ogni anno: il conteggio delle impennate di un anno include quindi anche tendenze lunghe. E con la soglia dei 20 episodi, i reati rari come omicidi o usura risultano in impennata quasi mai, e solo dove i casi di un anno arrivano almeno a venti.</p>
         <h3>Anni da leggere con cautela</h3>
-        <p>Nel 2020 i lockdown hanno fatto crollare quasi tutti i reati di strada. Dal 2016 l’ingiuria e il danneggiamento semplice non sono più reati ma illeciti civili: questo abbassa un po’ il totale dei delitti e, da quell’anno, le denunce per danneggiamento (−12% nel 2016). I reati rari, come gli omicidi, vanno letti su più anni: per questo nelle classifiche usiamo la media 2022–2024.</p>
+        <p>Nel 2020 i lockdown hanno fatto crollare quasi tutti i reati di strada. Dal 2016 l’ingiuria e il danneggiamento semplice non sono più reati ma illeciti civili: questo abbassa un po’ il totale dei delitti e, da quell’anno, le denunce per danneggiamento (−12% nel 2016). I reati rari, come gli omicidi, vanno letti su più anni: per questo nelle classifiche usiamo la media 2023–2025.</p>
         <h3>Fonti</h3>
         <ul class="sources" id="sources"></ul>
         <p style="margin-top:16px">Dati scaricati dall’API SDMX di <a href="https://esploradati.istat.it/" rel="noopener">esploradati.istat.it</a>. Il dataset si ricostruisce con <code>python3 scripts/build_data.py</code>; i comuni e le province con <code>python3 scripts/build_comuni.py</code>. Non vengono dall’ISTAT i rimpatri (dall’API di <a href="https://ec.europa.eu/eurostat/web/migration-asylum/managed-migration/database" rel="noopener">Eurostat</a>, con <code>python3 scripts/build_rimpatri.py</code>), le misure cautelari e le riparazioni (relazioni del Ministero della Giustizia al Parlamento, con <code>python3 scripts/build_cautelari.py</code>) e le carceri istituto per istituto (Ministero della Giustizia, Garante nazionale, Ristretti Orizzonti e Antigone, con <code>python3 scripts/build_istituti.py</code>).</p>
@@ -413,6 +413,6 @@
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
-<script src="../vc.js?v=94"></script>
+<script src="../vc.js?v=95"></script>
 </body>
 </html>
