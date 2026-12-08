@@ -111,6 +111,28 @@ def log(*a):
     print(*a, file=sys.stderr, flush=True)
 
 
+# L'ISTAT ammette al massimo 5 richieste al minuto per indirizzo IP e, se si supera il limite, blocca l'indirizzo
+# per uno o due giorni (istat.it, «Web service SDMX»). Successe l'8 dicembre 2026, dopo un controllo a raffica.
+# Tra due richieste a esploradati.istat.it passano almeno ISTAT_GAP secondi, anche tra uno script e il successivo:
+# l'ora dell'ultima richiesta resta nella cache. Ogni tentativo conta come una richiesta.
+ISTAT_HOST = "esploradati.istat.it"
+ISTAT_GAP = 15
+
+
+def istat_wait(url):
+    if ISTAT_HOST not in url:
+        return
+    os.makedirs(CACHE, exist_ok=True)
+    stamp = os.path.join(CACHE, ".istat_ultima_richiesta")
+    last = os.path.getmtime(stamp) if os.path.exists(stamp) else 0
+    wait = last + ISTAT_GAP - time.time()
+    if wait > 0:
+        log(f"  attendo {wait:.0f} s: l'ISTAT accetta al massimo 5 richieste al minuto")
+        time.sleep(wait)
+    with open(stamp, "w") as f:
+        f.write(str(time.time()))
+
+
 def fetch(url, cache_name, accept=None, tries=4, timeout=300, csv_expected=False):
     """Scarica con cache su disco e qualche tentativo: l'API ISTAT è lenta e a volte non risponde."""
     os.makedirs(CACHE, exist_ok=True)
@@ -119,6 +141,7 @@ def fetch(url, cache_name, accept=None, tries=4, timeout=300, csv_expected=False
         return open(path, encoding="utf-8").read()
     last = None
     for i in range(tries):
+        istat_wait(url)
         try:
             req = urllib.request.Request(url, headers={"Accept": accept} if accept else {})
             with urllib.request.urlopen(req, timeout=timeout) as r:
