@@ -31,7 +31,7 @@ OUT = os.path.join(ROOT, "data")
 SDMX = "https://esploradati.istat.it/SDMXWS/rest/data/IT1,{flow},1.0/{key}"
 GEO = "https://raw.githubusercontent.com/openpolis/geojson-italy/master/topojson/{name}"
 
-YEARS = list(range(2006, 2025))  # ultimo anno disponibile dei delitti denunciati: 2024
+YEARS = list(range(2006, 2026))  # ultimo anno disponibile dei delitti denunciati: 2025 (pubblicato a fine novembre 2026)
 
 # Reati mostrati nello strumento: codice ISTAT (CL_REATI_PS) -> etichetta, gruppo.
 # "rare": pochi casi l'anno, per le classifiche si usa la media triennale.

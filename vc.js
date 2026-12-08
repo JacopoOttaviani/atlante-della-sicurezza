@@ -447,7 +447,7 @@
     ya.select(".domain").remove();
     ya.selectAll(".tick line").style("stroke", "var(--grid)");
     const xa = svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`)
-      .call(d3.axisBottom(x).tickValues(w < 420 ? [2006, 2012, 2018, 2024] : [2006, 2010, 2015, 2020, 2024]).tickFormat(d3.format("d")).tickSize(4));
+      .call(d3.axisBottom(x).tickValues(w < 420 ? [Y[0], 2012, 2018, Y[LAST]] : [Y[0], 2010, 2015, 2020, Y[LAST]]).tickFormat(d3.format("d")).tickSize(4));
     xa.select(".domain").style("stroke", "var(--rule)");
     const line = d3.line().defined((d) => d != null).x((d, i) => x(Y[i])).y((d) => y(d));
     o.series.slice().reverse().forEach((s) => {
@@ -745,16 +745,18 @@
       const crime = tot[Y.indexOf(yb)] / tot[Y.indexOf(ya)] - 1, after = Y.includes(ylast) ? tot[Y.indexOf(ylast)] / tot[Y.indexOf(yb)] - 1 : null;
       const py = String(percYear()), pts = CITIES.filter((c) => c.perc && c.perc[py] != null);
       const most = pts.length ? pts.reduce((p, q) => (q.perc[py] > p.perc[py] ? q : p)) : null;
-      const mr = most && tm.rows.find((r) => r.c.id === most.id);
+      // la classifica delle denunce dello stesso anno della percezione, che può essere più vecchio dell'ultimo dei delitti
+      const iy = Y.indexOf(+py), byRate = iy < 0 ? [] : CITIES.filter((c) => c.n.TOT[iy] != null && c.pop[iy]).sort((a, b) => b.n.TOT[iy] / b.pop[iy] - a.n.TOT[iy] / a.pop[iy]);
+      const mr = most && byRate.includes(most) ? { rank: byRate.indexOf(most) + 1 } : null;
       if (EN) card("Do we feel as unsafe as we really are?",
         `No: fear moves much more than crime does. Between ${ya} and ${yb} the share of households reporting crime or vandalism in their area fell from ${nf1.format(ITALY.silc[ya])}% to ${nf1.format(ITALY.silc[yb])}%, while reported crimes per resident ${moved(crime, "rose", "fell")}. ` +
         (ylast > yb ? `In ${ylast} the share rose again to ${nf1.format(ITALY.silc[ylast])}%${after != null && Math.abs(after) < 0.05 ? ", with reports almost flat" : ""}. ` : "") +
-        (mr && mr.rank ? `${esc(most.name)} is the large city where the most households feel their area is at risk of crime (${nf1.format(most.perc[py])}%), but for reported crimes it ranks ${ordinal(mr.rank)} of ${tm.ranked.length}.` : ""),
+        (mr && mr.rank ? `${esc(most.name)} is the large city where the most households feel their area is at risk of crime (${nf1.format(most.perc[py])}% in ${py}), but for reported crimes that year it ranks ${ordinal(mr.rank)} of ${byRate.length}.` : ""),
         "approfondimenti/percezione.html", "Perception and reality, the deep dive");
       else card("Ci sentiamo in pericolo quanto lo siamo?",
         `No: la paura si muove molto più dei reati. Tra il ${ya} e il ${yb} le famiglie che segnalano criminalità o vandalismo nella propria zona sono scese dal ${nf1.format(ITALY.silc[ya])}% al ${nf1.format(ITALY.silc[yb])}%, mentre i delitti denunciati per abitante sono ${moved(crime, "cresciuti", "calati")}. ` +
         (ylast > yb ? `Nel ${ylast} la quota è risalita al ${nf1.format(ITALY.silc[ylast])}%${after != null && Math.abs(after) < 0.05 ? ", con le denunce quasi ferme" : ""}. ` : "") +
-        (mr && mr.rank ? `${esc(most.name)} è la grande città dove più famiglie sentono a rischio la propria zona (${nf1.format(most.perc[py])}%), ma per denunce è ${vowelOrd(mr.rank) ? "all’" : "al "}${mr.rank}° posto su ${tm.ranked.length}.` : ""),
+        (mr && mr.rank ? `${esc(most.name)} è la grande città dove più famiglie sentono a rischio la propria zona (${nf1.format(most.perc[py])}% nel ${py}), ma per denunce, nello stesso anno, è ${vowelOrd(mr.rank) ? "all’" : "al "}${mr.rank}° posto su ${byRate.length}.` : ""),
         "approfondimenti/percezione.html", "Percezione e realtà, l’approfondimento");
     }
 
@@ -929,7 +931,7 @@
     const h = Math.min(560, Math.max(240, Math.round(el.getBoundingClientRect().height)));
     lineChart(el, {
       label: EN ? `${m.label} per 100,000 residents in Italy, ${Y[0]}–${Y[LAST]}: ${fmtRate(it[0])} in ${Y[0]}, ${fmtRate(it[iB])} in ${REF}, ${fmtRate(it[LAST])} in ${Y[LAST]}` : `${m.label} ogni 100.000 abitanti in Italia, ${Y[0]}–${Y[LAST]}: ${fmtRate(it[0])} nel ${Y[0]}, ${fmtRate(it[iB])} nel ${REF}, ${fmtRate(it[LAST])} nel ${Y[LAST]}`,
-      years: Y, values: it, xDomain: [Y[0], Y[LAST]], xTicks: [2006, 2010, 2015, 2020, 2024],
+      years: Y, values: it, xDomain: [Y[0], Y[LAST]], xTicks: [Y[0], 2010, 2015, 2020, Y[LAST]],
       yMin: 0, yMax: d3.max(it) * 1.08, covid: true, area: true, height: h, mr: 18,
       marks: [
         { year: REF, text: fmtRate(it[iB]), hollow: true, dy: REF >= Y[LAST] - 2 ? 20 : -10 },

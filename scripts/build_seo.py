@@ -248,7 +248,7 @@ def head(title, description, url, ld):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{IMG}?v=3">
+<meta property="og:image" content="{IMG}?v=4">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -256,7 +256,7 @@ def head(title, description, url, ld):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(description)}">
-<meta name="twitter:image" content="{IMG}?v=3">
+<meta name="twitter:image" content="{IMG}?v=4">
 <meta property="og:image:alt" content="{esc(IMG_ALT)}">
 <meta name="twitter:image:alt" content="{esc(IMG_ALT)}">
 {STYLE}

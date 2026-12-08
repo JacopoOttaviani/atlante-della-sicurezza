@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_data import CACHE, OUT, TYPE_IDS, YEARS, fetch, log  # noqa: E402
 
 CITY = "015146"
-QYEARS = [y for y in YEARS if y >= 2011]  # i dati per quartiere del Comune partono dal 2011
+QYEARS = list(range(2011, 2025))  # ds205 del Comune di Milano: 2011-2024 (a dicembre 2026 il 2025 non c’è ancora); non segue YEARS dei delitti
 PORTAL = "https://dati.comune.milano.it/dataset/"
 SOURCES = {
     "nil": (PORTAL + "e8e765fc-d882-40b8-95d8-16ff3d39eb7c/resource/9c4e0776-56fc-4f3d-8a90-f4992a3be426/download/ds964_nil_wm.geojson",
