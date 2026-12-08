@@ -497,6 +497,9 @@ button, select, input { font: inherit; color: inherit; }
 section.finder, main > section.block { scroll-margin-top: var(--bar-h); }
 .control { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .control > .label { font-size: var(--step--1); color: var(--muted); white-space: nowrap; }
+/* il menu a tendina può stringersi sotto la voce più lunga: a 320px «Borseggi (furti con destrezza)» lo faceva largo
+   286px e, con «Reato» accanto, allargava la pagina di 18px (mappa e griglia delle città, scoperto l'8 dicembre 2026) */
+.control > select { min-width: 0; max-width: 100%; }
 select, input[type="search"] {
   background: var(--surface);
   border: 1px solid var(--rule);
@@ -1237,6 +1240,10 @@ dialog.cityd::backdrop { background: rgba(10, 12, 11, 0.5); }
   .seg button { padding: 5px 8px; min-height: 30px; }
   /* cinque bottoni accanto a «Ordina»: con 8px per lato «A–Z» usciva dal bordo a 375px */
   #sort-seg button { padding-inline: 6px; }
+  /* i due periodi di «Cosa sale e cosa scende»: a 320px in inglese («Between 2014 and 2025») non stanno su una riga e
+     allargavano la pagina di 13px; lì il testo dei due bottoni va a capo */
+  .seg.mix-period { max-width: 100%; }
+  .seg.mix-period button { white-space: normal; }
   .rank li { grid-template-columns: 22px 8px minmax(84px, 112px) minmax(0, 1fr) 54px; gap: 6px; }
   .sm-grid { --sm-min: 140px; }
   .movers-cols { grid-template-columns: minmax(0, 1fr); }
