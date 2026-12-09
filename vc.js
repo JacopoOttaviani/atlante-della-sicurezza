@@ -911,10 +911,11 @@
 
   // ------------------------------------------------------------------ apertura: le città e i reati sulla striscia
 
-  // Il riquadro dell'apertura fa scorrere quattro grafici: per prima la carta delle città (guglie come nella
-  // mappa, con i movimenti più netti accanto), poi l'Italia nel tempo (renderNational, un'area sfumata), i reati
-  // (quali salgono e quali calano) e, anno per anno, il reato salito e quello sceso di più (renderHeroYears). I primi tre
-  // confrontano con il 2019, il quarto ogni anno con quello prima; i comandi delle sezioni sotto non li toccano.
+  // Il riquadro dell'apertura fa scorrere quattro grafici, nell'ordine dell'HTML (dal 9 dicembre 2026): per primo, anno
+  // per anno, il reato salito e quello sceso di più (renderHeroYears), poi l'Italia nel tempo (renderNational, un'area
+  // sfumata), la carta delle città (guglie come nella mappa, con i movimenti più netti accanto) e i reati (quali salgono
+  // e quali calano). Anno per anno confronta ogni anno con quello prima, gli altri tre con il 2019; i comandi delle
+  // sezioni sotto non li toccano.
   function renderHeroCities() {
     const el = $("#cities-chart");
     if (!el) return;
@@ -926,15 +927,17 @@
     const tot = ITALY.rate.TOT, low = tot[Y.indexOf(REF)] === d3.min(Y.filter((y) => y < 2020), (y) => tot[Y.indexOf(y)]);
     const r14 = Y.includes(2014) ? model(m.t, 2014).rows.filter((r) => r.lvl != null) : [];
     const u14 = r14.filter((r) => sig(r.cmp) === "up").length, d14 = r14.filter((r) => sig(r.cmp) === "down").length;
-    const alt = low && r14.length ? (EN ? ` ${REF} has the fewest reports of any year before Covid: compared with 2014 they have risen in ${u14} and fallen in ${d14}.` : ` Il ${REF} è l’anno con meno denunce prima del Covid: rispetto al 2014 salgono in ${u14} e calano in ${d14}.`) : "";
+    const alt = low && r14.length ? (EN ? ` The comparison starts from ${REF}, the year with the fewest reports before Covid. Starting from 2014, reports have risen in ${u14} cities and fallen in ${d14}.` : ` Il confronto parte dal ${REF}, l’anno con meno denunce prima del Covid. Se si parte dal 2014, le denunce salgono in ${u14} città e calano in ${d14}.`) : "";
+    // l'anno dell'altezza: per i reati rari è una media di tre anni
+    const when = /media|average/.test(m.levelNote) ? L(`nella ${m.levelNote}`, `on the ${m.levelNote}`) : L(`nel ${m.levelNote}`, `in ${m.levelNote}`);
     if (EN) {
       $("#cities-kicker").textContent = `Not everywhere · ${rows.length} provincial capitals`;
       $("#cities-title").textContent = `${m.label}: since ${REF}, reports have risen in ${up.length} ${up.length === 1 ? "city" : "cities"} and fallen in ${down.length}`;
-      $("#cities-sub").textContent = `Each spire is a provincial capital, as tall as its reports per resident (${m.levelNote}).${alt}`;
+      $("#cities-sub").textContent = `Each peak is a provincial capital: the taller it is, the more reports per resident there were ${when}.${alt}`;
     } else {
     $("#cities-kicker").textContent = `Non ovunque · ${rows.length} capoluoghi`;
     $("#cities-title").textContent = `${m.label}: dal ${REF} le denunce salgono in ${up.length} città e calano in ${down.length}`;
-    $("#cities-sub").textContent = `Ogni guglia un capoluogo, alta quanto le denunce per abitante (${m.levelNote}).${alt}`;
+    $("#cities-sub").textContent = `Ogni punta è un capoluogo: più è alta, più sono le denunce per abitante ${when}.${alt}`;
     }
     // la legenda dei colori, qui dove servono tutti (rosso, blu, grigio e il bordo d'oro delle impennate): una guglia
     // per voce, disegnata come quelle della carta; il grigio e l'oro solo se sulla carta ci sono
@@ -1358,9 +1361,17 @@
     const totCh = ITALY.rate.TOT[LAST] / ITALY.rate.TOT[iB] - 1;
     const up = items.filter((d) => d.s === "up").length, down = items.filter((d) => d.s === "down").length, rest = items.length - up - down;
     // sono denunce, non condanne: lo dice l'etichetta della fase, come nelle schede dei comuni, e lo ripete la frase
+    // «troppo piccola per dire»: è natSig, una differenza entro il 3% o che il caso può spiegare (|z| < 2)
+    const same = Math.round(totCh * 100) === 0;
     $("#mix-dek").innerHTML = EN
-      ? `${faseTag("denuncia")}These are crimes reported to the police, not convictions. Between ${base} and ${Y[LAST]}, reports per resident rose in Italy for <strong>${up} of ${items.length} crimes</strong> and fell for <strong>${down}</strong>; for the other ${rest} the change is minimal or could be down to chance. All reported crimes combined, ${fmtPct(totCh)}. Crimes do not move together: tap a crime to see it on the map of provincial capitals.`
-      : `${faseTag("denuncia")}Sono delitti denunciati alle forze di polizia, non condanne. Tra il ${base} e il ${Y[LAST]}, in Italia le denunce per abitante sono aumentate per <strong>${up} reati su ${items.length}</strong> e calate per <strong>${down}</strong>; per gli altri ${rest} la variazione è minima o può dipendere dal caso. Tutti i delitti denunciati insieme ${fmtPct(totCh)}. I reati non si muovono insieme: tocca un reato per vederlo sulla mappa dei capoluoghi.`;
+      ? `${faseTag("denuncia")}These figures count reported crimes, not convictions. From ${base} to ${Y[LAST]}, reports per resident in Italy rose for <strong>${up} of ${items.length} crimes</strong> and fell for <strong>${down}</strong>.` +
+        (rest ? ` For the ${rest === 1 ? "other one" : `other ${rest}`}, the difference is too small to say whether reports rose or fell.` : "") +
+        (same ? " Taking all crimes together, reports per resident stayed the same." : ` Taking all crimes together, they ${totCh > 0 ? "rose" : "fell"} ${delPct(totCh)}.`) +
+        " Tap a crime to see it on the map, city by city."
+      : `${faseTag("denuncia")}Qui si contano le denunce, non le condanne. Dal ${base} al ${Y[LAST]}, in Italia, le denunce per abitante sono salite per <strong>${up} ${up === 1 ? "reato" : "reati"} su ${items.length}</strong> e scese per <strong>${down}</strong>.` +
+        (rest ? ` Per ${rest === 1 ? "l’altro" : `gli altri ${rest}`} la differenza è troppo piccola per dire se sono salite o scese.` : "") +
+        (same ? " Contando tutti i reati insieme, le denunce per abitante sono rimaste le stesse." : ` Contando tutti i reati insieme, sono ${totCh > 0 ? "salite" : "scese"} ${delPct(totCh)}.`) +
+        " Tocca un reato per vederlo sulla mappa, città per città.";
     // scala comune con tetto fisso: la barra si ferma, il numero dice il valore vero
     const cap = Math.min(1.5, Math.max(0.3, Math.ceil(d3.max(items, (d) => Math.abs(d.ch)) * 10) / 10));
     const pos = (v) => 50 + 50 * Math.max(-1, Math.min(1, v / cap));

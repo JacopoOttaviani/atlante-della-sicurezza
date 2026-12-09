@@ -43,7 +43,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../../vc.css?v=97">
+<link rel="stylesheet" href="../../vc.css?v=98">
 <style>
   /* solo in questa pagina: l'indice in cima e la riga dei link dell'autore */
   .toc { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-block: 18px 0; font-size: var(--step--1); font-weight: 600; }
@@ -351,7 +351,7 @@
         <p>Two consequences to bear in mind. Steady growth, like that of online fraud, produces a spike almost every year, so a year’s count of spikes also includes long-term trends. And with the 20-case threshold, rare crimes such as homicide or loan sharking almost never show up as spikes, and only where a year has at least twenty cases.</p>
         <h3>Years to read with care</h3>
         <p>In 2020 the lockdowns made almost all street crime collapse. Since 2016 insult (ingiuria) and simple criminal damage have no longer been crimes but civil wrongs: this slightly lowers the total number of crimes and, from that year, reports of criminal damage (−12% in 2016). Rare crimes, such as homicides, should be read over several years: that is why the rankings use the 2023–2025 average.</p>
-        <h3>Sources</h3>
+        <h3 id="fonti">Sources</h3>
         <ul class="sources" id="sources"></ul>
         <p style="margin-top:16px">Data downloaded from the SDMX API of <a href="https://esploradati.istat.it/" rel="noopener">esploradati.istat.it</a>. The dataset is rebuilt with <code>python3 scripts/build_data.py</code>; the municipalities and provinces with <code>python3 scripts/build_comuni.py</code>. Not from ISTAT are returns (from the <a href="https://ec.europa.eu/eurostat/web/migration-asylum/managed-migration/database" rel="noopener">Eurostat</a> API, with <code>python3 scripts/build_rimpatri.py</code>), pre-trial measures and compensation (the Ministry of Justice’s reports to Parliament, with <code>python3 scripts/build_cautelari.py</code>) and prison by prison (Ministry of Justice, national Guarantor, Ristretti Orizzonti and Antigone, with <code>python3 scripts/build_istituti.py</code>).</p>
         <p>The photos on the deep-dive cards come from Unsplash (Unsplash licence): prisons by <a href="https://unsplash.com/photos/a-long-hallway-with-prison-cells-on-the-left-SZSh5wHtmPY" rel="noopener">Anil Baki Durmus</a>, returns by <a href="https://unsplash.com/photos/airport-jet-bridge-at-night-with-planes-and-vehicles-PsTviXbeCgk" rel="noopener">Alexander Schimmeck</a>, perception by <a href="https://unsplash.com/photos/empty-street-with-buildings-and-clock-tower-at-night-ca_5BEvg-LY" rel="noopener">Mohamed Marey</a>, unknown offenders by <a href="https://unsplash.com/photos/a-couple-of-police-cars-parked-next-to-each-other-Fn57NtC4ddk" rel="noopener">Alex Suprun</a>, minors by <a href="https://unsplash.com/photos/portable-basketball-hoop-20K-JZ2ppbE" rel="noopener">Piotr Osmenda</a>, pre-trial detention by <a href="https://unsplash.com/photos/a-courtroom-with-a-large-wooden-bench-ZV0kXnONoHo" rel="noopener">Rai Singh Uriarte</a> (the Supreme Court of Chile, in Santiago), prison by prison by <a href="https://unsplash.com/photos/stone-wall-with-barred-windows-32Yl7cAOqwQ" rel="noopener">Dan Stephens</a>, trials by <a href="https://unsplash.com/photos/stacks-of-paper-documents-and-file-folders-snNHKZ-mGfE" rel="noopener">Wesley Tingey</a>, outside prison by <a href="https://unsplash.com/photos/apartment-building-facade-at-night-378FLAOipMY" rel="noopener">Ian An</a>.</p>
@@ -413,6 +413,6 @@
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
-<script src="../../vc.js?v=97"></script>
+<script src="../../vc.js?v=98"></script>
 </body>
 </html>
