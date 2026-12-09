@@ -423,7 +423,8 @@ button, select, input { font: inherit; color: inherit; }
 /* La home dall'8 dicembre 2026: niente numeri accanto, la striscia è larga quanto la pagina (car-wide). La frase della
    home le sta sopra. Sul desktop titolo, sottotitolo e legenda in una colonna a sinistra, il grafico nei due terzi a destra,
    frecce e punti sotto tutti e due; sotto i 1080px uno sopra l'altro come prima. L'altezza la fissa qui il CSS: prima la
-   dava la colonna dei numeri. */
+   dava la colonna dei numeri. Dal 9 dicembre 2026 la frase sta dentro il carosello (.hero-car > .hero-note, più giù):
+   le due regole qui sotto valgono solo se torna fuori. */
 .hero > .wrap > .hero-note { margin: 0 0 22px; text-wrap: balance; }
 /* la nota sulle fonti sotto la frase (9 dicembre 2026): più piccola e grigia, la frase le lascia poco spazio sopra */
 .hero > .wrap > .hero-note:has(+ .hero-src) { margin-bottom: 6px; }
@@ -434,13 +435,27 @@ button, select, input { font: inherit; color: inherit; }
 @media (min-width: 921px) {
   .hero-car.car-wide .car-strip { flex: 0 0 auto; height: clamp(340px, 40vw, 440px); min-height: 0; }
 }
+/* La frase della home dentro il carosello (9 dicembre 2026, richiesta di Jacopo): in cima al riquadro, sopra il titolo
+   del grafico, separata da un filo; da 1280px in fondo alla colonna di sinistra, dove restava vuoto. Lì ha una riga sua
+   nella griglia: se non ci sta, il riquadro si allunga, il testo non si sovrappone mai al titolo. Misurata il 9 dicembre:
+   a 14px ci sta accanto alla carta (il titolo più alto, con la legenda) da 1280px, a 15px solo da 1400px; sotto i
+   1280px il titolo della carta va su più righe e la frase starebbe sotto il grafico, per questo lì torna in cima. */
+/* il filo corre per tutto il riquadro, il testo resta lungo una riga da leggere (--measure): il margine destro prende il resto */
+.hero-car > .hero-note { font-size: var(--step-0); line-height: 1.55; max-width: none; margin: 0 0 16px; padding: 0 max(0px, calc(100% - var(--measure))) 14px 0; border-bottom: 1px solid var(--rule); text-wrap: pretty; }
 @media (min-width: 1080px) {
   .hero-car.car-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 44px; padding: 26px 28px 16px; }
-  .hero-car.car-wide .car-head { grid-column: 1; grid-row: 1; align-self: start; }
-  .hero-car.car-wide .car-strip { grid-column: 2; grid-row: 1; height: clamp(420px, 34vw, 500px); }
-  .hero-car.car-wide .car-nav { grid-column: 1 / -1; margin-top: 14px; }
+  .hero-car.car-wide > .hero-note { grid-column: 1 / -1; grid-row: 1; margin-bottom: 18px; }
+  .hero-car.car-wide .car-head { grid-column: 1; grid-row: 2; align-self: start; }
+  .hero-car.car-wide .car-strip { grid-column: 2; grid-row: 2; height: clamp(420px, 34vw, 500px); }
+  .hero-car.car-wide .car-nav { grid-column: 1 / -1; grid-row: 3; margin-top: 14px; }
   .hero-car.car-wide h3 { font-size: var(--step-2); line-height: 1.2; margin-top: 8px; }
   .hero-car.car-wide .car-key { flex-direction: column; align-items: flex-start; }
+}
+@media (min-width: 1280px) {
+  .hero-car.car-wide { grid-template-rows: auto 1fr auto; }
+  .hero-car.car-wide .car-head { grid-row: 1; }
+  .hero-car.car-wide > .hero-note { grid-column: 1; grid-row: 2; align-self: end; font-size: 0.875rem; line-height: 1.5; max-width: var(--measure); margin: 14px 0 0; padding: 12px 0 0; border-bottom: 0; border-top: 1px solid var(--rule); }
+  .hero-car.car-wide .car-strip { grid-row: 1 / span 2; align-self: start; }
 }
 /* la legenda dei colori dentro il grafico che la usa (vc.js): nella carta una guglia per voce, come quelle disegnate */
 .hero-car .car-key { margin: 12px 0 0; gap: 6px 18px; }
