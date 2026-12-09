@@ -929,7 +929,7 @@
     const u14 = r14.filter((r) => sig(r.cmp) === "up").length, d14 = r14.filter((r) => sig(r.cmp) === "down").length;
     const alt = low && r14.length ? (EN ? ` The comparison starts from ${REF}, the year with the fewest reports before Covid. Starting from 2014, reports have risen in ${u14} cities and fallen in ${d14}.` : ` Il confronto parte dal ${REF}, l’anno con meno denunce prima del Covid. Se si parte dal 2014, le denunce salgono in ${u14} città e calano in ${d14}.`) : "";
     // l'anno dell'altezza: per i reati rari è una media di tre anni
-    const when = /media|average/.test(m.levelNote) ? L(`nella ${m.levelNote}`, `on the ${m.levelNote}`) : L(`nel ${m.levelNote}`, `in ${m.levelNote}`);
+    const when = /media|average/.test(m.levelNote) ? L(`nella ${m.levelNote}`, `averaged over ${Y[LAST - 2]}–${Y[LAST]}`) : L(`nel ${m.levelNote}`, `in ${m.levelNote}`);
     if (EN) {
       $("#cities-kicker").textContent = `Not everywhere · ${rows.length} provincial capitals`;
       $("#cities-title").textContent = `${m.label}: since ${REF}, reports have risen in ${up.length} ${up.length === 1 ? "city" : "cities"} and fallen in ${down.length}`;
@@ -1039,11 +1039,11 @@
     if (EN) {
       $("#types-kicker").textContent = `Not all · ${items.length} crimes`;
       $("#types-title").textContent = `${short(first.t)} ${fmtPct(first.ch)}, ${lower(short(last.t))} ${fmtPct(last.ch)}: crimes do not move together`;
-      $("#types-sub").textContent = `Change in reports per 100,000 residents in Italy, ${Y[LAST]} compared with ${REF}. More reports do not always mean more crimes: for sexual violence they can also mean more willingness to report`;
+      $("#types-sub").textContent = `Reports per resident, ${Y[LAST]} compared with ${REF}. For sexual violence, more reports can also mean more willingness to report.`;
     } else {
     $("#types-kicker").textContent = `Non tutti · ${items.length} reati`;
     $("#types-title").textContent = `${short(first.t)} ${fmtPct(first.ch)}, ${lower(short(last.t))} ${fmtPct(last.ch)}: i reati non si muovono insieme`;
-    $("#types-sub").textContent = `Variazione delle denunce ogni 100.000 abitanti in Italia, ${Y[LAST]} rispetto al ${REF}. Più denunce non vuol dire sempre più reati: per le violenze sessuali può voler dire anche più fiducia nel denunciare`;
+    $("#types-sub").textContent = `Denunce per abitante, ${Y[LAST]} rispetto al ${REF}. Per le violenze sessuali, più denunce possono voler dire anche più fiducia nel denunciare.`;
     }
     // il rosso e il blu li dicono già il verso della barra e il segno del numero: la legenda serve solo se c'è una barra grigia
     const tk = $("#types-key");
@@ -1217,8 +1217,8 @@
     $("#years-kicker").textContent = L(`Non sempre · anno per anno`, `Not always · year by year`);
     $("#years-title").textContent = L("Ogni anno, quale reato sale di più e quale scende di più?", "Each year, which crime rose most and which fell most?");
     $("#years-sub").textContent = L(
-      `In rosso, il reato le cui denunce ogni 100.000 abitanti salgono di più rispetto all’anno prima, in blu quello che scende di più, tra ${ids.length} reati con abbastanza casi. La fascia segna gli anni del Covid.`,
-      `In red, the crime whose reports per 100,000 residents rose most compared with the year before, in blue the one that fell most, among ${ids.length} crimes with enough cases. The band marks the Covid years.`);
+      `In rosso il reato le cui denunce per abitante salgono di più rispetto all’anno prima, in blu quello che scende di più, fra i ${ids.length} con abbastanza casi. La fascia segna gli anni del Covid.`,
+      `In red the crime whose reports per resident rose most on the year before, in blue the one that fell most, among the ${ids.length} with enough cases. The band marks the Covid years.`);
     const r0 = el.getBoundingClientRect();
     drawYears(el, rows, {
       w: Math.max(260, Math.round(r0.width)), h: Math.min(560, Math.max(240, Math.round(r0.height))), n: ITALY.n,
@@ -1582,9 +1582,11 @@
     const touristNote = topTourist.length > 0 && TOURIST_GROUPS.includes(TYPE[m.t].group) && !TOURIST_NOT.includes(m.t);
     // Il sommario non ripete quello che la sezione dice già: colore, altezza e bordo d'oro (con il conto delle città in
     // impennata) li spiega la legenda sotto la mappa; pendolari e turisti li dice qui solo quando non li dice la nota.
+    // testi accorciati su richiesta di Jacopo, 9 dicembre 2026; per i reati rari l'anno è una media di tre
+    const mWhen = m.rare ? L(`nella ${m.levelNote}`, `averaged over ${Y[LAST - 2]}–${Y[LAST]}`) : L(`nel ${m.levelNote}`, `in ${m.levelNote}`);
     $("#map-dek").textContent = EN
-      ? `These are the cities that rankings call “most dangerous” and “safest”. Here we count reports of ${lower(m.label)} per 100,000 residents (${m.levelNote})${touristNote ? "" : ": a figure that runs higher where commuters and tourists arrive every day"}.${GLOSS[m.t] ? ` ${m.label}: ${GLOSS[m.t]}.` : ""}`
-      : `Sono le città che le classifiche chiamano “più pericolose” e “più sicure”. Qui contiamo le denunce per ${lower(m.label)} ogni 100.000 residenti (${m.levelNote})${touristNote ? "" : ": un numero che pesa di più dove arrivano ogni giorno pendolari e turisti"}.${GLOSS[m.t] ? ` ${m.label}: ${GLOSS[m.t]}.` : ""}`;
+      ? `These are the cities that rankings call “most dangerous” and “safest”. We count reports of ${lower(m.label)} per 100,000 residents ${mWhen}${touristNote ? "" : ", a figure that runs higher where commuters and tourists arrive every day"}.${GLOSS[m.t] ? ` ${m.label}: ${GLOSS[m.t]}.` : ""}`
+      : `Sono le città che le classifiche chiamano “più pericolose” e “più sicure”. Contiamo le denunce per ${lower(m.label)} ogni 100.000 residenti ${mWhen}${touristNote ? "" : ", più alte dove arrivano ogni giorno pendolari e turisti"}.${GLOSS[m.t] ? ` ${m.label}: ${GLOSS[m.t]}.` : ""}`;
     $("#rank-top-title").textContent = `${L("Più denunce", "Most reports")} · ${m.levelNote}`;
     $("#rank-bottom-title").textContent = `${L("Meno denunce", "Fewest reports")} · ${m.levelNote}`;
     const li = (d, pos) => {
@@ -1597,14 +1599,14 @@
     $("#rank-bottom").innerHTML = bottom.map((d) => li(d, d.rank)).join("");
     reveal($(".rank-cols"), document.querySelectorAll(".rank-cols li"));
     const zeros = m.ranked.filter((d) => d.lvl === 0).length;
-    let note = EN ? `The thin line on each bar is the Italian average: ${fmtRate(m.itLvl)}. ` : `La linea sottile su ogni barra è la media italiana: ${fmtRate(m.itLvl)}. `;
+    let note = EN ? `The thin line on each bar is the Italian average, ${fmtRate(m.itLvl)}. ` : `La linea sottile su ogni barra è la media italiana, ${fmtRate(m.itLvl)}. `;
     if (touristNote) note += EN
-      ? `${andList(topTourist.slice(0, 3))} ${topTourist.length > 1 ? "rank" : "ranks"} high partly because every day ${topTourist.length > 1 ? "they take" : "it takes"} in commuters and tourists who are not counted among residents. `
-      : `${topTourist.slice(0, 3).join(", ")} ${topTourist.length > 1 ? "sono" : "è"} in alto anche perché ogni giorno ${topTourist.length > 1 ? "accolgono" : "accoglie"} pendolari e turisti che non entrano nel conto dei residenti. `;
+      ? `${andList(topTourist.slice(0, 3))} ${topTourist.length > 1 ? "rank" : "ranks"} high partly because of the commuters and tourists who arrive every day and are not residents. `
+      : `${andList(topTourist.slice(0, 3))} ${topTourist.length > 1 ? "sono" : "è"} in alto anche per i pendolari e i turisti che arrivano ogni giorno e non sono residenti. `;
     if (zeros) note += EN
-      ? `${zeros} provincial ${zeros === 1 ? "capital" : "capitals"} had no cases ${m.rare ? `between ${Y[LAST - 2]} and ${Y[LAST]}` : `in ${Y[LAST]}`}, ${zeros === 1 ? "at" : "tied at"} the bottom of the ranking. `
-      : `${zeros} capoluoghi non hanno avuto nessun caso ${m.rare ? `tra il ${Y[LAST - 2]} e il ${Y[LAST]}` : `nel ${Y[LAST]}`}, a pari merito in fondo alla classifica. `;
-    if (m.rare) note += L("Con pochi casi l’anno, una sola differenza sposta molto il tasso: per questo usiamo la media di tre anni.", "With few cases a year, a single case more or less moves the rate a lot: that is why we use a three-year average.");
+      ? `${zeros} provincial ${zeros === 1 ? "capital" : "capitals"} had no cases ${m.rare ? `between ${Y[LAST - 2]} and ${Y[LAST]}` : `in ${Y[LAST]}`} and ${zeros === 1 ? "is" : "share"} last place. `
+      : `${zeros === 1 ? "Un capoluogo non ha avuto" : `${zeros} capoluoghi non hanno avuto`} casi ${m.rare ? `tra il ${Y[LAST - 2]} e il ${Y[LAST]}` : `nel ${Y[LAST]}`} ${zeros === 1 ? "ed è in fondo" : "e sono in fondo, a pari merito"}. `;
+    if (m.rare) note += L("Con così pochi casi, uno in più o in meno sposta molto il tasso: per questo usiamo la media di tre anni.", "With so few cases, one more or one fewer moves the rate a lot, so we use a three-year average.");
     $("#rank-note").textContent = note;
 
     const iB = m.base;
@@ -1704,8 +1706,8 @@
     // che cosa fa ogni bottone di «Ordina», con gli anni presi dai dati: per i reati rari il livello è la media degli ultimi tre anni
     const when = m.rare ? L(`in media dal ${Y[LAST - 2]} al ${Y[LAST]}`, `on average from ${Y[LAST - 2]} to ${Y[LAST]}`) : L(`nel ${Y[LAST]}`, `in ${Y[LAST]}`);
     $("#grid-dek").textContent = EN
-      ? `${m.label}, per 100,000 residents, ${Y[0]} to ${Y[LAST]}. The gold dots are spikes: ${nSp} ${nSp === 1 ? "provincial capital has" : "provincial capitals have"} had at least one since 2008. “Reports” puts first the cities with the most reports per 100,000 residents ${when}, the number at the top right; “Rise” those where they rose most from ${m.base} to ${Y[LAST]}, the percentage at the bottom right; “Spikes” those with the most recent spike; “Area” splits them into North-west, North-east, Centre, South and Islands. With the same scale for all, you can compare levels; with each city’s own scale, the shape of each curve is easier to see.`
-      : `${m.label}, ogni 100.000 abitanti, dal ${Y[0]} al ${Y[LAST]}. I punti d’oro sono le impennate: ${nSp} capoluoghi ne hanno avuta almeno una dal 2008. «Denunce» mette prima le città con più denunce ogni 100.000 abitanti ${when}, il numero in alto a destra; «Aumento» quelle dove sono aumentate di più dal ${m.base} al ${Y[LAST]}, la percentuale in basso a destra; «Impennate» quelle con l’impennata più recente; «Area» le divide tra Nord-ovest, Nord-est, Centro, Sud e Isole. Con la scala uguale per tutte si confrontano i livelli; con la scala propria si vede meglio la forma di ogni curva.`;
+      ? `${m.label} per 100,000 residents, ${Y[0]} to ${Y[LAST]}. The gold dots are spikes: ${nSp === 0 ? "no provincial capital has had one" : `${nSp} ${nSp === 1 ? "provincial capital has" : "provincial capitals have"} had at least one`} since 2008. “Reports” sorts the cities by reports ${when} (the number at the top right), “Rise” by the rise from ${m.base} to ${Y[LAST]} (the percentage at the bottom right), “Spikes” by the most recent spike, “Area” by part of Italy. “Same for all” is for comparing levels, “Own” for seeing the shape of each curve.`
+      : `${m.label} ogni 100.000 abitanti, dal ${Y[0]} al ${Y[LAST]}. I punti d’oro sono le impennate: ${nSp === 0 ? "nessun capoluogo ne ha avuta una" : nSp === 1 ? "un capoluogo ne ha avuta almeno una" : `${nSp} capoluoghi ne hanno avuta almeno una`} dal 2008. «Denunce» ordina le città per denunce ${when} (il numero in alto a destra), «Aumento» per aumento dal ${m.base} al ${Y[LAST]} (la percentuale in basso a destra), «Impennate» dalla più recente, «Area» per zona d’Italia. «Uguale per tutte» serve a confrontare i livelli, «Propria» a vedere la forma di ogni curva.`;
     const host = $("#sm");
     host.innerHTML = "";
     const groups = state.sort === "area"
