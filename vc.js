@@ -1361,17 +1361,18 @@
     const totCh = ITALY.rate.TOT[LAST] / ITALY.rate.TOT[iB] - 1;
     const up = items.filter((d) => d.s === "up").length, down = items.filter((d) => d.s === "down").length, rest = items.length - up - down;
     // sono denunce, non condanne: lo dice l'etichetta della fase, come nelle schede dei comuni, e lo ripete la frase
-    // «troppo piccola per dire»: è natSig, una differenza entro il 3% o che il caso può spiegare (|z| < 2)
+    // «nessun cambiamento chiaro»: è natSig, una differenza entro il 3% o che il caso può spiegare (|z| < 2). Non
+    // «quasi ferme»: dal 2019 gli omicidi fanno −8% e restano grigi. Testo accorciato su richiesta di Jacopo, 9 dicembre 2026
     const same = Math.round(totCh * 100) === 0;
     $("#mix-dek").innerHTML = EN
-      ? `${faseTag("denuncia")}These figures count reported crimes, not convictions. From ${base} to ${Y[LAST]}, reports per resident in Italy rose for <strong>${up} of ${items.length} crimes</strong> and fell for <strong>${down}</strong>.` +
-        (rest ? ` For the ${rest === 1 ? "other one" : `other ${rest}`}, the difference is too small to say whether reports rose or fell.` : "") +
-        (same ? " Taking all crimes together, reports per resident stayed the same." : ` Taking all crimes together, they ${totCh > 0 ? "rose" : "fell"} ${delPct(totCh)}.`) +
-        " Tap a crime to see it on the map, city by city."
-      : `${faseTag("denuncia")}Qui si contano le denunce, non le condanne. Dal ${base} al ${Y[LAST]}, in Italia, le denunce per abitante sono salite per <strong>${up} ${up === 1 ? "reato" : "reati"} su ${items.length}</strong> e scese per <strong>${down}</strong>.` +
-        (rest ? ` Per ${rest === 1 ? "l’altro" : `gli altri ${rest}`} la differenza è troppo piccola per dire se sono salite o scese.` : "") +
-        (same ? " Contando tutti i reati insieme, le denunce per abitante sono rimaste le stesse." : ` Contando tutti i reati insieme, sono ${totCh > 0 ? "salite" : "scese"} ${delPct(totCh)}.`) +
-        " Tocca un reato per vederlo sulla mappa, città per città.";
+      ? `${faseTag("denuncia")}These are reports, not convictions. From ${base} to ${Y[LAST]}, reports per resident rose for <strong>${up} of ${items.length} crimes</strong> and fell for <strong>${down}</strong>.` +
+        (rest ? ` For the ${rest === 1 ? "other one" : `other ${rest}`} there is no clear change.` : "") +
+        (same ? " Overall they stayed the same." : ` Overall they ${totCh > 0 ? "rose" : "fell"} ${delPct(totCh)}.`) +
+        " Tap a crime to see it on the map."
+      : `${faseTag("denuncia")}Sono denunce, non condanne. Dal ${base} al ${Y[LAST]} le denunce per abitante sono salite per <strong>${up} ${up === 1 ? "reato" : "reati"} su ${items.length}</strong> e scese per <strong>${down}</strong>.` +
+        (rest ? ` Per ${rest === 1 ? "l’altro" : `gli altri ${rest}`} non c’è un cambiamento chiaro.` : "") +
+        (same ? " In totale sono rimaste le stesse." : ` In totale sono ${totCh > 0 ? "salite" : "scese"} ${delPct(totCh)}.`) +
+        " Tocca un reato per vederlo sulla mappa.";
     // scala comune con tetto fisso: la barra si ferma, il numero dice il valore vero
     const cap = Math.min(1.5, Math.max(0.3, Math.ceil(d3.max(items, (d) => Math.abs(d.ch)) * 10) / 10));
     const pos = (v) => 50 + 50 * Math.max(-1, Math.min(1, v / cap));
