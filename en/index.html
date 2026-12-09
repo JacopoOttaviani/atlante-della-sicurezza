@@ -51,7 +51,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../vc.css?v=101">
+<link rel="stylesheet" href="../vc.css?v=102">
 <!-- Dati strutturati (schema.org) per i motori di ricerca e gli assistenti AI. -->
 <script type="application/ld+json">
 {
@@ -217,8 +217,6 @@
 
   <section class="hero" aria-label="The opening charts">
     <div class="wrap">
-      <!-- la frase e le fonti, dal 9 dicembre 2026: vedi la home italiana -->
-      <p class="hero-note">The Atlante della Sicurezza (lit. Atlas of Safety) is a tool for reading the official crime data up close: city by city, crime by crime, year by year. The sources are official: ISTAT for crimes reported by the police, and in the deep dives also Eurostat, the Ministry of Justice and the National Guarantor. Where a count is not official, we say so.</p>
       <!-- Quattro grafici su una striscia larga quanto la pagina: per primo, anno per anno, il reato salito e quello
            sceso di più (non sempre), poi l'Italia nel tempo, la carta dei capoluoghi (non ovunque) e i reati (non tutti);
            quest'ordine dal 9 dicembre 2026, su richiesta di Jacopo (prima la carta era la prima e anno per anno l'ultimo).
@@ -229,6 +227,8 @@
            grafici li riempie vc.js: nel tempo, la carta e i reati confrontano tutti i delitti con il 2019, anno per anno ogni anno con quello prima.
            Fino all'8 dicembre 2026 a sinistra c'erano cinque numeri (eyechart), tolti su richiesta di Jacopo. -->
       <div class="national hero-car car-wide" id="national">
+        <!-- la frase e le fonti, dentro il carosello dal 9 dicembre 2026: vedi la home italiana -->
+        <p class="hero-note">The Atlante della Sicurezza (lit. Atlas of Safety) is a tool for reading the official crime data up close: city by city, crime by crime, year by year. The sources are official: ISTAT for crimes reported by the police, and in the deep dives also Eurostat, the Ministry of Justice and the National Guarantor. Where a count is not official, we say so.</p>
         <div class="car-head">
           <div class="car-meta on" data-k="0">
             <div class="kicker" id="years-kicker">Not always · year by year</div>
@@ -566,6 +566,6 @@
 <!-- /vc:content -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
-<script src="../vc.js?v=101"></script>
+<script src="../vc.js?v=102"></script>
 </body>
 </html>

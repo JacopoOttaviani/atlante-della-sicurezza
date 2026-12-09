@@ -51,7 +51,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="vc.css?v=101">
+<link rel="stylesheet" href="vc.css?v=102">
 <!-- Dati strutturati (schema.org) per i motori di ricerca e gli assistenti AI. -->
 <script type="application/ld+json">
 {
@@ -238,10 +238,6 @@
 
   <section class="hero" aria-label="I grafici in apertura">
     <div class="wrap">
-      <!-- la frase e, dal 9 dicembre 2026, le fonti (testo scelto da Jacopo; prima una riga a parte con un link al Progetto,
-           unita alla frase e senza link lo stesso giorno). Non dice «tutte ufficiali»: le morti in carcere contate da
-           Ristretti Orizzonti e Antigone non sono dati ufficiali, e il Progetto lo dice -->
-      <p class="hero-note">L’Atlante della Sicurezza è uno strumento per leggere i dati ufficiali sui reati da vicino: città per città, reato per reato, anno per anno. Le fonti sono ufficiali: l’ISTAT per i reati denunciati dalle forze di polizia, e negli approfondimenti anche Eurostat, il Ministero della Giustizia e il Garante nazionale. Dove un conteggio non è ufficiale, lo diciamo.</p>
       <!-- Quattro grafici su una striscia larga quanto la pagina: per primo, anno per anno, il reato salito e quello
            sceso di più (non sempre), poi l'Italia nel tempo, la carta dei capoluoghi (non ovunque) e i reati (non tutti);
            quest'ordine dal 9 dicembre 2026, su richiesta di Jacopo (prima la carta era la prima e anno per anno l'ultimo).
@@ -252,6 +248,11 @@
            grafici li riempie vc.js: nel tempo, la carta e i reati confrontano tutti i delitti con il 2019, anno per anno ogni anno con quello prima.
            Fino all'8 dicembre 2026 a sinistra c'erano cinque numeri (eyechart), tolti su richiesta di Jacopo. -->
       <div class="national hero-car car-wide" id="national">
+        <!-- la frase della home e le fonti (testo di Jacopo, 9 dicembre 2026; non dice «tutte ufficiali»: le morti in
+             carcere contate da Ristretti Orizzonti e Antigone non sono dati ufficiali, e il Progetto lo dice).
+             Dal 9 dicembre 2026 sta dentro il carosello, su richiesta di Jacopo: da 1280px in fondo alla colonna di
+             sinistra, sotto il titolo del grafico, dove prima restava vuoto; più stretto, in cima al riquadro (vc.css). -->
+        <p class="hero-note">L’Atlante della Sicurezza è uno strumento per leggere i dati ufficiali sui reati da vicino: città per città, reato per reato, anno per anno. Le fonti sono ufficiali: l’ISTAT per i reati denunciati dalle forze di polizia, e negli approfondimenti anche Eurostat, il Ministero della Giustizia e il Garante nazionale. Dove un conteggio non è ufficiale, lo diciamo.</p>
         <div class="car-head">
           <div class="car-meta on" data-k="0">
             <div class="kicker" id="years-kicker">Non sempre · anno per anno</div>
@@ -589,6 +590,6 @@
 <!-- /vc:content -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
-<script src="vc.js?v=101"></script>
+<script src="vc.js?v=102"></script>
 </body>
 </html>
