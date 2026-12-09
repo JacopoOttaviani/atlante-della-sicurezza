@@ -20,6 +20,8 @@
   --covid: rgba(18, 22, 20, 0.05);
   --focus: #2c6db0;
   --fall-soft: #9cbbdf;     /* il blu chiaro accanto al blu pieno (custodia cautelare) */
+  --paper: #ffffff;        /* il fondo bianco delle sezioni alterne (più giù, «fondi delle sezioni») */
+  --paper-hi: #f3f4f0;     /* su quel bianco, le righe sotto il mouse e le voci evidenziate */
 
   --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --font-body: "Newsreader", "Iowan Old Style", Georgia, serif;
@@ -39,6 +41,7 @@
     --bg: #0e1110; --surface: #151917; --land: #1d2220; --ink: #eef0ec; --ink-2: #bcc3be; --muted: #8a918c;
     --rule: #2b312e; --grid: #222825; --mid: #4d544f; --rise: #e25a6e; --fall: #4f8fd8; --gold: #bf8a0e; --gold-ink: #d9a226;
     --gold-wash: rgba(191, 138, 14, 0.16); --covid: rgba(255, 255, 255, 0.04); --focus: #4f8fd8; --fall-soft: #a9c6ea;
+    --paper: #151917; --paper-hi: #0e1110;
     color-scheme: dark;
   }
 }
@@ -46,6 +49,7 @@
   --bg: #0e1110; --surface: #151917; --land: #1d2220; --ink: #eef0ec; --ink-2: #bcc3be; --muted: #8a918c;
   --rule: #2b312e; --grid: #222825; --mid: #4d544f; --rise: #e25a6e; --fall: #4f8fd8; --gold: #bf8a0e; --gold-ink: #d9a226;
   --gold-wash: rgba(191, 138, 14, 0.16); --covid: rgba(255, 255, 255, 0.04); --focus: #4f8fd8; --fall-soft: #a9c6ea;
+  --paper: #151917; --paper-hi: #0e1110;
   color-scheme: dark;
 }
 /* La fascia delle impennate: scura e calda in entrambi i temi, con la terna validata per fondo scuro. */
@@ -597,9 +601,9 @@ section.block.band, section.block.band + section.block { border-top: 0; }
   break-inside: avoid;
   font-size: var(--step--1);
 }
-.mrow:hover { background: var(--surface); }
+.mrow:hover { background: var(--hi, var(--surface)); }
 .mrow:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.mrow[aria-pressed="true"] { background: var(--surface); box-shadow: inset 0 0 0 1px var(--ink); }
+.mrow[aria-pressed="true"] { background: var(--hi, var(--surface)); box-shadow: inset 0 0 0 1px var(--ink); }
 .mrow .ml { font-weight: 600; line-height: 1.2; min-width: 0; }
 .mrow.sub .ml { padding-left: 14px; font-weight: 500; color: var(--ink-2); }
 .mrow .mbar { position: relative; height: 16px; }
@@ -672,7 +676,7 @@ section.block.band, section.block.band + section.block { border-top: 0; }
 .rank .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); border-radius: 0 3px 3px 0; }
 .rank .bar b { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--muted); }
 .rank .few { color: var(--muted); font-weight: 400; font-size: 11px; }
-.rank li.hot { background: var(--surface); box-shadow: 0 0 0 4px var(--surface); border-radius: 3px; }
+.rank li.hot { background: var(--hi, var(--surface)); box-shadow: 0 0 0 4px var(--hi, var(--surface)); border-radius: 3px; }
 .rank li.hot button { text-decoration: underline; }
 
 details.full { margin-top: 18px; }
@@ -748,7 +752,7 @@ td.num.ns { color: var(--muted); }
   display: grid;
   gap: 1px;
 }
-.sm:hover { background: var(--bg); }
+.sm:hover { background: var(--hi, var(--bg)); }
 .sm:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .sm > * { min-width: 0; } /* i nomi lunghi dei reati vanno a capo con i puntini, non allargano il riquadro */
 .sm .h { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
@@ -878,7 +882,7 @@ footer.colophon .moka { display: inline-block; width: auto; height: 1.2em; verti
 .cta .coffee:hover, .cta .coffee:focus-visible { background: #ffe733; border-color: #d9b900; }
 .cta .coffee:hover .steam, .cta .coffee:focus-visible .steam { opacity: 1; }
 .cta .li svg { fill: currentColor; }
-.cta .li:hover, .cta .li:focus-visible { background: var(--bg); }
+.cta .li:hover, .cta .li:focus-visible { background: var(--hi, var(--bg)); }
 /* loghi delle fonti in monocromia: l'svg fa da maschera, il colore è quello del testo del piè di pagina */
 .source-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
 .source-logos .lbl { font-size: 10px; font-weight: 700; margin-right: 4px; }
@@ -1055,8 +1059,8 @@ dialog.cityd::backdrop { background: rgba(10, 12, 11, 0.5); }
   border-radius: 2px;
   cursor: pointer;
 }
-.combo-list li[aria-selected="true"] { background: var(--bg); box-shadow: inset 0 0 0 1px var(--ink); }
-.combo-list li:hover { background: var(--bg); }
+.combo-list li[aria-selected="true"] { background: var(--hi, var(--bg)); box-shadow: inset 0 0 0 1px var(--ink); }
+.combo-list li:hover { background: var(--hi, var(--bg)); }
 .combo-list .o-name { font-weight: 700; font-size: var(--step-0); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .combo-list .o-name mark { background: none; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
 .combo-list .o-meta { grid-column: 1; font-size: var(--step--1); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1314,7 +1318,7 @@ dialog.cityd::backdrop { background: rgba(10, 12, 11, 0.5); }
 .qmap .lbl { fill: var(--ink); font-size: 10px; font-weight: 600; font-family: var(--font-display); letter-spacing: 0.01em; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .legend .k-mun { display: inline-block; width: 18px; height: 0; border-top: 1.5px solid var(--ink-2); vertical-align: middle; }
 .legend .k-hatch { display: inline-block; width: 18px; height: 12px; border: 1px solid var(--rule); vertical-align: middle; background: repeating-linear-gradient(45deg, var(--land) 0 3px, var(--mid) 3px 4px); }
-.quart-ranks li.sel { background: var(--surface); box-shadow: 0 0 0 4px var(--surface); border-radius: 3px; }
+.quart-ranks li.sel { background: var(--hi, var(--surface)); box-shadow: 0 0 0 4px var(--hi, var(--surface)); border-radius: 3px; }
 .quart-ranks li.sel button { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .rank .dotc.none { background: transparent; }
 .qsel { border: 1px solid var(--rule); border-radius: 2px; background: var(--surface); padding: 14px 16px 12px; margin-top: 18px; }
@@ -1405,7 +1409,7 @@ details.dd-method .method { padding: 8px 0 6px; }
 .rc-key .k-rl { border-top: 2.5px solid var(--fall); }
 .rc-list { list-style: none; margin: 0; padding: 0; max-width: 1000px; }
 .rc-list li { display: grid; grid-template-columns: minmax(96px, 160px) minmax(0, 1fr) 132px 60px; gap: 12px; align-items: center; padding-block: 5px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; --stag: 25ms; }
-.rc-list li:not(.rc-head):hover { background: var(--surface); box-shadow: 0 0 0 4px var(--surface); }
+.rc-list li:not(.rc-head):hover { background: var(--hi, var(--surface)); box-shadow: 0 0 0 4px var(--hi, var(--surface)); }
 .rc-list .rc-head { padding-block: 0 6px; border-bottom-color: var(--rule); font-size: 11px; font-weight: 600; color: var(--muted); }
 .rc-list .num { text-align: right; }
 .rc-list .name { font-size: var(--step--1); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1692,4 +1696,45 @@ details.dd-method .method { padding: 8px 0 6px; }
   .proc-stages .ps-v { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin-top: 0; }
   .proc-stages .ps-l, .proc-stages .ps-c, .proc-stages .ps-d { grid-column: 1 / -1; }
   .proc-stages .ps-l { margin-top: 4px; }
+}
+
+/* ---------------------------------------------------------------- fondi delle sezioni */
+/* Fasce alterne (9 dicembre 2026). Jacopo ha scelto «A · Fasce alterne» fra due proposte per rendere le pagine più
+   leggibili (l'altra, B, metteva ogni sezione su un foglio bianco staccato dagli altri). Prima tutte le sezioni stavano sullo stesso grigio-verde,
+   divise da un filo di 1px; ora si alternano a tutta larghezza fra il bianco (--paper) e il grigio-verde (--bg), senza
+   fili: è il cambio di fondo a dire dove finisce una sezione.
+   - Si conta dal fondo della pagina, così l'ultima sezione è sempre grigio-verde (in home e in fondo agli approfondimenti
+     le schede bianche ci risaltano) e il piè di pagina sempre bianco, su ogni pagina e senza classi nell'HTML. La fascia
+     scura delle impennate non conta: le sezioni prima e dopo restano di colore diverso.
+   - La testata delle pagine interne (.dd-head) è sempre bianca. Se anche la prima sezione sotto è bianca (dove le sezioni
+     sono in numero pari: carceri, fuori dal carcere, minori, rimpatri), le divide il filo di sempre.
+   - Nelle sezioni bianche --bg e --surface diventano bianchi, come .band ridefinisce i suoi colori: aloni delle etichette,
+     tagli e cerchietti dei grafici, schede e tendine seguono il fondo. --hi è il colore delle righe sotto il mouse e delle
+     voci evidenziate: su bianco non possono essere «più chiare» e prendono il grigio-verde (--paper-hi); dove --hi non c'è
+     (le sezioni grigio-verdi, la barra, la scheda di una città) ogni regola torna al colore di prima.
+   - Nelle sezioni grigio-verdi schede, tendine e bottoni (--surface) sono bianchi, non più quasi bianchi (#fbfbf9).
+   - Nel tema scuro il «bianco» è #151917, il --surface scuro di sempre, sul fondo #0e1110.
+   Senza :nth-child(… of …) (browser del 2022 e prima) resta tutto com'era: grigio-verde e fili. */
+@supports selector(:nth-child(1 of a)) {
+  .masthead { background: var(--paper); }
+  main > :is(.hero, .finder, section.block:not(.band)) {
+    --surface: var(--paper);
+    background: var(--bg);
+    border-top: 0;
+    border-bottom: 0;
+  }
+  main > :is(.hero, .finder, section.block:not(.band)):nth-last-child(even of :is(.hero, .finder, section.block:not(.band))),
+  main > .dd-head,
+  footer.colophon {
+    --bg: var(--paper);
+    --surface: var(--paper);
+    --hi: var(--paper-hi);
+    background: var(--paper);
+    border-top: 0;
+    border-bottom: 0;
+  }
+  main > .dd-head + section.block:nth-last-child(even of :is(.hero, .finder, section.block:not(.band))) { border-top: 1px solid var(--rule); }
+  @media (max-width: 719px) {
+    .masthead.menu-open .menu { background: var(--paper); }
+  }
 }
