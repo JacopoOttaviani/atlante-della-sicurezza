@@ -113,7 +113,7 @@
 .bb-err { padding: 18px; }
 .bb-item { border-bottom: 1px solid var(--rule); }
 .bb-item button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 3px 10px; width: 100%; padding: 11px 16px; cursor: pointer; }
-.bb-item button:hover, .bb-item button:focus-visible, .bb-item.is-on button { background: var(--bg); }
+.bb-item button:hover, .bb-item button:focus-visible, .bb-item.is-on button { background: var(--hi, var(--bg)); }
 .bb-item button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .bb-item .bb-sw { width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-top: 4px; }
 .bb-item .bb-sw.is-sq, .bb-sw.is-sq { border-radius: 2px; }
@@ -241,7 +241,7 @@
 .bb-chax.is-m { font-size: 11.5px; fill: var(--muted); }
 .bb-chtot { font-size: 12px; font-weight: 700; fill: var(--ink); }
 .bb-chgl { stroke: var(--grid); stroke-width: 1; }
-.bb-chrow:hover .bb-chbg { fill: var(--surface); }
+.bb-chrow:hover .bb-chbg { fill: var(--hi, var(--surface)); }
 .bb-ch-empty { font-size: var(--step--1); color: var(--muted); }
 .bb-chtip { position: fixed; z-index: 60; display: none; max-width: 260px; padding: 6px 9px; border-radius: 2px; background: var(--ink); color: var(--bg); font: 0.75rem/1.4 var(--font-display); pointer-events: none; }
 .bb-chtip b { font-weight: 700; }
