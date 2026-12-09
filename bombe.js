@@ -49,6 +49,7 @@
     chLegend: ["no episodes", "1–2", "3–7", "8 or more"],
     chLast12: "Last 12 months", chSub12: (e, from, to) => `${e} in the last 12 months, ${from} to ${to}`,
     chEmpty12: "No neighbourhood with two or more episodes in the last 12 months.",
+    chEmptyAll: "No neighbourhood with two or more episodes.",
     chEmpty: y => `No neighbourhood with two or more episodes in ${y}.`, chSingles: n => `${n} ${n === 1 ? "neighbourhood" : "neighbourhoods"} with a single episode not shown.`,
     chMapLabel: "Map of the 15 municipi of Rome with the number of episodes in each: ", chMunLabel: "Episodes by municipio: ",
     chQLabel: "Neighbourhoods with at least two episodes: "
@@ -60,9 +61,9 @@
     days: ["dom","lun","mar","mer","gio","ven","sab"],
     prec: {
       civico: "Punto al numero civico indicato.",
-      incrocio: "Punto all'incrocio indicato dalle fonti.",
+      incrocio: "Punto all’incrocio indicato dalle fonti.",
       luogo: "Punto sul luogo indicato dalle fonti.",
-      via: "Punto indicativo sulla via: il civico non è riportato, non è nella mappa, o si tratta di un'abitazione privata.",
+      via: "Punto indicativo sulla via: il civico non è riportato, non è nella mappa, o si tratta di un’abitazione privata.",
       stimato: "Punto stimato tra i numeri civici vicini presenti in OpenStreetMap: può spostarsi di qualche centinaio di metri.",
       zona: "Zona approssimativa: le fonti non indicano la via."
     },
@@ -85,7 +86,8 @@
     chLegend: ["nessun episodio", "1–2", "3–7", "8 o più"],
     chLast12: "Ultimi 12 mesi", chSub12: (e, from, to) => `${e} negli ultimi 12 mesi, da ${from} a ${to}`,
     chEmpty12: "Nessun quartiere con due o più episodi negli ultimi 12 mesi.",
-    chEmpty: y => `Nessun quartiere con due o più episodi nel ${y}.`, chSingles: n => `${n} ${n === 1 ? "quartiere" : "quartieri"} con un unico episodio non ${n === 1 ? "visualizzato" : "visualizzati"}.`,
+    chEmptyAll: "Nessun quartiere con due o più episodi.",
+    chEmpty: y => `Nessun quartiere con due o più episodi nel ${y}.`, chSingles: n => `${n} ${n === 1 ? "quartiere" : "quartieri"} con un unico episodio non ${n === 1 ? "mostrato" : "mostrati"}.`,
     chMapLabel: "Mappa dei 15 municipi di Roma con il numero di episodi in ciascuno: ", chMunLabel: "Episodi per municipio: ",
     chQLabel: "Quartieri con almeno due episodi: "
   };
@@ -710,7 +712,7 @@
     bars($("bb-ch-mun"), mrows, munMax, munStep, false, T.chMunLabel);
     const q2 = [...byQ.values()].filter(q => cnt(q) >= 2).sort((a, b) => cnt(b) - cnt(a) || a.q.localeCompare(b.q, "it")).map(q => ({ ...q, label: q.q, sub: q.r, full: `${q.q} (Municipio ${q.r})` }));
     bars($("bb-ch-q"), q2, qMax, qStep, true, T.chQLabel);
-    const em = $("bb-ch-q-empty"); em.hidden = q2.length > 0; em.textContent = sel === "12" ? T.chEmpty12 : T.chEmpty(sel);
+    const em = $("bb-ch-q-empty"); em.hidden = q2.length > 0; em.textContent = sel === "12" ? T.chEmpty12 : sel === "all" ? T.chEmptyAll : T.chEmpty(sel);
     // il sottotitolo del grafico dice quanti quartieri con un solo episodio restano fuori, dopo la sua frase (quella dell'HTML)
     const ones = [...byQ.values()].filter(q => cnt(q) === 1).length;
     const qn = $("bb-ch-q-note"); qn.dataset.base = qn.dataset.base || qn.textContent;
