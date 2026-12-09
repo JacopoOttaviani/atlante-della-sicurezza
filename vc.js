@@ -881,6 +881,14 @@
 
   // ------------------------------------------------------------------ apertura: l'Italia nel tempo
 
+  // Due punti sotto titolo e sottotitolo di ognuna delle quattro slide (9 dicembre 2026, richiesta di Jacopo): fatti
+  // calcolati dagli stessi dati del grafico, che cambiano con loro. Una voce vuota non si scrive; senza la lista
+  // (le pagine di prova che caricano vc.js) non fa niente.
+  function carFacts(id, items) {
+    const ul = $(id);
+    if (ul) ul.innerHTML = items.filter(Boolean).map((s) => `<li>${s}</li>`).join("");
+  }
+
   function renderNational() {
     const m = model("TOT");
     const it = m.it;
@@ -892,6 +900,17 @@
     $("#national-sub").textContent = EN
       ? `${m.t === "TOT" ? "Reported crimes" : "Reports"} per 100,000 residents, Italy`
       : `${m.t === "TOT" ? "Delitti denunciati" : "Denunce"} ogni 100.000 abitanti, Italia`;
+    // quanti in tutto nell'ultimo anno; il confronto con il primo anno e l'anno più basso (il Covid, se è il 2020 o il 2021)
+    const nLast = ITALY.n && ITALY.n.TOT[LAST];
+    const iMin = it.reduce((b, v, i) => (v != null && (b < 0 || v < it[b]) ? i : b), -1);
+    const covid = Y[iMin] === 2020 || Y[iMin] === 2021;
+    const many = (n) => n >= 1e6 ? `${nf1.format(n / 1e6)} ${L("milioni", "million")}` : nf0.format(n);
+    carFacts("#national-facts", [
+      nLast ? L(`<b>${many(nLast)}</b> di delitti denunciati nel ${Y[LAST]}`, `<b>${many(nLast)}</b> crimes reported in ${Y[LAST]}`) : "",
+      iMin >= 0 && it[0] ? L(
+        `Rispetto al ${Y[0]}: <b>${fmtPct(it[LAST] / it[0] - 1)}</b>. Il punto più basso nel ${Y[iMin]}${covid ? ", con il Covid" : ""}: ${fmtRate(it[iMin])}`,
+        `Compared with ${Y[0]}: <b>${fmtPct(it[LAST] / it[0] - 1)}</b>. The lowest point was in ${Y[iMin]}${covid ? ", with Covid" : ""}: ${fmtRate(it[iMin])}`) : "",
+    ]);
     const el = $("#national-chart");
     // il grafico prende tutta l'altezza della striscia (vc.css, .car-wide)
     const h = Math.min(560, Math.max(240, Math.round(el.getBoundingClientRect().height)));
@@ -939,6 +958,12 @@
     $("#cities-title").textContent = `${m.label}: dal ${REF} le denunce salgono in ${up.length} città e calano in ${down.length}`;
     $("#cities-sub").textContent = `Ogni punta è un capoluogo: più è alta, più sono le denunce per abitante ${when}.${alt}`;
     }
+    // le tre punte più alte (quelle con il nome sulla carta) e le tre più basse
+    const byLvl = rows.slice().sort((a, b) => b.lvl - a.lvl), names = (rs) => andList(rs.map((r) => esc(r.c.name)));
+    if (byLvl.length >= 6) carFacts("#cities-facts", [
+      L(`Più denunce per abitante: ${names(byLvl.slice(0, 3))}`, `Most reports per resident: ${names(byLvl.slice(0, 3))}`),
+      L(`Meno denunce per abitante: ${names(byLvl.slice(-3).reverse())}`, `Fewest reports per resident: ${names(byLvl.slice(-3).reverse())}`),
+    ]);
     // la legenda dei colori, qui dove servono tutti (rosso, blu, grigio e il bordo d'oro delle impennate): una guglia
     // per voce, disegnata come quelle della carta; il grigio e l'oro solo se sulla carta ci sono
     const nSpike = rows.filter((r) => r.an[LAST] && r.an[LAST].flag === "spike").length;
@@ -1045,6 +1070,15 @@
     $("#types-title").textContent = `${short(first.t)} ${fmtPct(first.ch)}, ${lower(short(last.t))} ${fmtPct(last.ch)}: i reati non si muovono insieme`;
     $("#types-sub").textContent = `Denunce per abitante, ${Y[LAST]} rispetto al ${REF}. Per le violenze sessuali, più denunce possono voler dire anche più fiducia nel denunciare.`;
     }
+    // quanti salgono e quanti scendono, con la regola di «Cosa sale e cosa scende» (natSig): i numeri sono gli stessi
+    const nUp = items.filter((d) => d.s === "up").length, nDown = items.filter((d) => d.s === "down").length;
+    carFacts("#types-facts", [
+      L(`Dal ${REF} salgono <b>${nUp} ${nUp === 1 ? "reato" : "reati"} su ${items.length}</b>, ne scendono <b>${nDown}</b>`,
+        `Since ${REF}, <b>${nUp} of ${items.length} crimes</b> have risen and <b>${nDown}</b> have fallen`),
+      // il grafico ne mostra dieci su tutti: lo si dice solo se le prime cinque barre sono aumenti e le ultime cinque cali
+      // (una barra grigia può stare fra le dieci, perché le sceglie la variazione e non la regola)
+      rows.length === 10 && rows.slice(0, 5).every((d) => d.s === "up") && rows.slice(5).every((d) => d.s === "down") ? L(`Qui i 5 che salgono di più e i 5 che scendono di più`, `Shown here: the 5 that rose most and the 5 that fell most`) : "",
+    ]);
     // il rosso e il blu li dicono già il verso della barra e il segno del numero: la legenda serve solo se c'è una barra grigia
     const tk = $("#types-key");
     if (tk) {
@@ -1219,6 +1253,14 @@
     $("#years-sub").textContent = L(
       `In rosso il reato le cui denunce per abitante salgono di più rispetto all’anno prima, in blu quello che scende di più, fra i ${ids.length} con abbastanza casi. La fascia segna gli anni del Covid.`,
       `In red the crime whose reports per resident rose most on the year before, in blue the one that fell most, among the ${ids.length} with enough cases. The band marks the Covid years.`);
+    // il reato più spesso in testa agli aumenti (se non c'è pari merito) e l'ultimo anno, la riga in fondo
+    const lead = yoyLead(rows), lr = rows[rows.length - 1];
+    const move = (d) => `${lower(yoyName(d.id))} <b>${fmtPct(d.ch)}</b>`;
+    carFacts("#years-facts", [
+      lead && !lead.tie && lead.n >= 3 ? L(`${yoyName(lead.top)}: l’aumento più forte in <b>${lead.n} anni su ${rows.length}</b>`,
+        `${yoyName(lead.top)}: the biggest rise in <b>${lead.n} years out of ${rows.length}</b>`) : "",
+      lr.up || lr.down ? `${L("Nel", "In")} ${lr.y}: ${[lr.up, lr.down].filter(Boolean).map(move).join(", ")}` : "",
+    ]);
     const r0 = el.getBoundingClientRect();
     drawYears(el, rows, {
       w: Math.max(260, Math.round(r0.width)), h: Math.min(560, Math.max(240, Math.round(r0.height))), n: ITALY.n,

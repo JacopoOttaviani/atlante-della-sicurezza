@@ -402,6 +402,14 @@ button, select, input { font: inherit; color: inherit; }
 .hero-car .car-head { display: grid; }
 .hero-car .car-meta { grid-area: 1 / 1; opacity: 0; pointer-events: none; transition: opacity 0.4s var(--rv-ease); }
 .hero-car .car-meta.on { opacity: 1; pointer-events: auto; }
+/* due punti sotto il sottotitolo di ogni slide (vc.js carFacts, 9 dicembre 2026): un pallino grigio scuro, non d'oro,
+   perché nel carosello l'oro vuol dire impennata (la legenda della carta) */
+.hero-car .car-facts { list-style: none; margin: 0 0 10px; padding: 0; font-size: var(--step--1); line-height: 1.45; color: var(--ink-2); }
+.hero-car .car-facts:empty { display: none; }
+.hero-car .car-facts li { position: relative; padding-left: 14px; text-wrap: pretty; }
+.hero-car .car-facts li + li { margin-top: 4px; }
+.hero-car .car-facts li::before { content: ""; position: absolute; left: 1px; top: 0.55em; width: 5px; height: 5px; border-radius: 50%; background: var(--ink-2); }
+.hero-car .car-facts b { font-weight: 700; color: var(--ink); }
 .hero-car .car-strip { position: relative; flex: 1 1 auto; min-height: 240px; overflow: hidden; overflow: clip; touch-action: pan-y; }
 .hero-car .car-track { display: flex; height: 100%; transform: translateX(calc(var(--i, 0) * -100%)); transition: transform 0.55s var(--rv-ease); }
 .hero-car .car-panel { position: relative; flex: 0 0 100%; height: 100%; min-width: 0; }
@@ -437,9 +445,10 @@ button, select, input { font: inherit; color: inherit; }
 }
 /* La frase della home dentro il carosello (9 dicembre 2026, richiesta di Jacopo): in cima al riquadro, sopra il titolo
    del grafico, separata da un filo; da 1280px in fondo alla colonna di sinistra, dove restava vuoto. Lì ha una riga sua
-   nella griglia: se non ci sta, il riquadro si allunga, il testo non si sovrappone mai al titolo. Misurata il 9 dicembre:
-   a 14px ci sta accanto alla carta (il titolo più alto, con la legenda) da 1280px, a 15px solo da 1400px; sotto i
-   1280px il titolo della carta va su più righe e la frase starebbe sotto il grafico, per questo lì torna in cima. */
+   nella griglia: se non ci sta, il riquadro si allunga, il testo non si sovrappone mai al titolo. Misurata il 9 dicembre,
+   con i punti sotto i titoli: il testo della carta (il più alto, con la legenda) è 339px, la frase a 14px 153px con il
+   margine, la striscia da 1280px 500px: ci sta con 8px di avanzo; la riga d'oro della legenda, quando c'è, allunga il
+   riquadro di circa 15px. Sotto i 1280px il titolo della carta va su più righe, per questo lì la frase torna in cima. */
 /* il filo corre per tutto il riquadro, il testo resta lungo una riga da leggere (--measure): il margine destro prende il resto */
 .hero-car > .hero-note { font-size: var(--step-0); line-height: 1.55; max-width: none; margin: 0 0 16px; padding: 0 max(0px, calc(100% - var(--measure))) 14px 0; border-bottom: 1px solid var(--rule); text-wrap: pretty; }
 @media (min-width: 1080px) {
@@ -455,7 +464,9 @@ button, select, input { font: inherit; color: inherit; }
   .hero-car.car-wide { grid-template-rows: auto 1fr auto; }
   .hero-car.car-wide .car-head { grid-row: 1; }
   .hero-car.car-wide > .hero-note { grid-column: 1; grid-row: 2; align-self: end; font-size: 0.875rem; line-height: 1.5; max-width: var(--measure); margin: 14px 0 0; padding: 12px 0 0; border-bottom: 0; border-top: 1px solid var(--rule); }
-  .hero-car.car-wide .car-strip { grid-row: 1 / span 2; align-self: start; }
+  /* con i punti sotto i titoli (9 dicembre 2026) il testo della carta è alto 339px: la striscia è alta 500px fissi,
+     quanto prima da circa 1470px in su, così titolo, punti, legenda e frase ci stanno anche a 1280px */
+  .hero-car.car-wide .car-strip { grid-row: 1 / span 2; align-self: start; height: 500px; }
 }
 /* la legenda dei colori dentro il grafico che la usa (vc.js): nella carta una guglia per voce, come quelle disegnate */
 .hero-car .car-key { margin: 12px 0 0; gap: 6px 18px; }
