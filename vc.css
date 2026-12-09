@@ -425,6 +425,10 @@ button, select, input { font: inherit; color: inherit; }
    frecce e punti sotto tutti e due; sotto i 1080px uno sopra l'altro come prima. L'altezza la fissa qui il CSS: prima la
    dava la colonna dei numeri. */
 .hero > .wrap > .hero-note { margin: 0 0 22px; text-wrap: balance; }
+/* la nota sulle fonti sotto la frase (9 dicembre 2026): più piccola e grigia, la frase le lascia poco spazio sopra */
+.hero > .wrap > .hero-note:has(+ .hero-src) { margin-bottom: 6px; }
+.hero-src { font-size: var(--step--1); line-height: 1.5; color: var(--muted); max-width: var(--measure); margin: 0 0 22px; text-wrap: pretty; }
+.hero-src a { white-space: nowrap; }
 .hero-car.car-wide .cities { justify-content: center; gap: 32px; }
 .hero-car.car-wide .clist { flex: 0 1 340px; }
 @media (min-width: 921px) {
