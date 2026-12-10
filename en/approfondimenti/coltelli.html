@@ -256,46 +256,6 @@
     </div>
   </section>
 
-  <section class="block" id="nel-tempo" aria-labelledby="time-title">
-    <div class="wrap">
-      <header>
-        <div class="kicker">Over time</div>
-        <h2 id="time-title">Deaths from firearms have collapsed, deaths from blades much less</h2>
-        <p class="dek" id="time-sub"></p>
-      </header>
-      <div class="carceri-grid two-even">
-        <div>
-          <p class="chart-title">Deaths from assault, by weapon</p>
-          <p class="chart-sub" id="col-trend-sub"></p>
-          <div class="chart" id="col-trend"></div>
-        </div>
-        <div>
-          <p class="chart-title">Share of deaths from assault</p>
-          <p class="chart-sub" id="col-share-sub"></p>
-          <div class="chart" id="col-share"></div>
-        </div>
-      </div>
-      <p class="note" id="col-trend-note"></p>
-    </div>
-  </section>
-
-  <section class="block" id="vittime" aria-labelledby="vict-title">
-    <div class="wrap">
-      <header>
-        <div class="kicker">The victims</div>
-        <h2 id="vict-title">Who is stabbed to death</h2>
-        <p class="dek" id="vict-sub"></p>
-      </header>
-      <p class="chart-title">Deaths with a bladed weapon per year, by sex and age</p>
-      <p class="chart-sub" id="col-vict-sub"></p>
-      <div class="chart" id="col-vict"></div>
-      <p class="note" id="col-vict-note"></p>
-      <h3 class="subhead">Year by year</h3>
-      <p class="chart-sub" id="col-sm-sub"></p>
-      <div class="sm-grid dd-sm" id="col-sm"></div>
-    </div>
-  </section>
-
   <section class="block" id="giovani" aria-labelledby="giov-title">
     <div class="wrap">
       <header>
@@ -354,17 +314,57 @@
     </div>
   </section>
 
-  <section class="block" id="note" aria-labelledby="notes-title">
+  <section class="block" id="nel-tempo" aria-labelledby="time-title">
     <div class="wrap">
       <header>
-        <div class="kicker">Method and sources</div>
-        <h2 id="notes-title">What we do not know</h2>
+        <div class="kicker">Over time</div>
+        <h2 id="time-title">Deaths from firearms have collapsed, deaths from blades much less</h2>
+        <p class="dek" id="time-sub"></p>
       </header>
-      <p class="note">No public statistic counts the people wounded with a knife. <span id="col-unknown-den"></span> Hospital admissions and emergency room visits are not published by weapon either. So a stabbing that does not kill ends up, if it is reported, among assaults or attempted homicides, with no record of what it was done with.</p>
-      <p class="note">Deaths are counted only for Italy as a whole: with a few dozen deaths a year, region by region the numbers would be too small to say anything. For armed minors there are four national figures and a single snapshot by region, the first half of 2025, relative to residents but without the counts. None of them records the weapon.</p>
-      <p class="note">No source says how many teenagers go around with a knife. Reports count those the police find. The ESPAD survey asks students whether they used a weapon to get something, not whether they carry one, and it does not reach those who have left school.</p>
-      <details class="dd-method">
-        <summary>How the numbers were built, and sources</summary>
+      <div class="carceri-grid two-even">
+        <div>
+          <p class="chart-title">Deaths from assault, by weapon</p>
+          <p class="chart-sub" id="col-trend-sub"></p>
+          <div class="chart" id="col-trend"></div>
+        </div>
+        <div>
+          <p class="chart-title">Share of deaths from assault</p>
+          <p class="chart-sub" id="col-share-sub"></p>
+          <div class="chart" id="col-share"></div>
+        </div>
+      </div>
+      <p class="note" id="col-trend-note"></p>
+    </div>
+  </section>
+
+  <section class="block" id="vittime" aria-labelledby="vict-title">
+    <div class="wrap">
+      <header>
+        <div class="kicker">The victims</div>
+        <h2 id="vict-title">Who is stabbed to death</h2>
+        <p class="dek" id="vict-sub"></p>
+      </header>
+      <p class="chart-title">Deaths with a bladed weapon per year, by sex and age</p>
+      <p class="chart-sub" id="col-vict-sub"></p>
+      <div class="chart" id="col-vict"></div>
+      <p class="note" id="col-vict-note"></p>
+      <h3 class="subhead">Year by year</h3>
+      <p class="chart-sub" id="col-sm-sub"></p>
+      <div class="sm-grid dd-sm" id="col-sm"></div>
+    </div>
+  </section>
+
+  <section class="block" id="note" aria-labelledby="notes-title">
+    <div class="wrap">
+      <details class="dd-notes">
+        <summary>
+          <span class="kicker">Method and sources</span>
+          <h2 id="notes-title">What we do not know</h2>
+        </summary>
+        <p class="note">No public statistic counts the people wounded with a knife. <span id="col-unknown-den"></span> Hospital admissions and emergency room visits are not published by weapon either. So a stabbing that does not kill ends up, if it is reported, among assaults or attempted homicides, with no record of what it was done with.</p>
+        <p class="note">Deaths are counted only for Italy as a whole: with a few dozen deaths a year, region by region the numbers would be too small to say anything. For armed minors there are four national figures and a single snapshot by region, the first half of 2025, relative to residents but without the counts. None of them records the weapon.</p>
+        <p class="note">No source says how many teenagers go around with a knife. Reports count those the police find. The ESPAD survey asks students whether they used a weapon to get something, not whether they carry one, and it does not reach those who have left school.</p>
+        <h3 class="dd-method-h">How the numbers were built, and sources</h3>
         <div class="method">
           <h3>Two sources on deaths</h3>
           <p>The first is death certificates: ISTAT collects them in its survey on causes of death and the World Health Organization publishes them year by year in the WHO Mortality Database. Here we count deaths from assault (ICD-10 codes X85 to Y09) and, among them, those with a sharp object (X99) and those with a firearm (X93 to X95). The latest year published is 2023.</p>
