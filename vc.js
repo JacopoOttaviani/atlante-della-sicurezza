@@ -4211,6 +4211,54 @@
       });
     }
 
+    // giovani e coltelli: tra 15 e 29 anni, per arma, dai certificati di morte (quote sui trienni, come i confronti),
+    // e accanto quello che dicono gli studenti (ESPAD): due fonti diverse, ognuna con la sua età e il suo nome
+    if (has("col-young")) {
+      const Ty = E.tot["15-29"], Ky = E.taglio["15-29"], Fy = E.fuoco["15-29"];
+      const q = t0["quota_15-29_taglio"], qf = t0["quota_15-29_fuoco"], qp = tp["quota_15-29_taglio"];
+      const g15 = t0["taglio_15-19"], g20 = tp["taglio_20-24"];
+      const ES = D.espad, ey = ES.anni, ev = ES.arma, eL = ey.length - 1, eMax = d3.maxIndex(ev);
+      const o = oneIn(q.q1);
+      $("#giov-title").textContent = EN
+        ? `Among young people killed, ${o.pre}one in ${o.w} is stabbed to death`
+        : `Tra i giovani uccisi, ${o.pre}uno su ${o.w} muore accoltellato`;
+      $("#giov-sub").textContent = EN
+        ? `Between the ages of 15 and 29, the people killed in an assault went from ${nf0.format(q.n0)} in ${A0} to ${nf0.format(q.n1)} in ${A1}, three years taken together. Deaths from firearms fell more than those from blades, so bladed weapons went from ${nf1.format(q.q0)}% to ${nf1.format(q.q1)}% of these deaths and firearms from ${nf1.format(qf.q0)}% to ${nf1.format(qf.q1)}%; among victims of all ages, blades account for ${nf1.format(shK(k1))}%. ` +
+          `Meanwhile more students say they have used a weapon to get something from someone: ${nf1.format(ev[0])}% in ${ey[0]}, ${nf1.format(ev[eL])}% in ${ey[eL]}.`
+        : `Tra i 15 e i 29 anni, le persone uccise in un’aggressione sono passate da ${nf0.format(q.n0)} nel ${A0} a ${nf0.format(q.n1)} nel ${A1}, tre anni messi insieme. Le morti con un’arma da fuoco sono calate più di quelle con una lama: così le armi da taglio sono passate ${pctA("dal", q.q0)} ${pctA("al", q.q1)} di queste morti, le armi da fuoco ${pctA("dal", qf.q0)} ${pctA("al", qf.q1)}; tra le vittime di tutte le età le lame sono ${pctA("il", shK(k1))}. ` +
+          `Intanto sono di più gli studenti che dicono di aver usato un’arma per ottenere qualcosa da qualcuno: ${pctA("il", ev[0])} nel ${ey[0]}, ${pctA("il", ev[eL])} nel ${ey[eL]}.`;
+      $("#col-young-sub").textContent = EN
+        ? `People aged 15 to 29 killed in an assault in Italy, with a firearm and with a bladed weapon, per year, ${Yc[0]}–${last}. Death certificates.`
+        : `Persone tra 15 e 29 anni uccise in un’aggressione in Italia, con un’arma da fuoco e con un’arma da taglio, l’anno, ${Yc[0]}–${last}. Certificati di morte.`;
+      seriesChart($("#col-young"), {
+        years: Yc, label: EN ? `People aged 15 to 29 killed in an assault, by weapon, ${Yc[0]}–${last}` : `Persone tra 15 e 29 anni uccise in un’aggressione, per arma, ${Yc[0]}–${last}`, height: 260, covid: true, yMin: 0,
+        series: [
+          { name: EN ? "firearm" : "arma da fuoco", values: Fy, color: "var(--ink)", at: Yc[0], dy: -10 },
+          { name: EN ? "bladed weapon" : "arma da taglio", values: Ky, color: "var(--fall)", width: 2.5, at: Yc[0], dy: 18 },
+        ],
+        tip: (i) => EN
+          ? `<b>${Yc[i]}</b><br>${nf0.format(Ty[i])} people aged 15–29 killed<br>bladed weapon: ${nf0.format(Ky[i])}<br>firearm: ${nf0.format(Fy[i])}`
+          : `<b>${Yc[i]}</b><br>${nf0.format(Ty[i])} persone tra 15 e 29 anni uccise<br>arma da taglio: ${nf0.format(Ky[i])}<br>arma da fuoco: ${nf0.format(Fy[i])}`,
+      });
+      // pochi morti: le classi di cinque anni solo qui, ognuna con il suo test
+      $("#col-young-note").textContent = EN
+        ? `Compared with ${Ap} too, the share of blades among young people killed rose, from ${nf0.format(Math.round(qp.q0))}% to ${nf0.format(Math.round(qp.q1))}%${sig(qp) ? ", a difference that holds up statistically" : ""}. These are few deaths, though.` + (g15 ? ` Between 15 and 19, ${nf0.format(g15.n1)} people were killed with a bladed weapon in ${A1}, against ${nf0.format(g15.n0)} in ${A0}.` : "") + (g20 ? ` Between 20 and 24 there were ${nf0.format(g20.n1)}, against ${nf0.format(g20.n0)} in ${Ap}: a change that ${sig(g20) ? "holds up statistically" : "chance alone could explain"}.` : "")
+        : `Anche rispetto al ${Ap} la quota delle lame tra i giovani uccisi è salita, ${pctA0("dal", qp.q0)} ${pctA0("al", qp.q1)}${sig(qp) ? ", una differenza che regge alla prova statistica" : ""}. Sono però pochi morti.` + (g15 ? ` Tra 15 e 19 anni le persone uccise con un’arma da taglio sono state ${nf0.format(g15.n1)} nel ${A1}, contro ${nf0.format(g15.n0)} nel ${A0}.` : "") + (g20 ? ` Tra 20 e 24 anni sono state ${nf0.format(g20.n1)}, contro ${nf0.format(g20.n0)} nel ${Ap}: una differenza che ${sig(g20) ? "regge alla prova statistica" : "il caso da solo potrebbe spiegare"}.` : "");
+      $("#col-espad-sub").textContent = EN
+        ? `Secondary-school students aged 15 to 19 who say they used a weapon of any kind to get something from someone in the past year, ${ey[0]}–${ey[eL]}. ESPAD Italia survey, CNR.`
+        : `Studenti delle scuole superiori, tra 15 e 19 anni, che dicono di aver usato un’arma di qualunque tipo per ottenere qualcosa da qualcuno nell’ultimo anno, ${ey[0]}–${ey[eL]}. Indagine ESPAD Italia del CNR.`;
+      seriesChart($("#col-espad"), {
+        years: ey, label: EN ? `Students who say they used a weapon to get something, ${ey[0]}–${ey[eL]}` : `Studenti che dicono di aver usato un’arma per ottenere qualcosa, ${ey[0]}–${ey[eL]}`, height: 260, covid: true, yMin: 0,
+        yFmt: (v) => nf0.format(v) + "%", fmt: (v) => nf1.format(v) + "%",
+        series: [{ name: EN ? "students" : "studenti", values: ev, color: "var(--fall)", width: 2.5, at: ey[0], dy: -12 }],
+        tip: (i) => EN ? `<b>${ey[i]}</b><br>${nf1.format(ev[i])}% of students` : `<b>${ey[i]}</b><br>${nf1.format(ev[i])}% degli studenti`,
+      });
+      const mf = ES.maschi_2024 / ES.femmine_2024;
+      $("#col-espad-note").textContent = EN
+        ? `They were ${nf1.format(ev[0])}% in ${ey[0]}, ${nf1.format(ev[eMax])}% in ${ey[eMax]} and ${nf1.format(ev[eL])}% in ${ey[eL]}. Among boys the share is ${mf >= 2 ? "more than twice" : "higher than"} that among girls: ${nf1.format(ES.maschi_2024)}% against ${nf1.format(ES.femmine_2024)}% in 2024. These are students’ answers, not police reports; the weapon can be anything, not only a knife, and those who have left school are not in the sample. 2020 was collected during the first lockdown.`
+        : `Erano ${pctA("il", ev[0])} nel ${ey[0]}, ${pctA("il", ev[eMax])} nel ${ey[eMax]} e ${pctA("il", ev[eL])} nel ${ey[eL]}. Tra i ragazzi sono ${mf >= 2 ? "più del doppio che" : "di più che"} tra le ragazze: ${nf1.format(ES.maschi_2024)}% contro ${nf1.format(ES.femmine_2024)}% nel 2024. Sono risposte degli studenti, non denunce; l’arma può essere qualunque, non solo un coltello, e chi ha lasciato la scuola non c’è. Il 2020 è stato raccolto durante il primo lockdown.`;
+    }
+
     // chi gira armato: i minorenni denunciati per porto di armi od oggetti atti ad offendere
     const Pt = D.porto, n = Pt.n, ys = Pt.anni, iy = ys.length - 1;
     $("#porto-title").textContent = EN
@@ -4219,6 +4267,27 @@
     const prow = ys.map((y, i) => ({ name: String(y), v: n[i] }));
     if (Pt.semestre_2025 != null) prow.push({ name: L("2025, gennaio-giugno", "2025, January-June"), v: Pt.semestre_2025, few: true });
     barList($("#col-porto"), prow, { max: d3.max(prow, (r) => r.v) * 1.02, fmt: (v) => nf0.format(v) });
+    if (has("porto-sub") && Pt.femmine) $("#porto-sub").textContent = EN
+      ? `In ${ys[0]} there were ${nf0.format(n[0])}. Almost all are boys: girls were ${nf0.format(Pt.femmine[iy])} of ${nf0.format(n[iy])} in ${ys[iy]}.`
+      : `Nel ${ys[0]} erano ${nf0.format(n[0])}. Quasi tutti sono ragazzi: le ragazze erano ${nf0.format(Pt.femmine[iy])} su ${nf0.format(n[iy])} nel ${ys[iy]}.`;
+    // regione per regione, primo semestre 2025: ogni 1.000 residenti di 14-17 anni, letti dalla carta di Save the Children
+    const PR = Pt.regioni_semestre_2025;
+    if (PR && has("col-porto-reg")) {
+      const R = PR.slice().sort((a, b) => b.v - a.v), top = R[0], bot = R[R.length - 1];
+      const rTip = (d) => EN
+        ? `<b>${esc(d.name)}</b><br>${nf2.format(d.v)} minors reported for carrying weapons per 1,000 residents aged 14–17<br><span class="small">January–June 2025</span>`
+        : `<b>${esc(d.name)}</b><br>${nf2.format(d.v)} minorenni denunciati per porto di armi ogni 1.000 residenti di 14–17 anni<br><span class="small">gennaio-giugno 2025</span>`;
+      $("#col-porto-reg-sub").textContent = EN
+        ? "Minors reported or arrested for carrying weapons per 1,000 residents aged 14 to 17, January–June 2025. Values read from the Save the Children map, which gives no counts."
+        : "Minorenni denunciati o arrestati per porto di armi ogni 1.000 residenti tra 14 e 17 anni, gennaio-giugno 2025. Valori letti dalla carta di Save the Children, che non dà i conteggi.";
+      barList($("#col-porto-reg"), R.map((d) => ({ name: d.name, v: d.v, title: rTip(d).replace(/<br>/g, " · ").replace(/<[^>]+>/g, "") })), { max: top.v * 1.02, fmt: (v) => nf2.format(v) });
+      if (has("col-porto-map")) provMap($("#col-porto-map"), $("#col-porto-legend"), new Map(R.map((d) => [d.istat, { v: d.v, tip: rTip(d) }])),
+        EN ? { by: "reg", label: "Map of regions: minors reported for carrying weapons per 1,000 residents aged 14–17, January–June 2025", legend: "Per 1,000 residents aged 14–17", fmt: (v) => nf1.format(v) }
+          : { by: "reg", label: "Carta delle regioni: minorenni denunciati per porto di armi ogni 1.000 residenti di 14–17 anni, gennaio-giugno 2025", legend: "Ogni 1.000 residenti di 14–17 anni", fmt: (v) => nf1.format(v) });
+      $("#col-porto-reg-note").textContent = EN
+        ? `The highest figure is in ${top.name} (${nf2.format(top.v)} per 1,000), the lowest in ${bot.name} (${nf2.format(bot.v)}). These are six months, and in small regions a few teenagers move the figure a lot. More than for other offences, the figure also depends on how much the police check: where they look harder, they find more.`
+        : `Il valore più alto è in ${top.name} (${nf2.format(top.v)} ogni mille), il più basso in ${bot.name} (${nf2.format(bot.v)}). Sono sei mesi, e nelle regioni piccole pochi ragazzi spostano molto il valore. Più che per altri reati, il numero dipende anche da quanto si controlla: dove la polizia cerca di più, trova di più.`;
+    }
     $("#col-porto-note").textContent = EN
       ? `* Six months only: in the first half of 2025 there were already ${nf0.format(Pt.semestre_2025)}, more than half of the ${ys[iy]} total. Data: Criminal Analysis Service of the Ministry of the Interior, published by Save the Children; only these years are public.`
       : `* Sei mesi soltanto: nel primo semestre del 2025 erano già ${nf0.format(Pt.semestre_2025)}, più della metà di tutto il ${ys[iy]}. Dati del Servizio analisi criminale del Ministero dell’Interno, pubblicati da Save the Children; sono pubblici solo questi anni.`;

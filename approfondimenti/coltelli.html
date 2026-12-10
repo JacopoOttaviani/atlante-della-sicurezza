@@ -296,11 +296,36 @@
     </div>
   </section>
 
+  <section class="block" id="giovani" aria-labelledby="giov-title">
+    <div class="wrap">
+      <header>
+        <div class="kicker">Giovani e coltelli</div>
+        <h2 id="giov-title">Tra i giovani uccisi, quasi uno su due muore accoltellato</h2>
+        <p class="dek" id="giov-sub"></p>
+      </header>
+      <div class="carceri-grid two-even">
+        <div>
+          <p class="chart-title">Giovani uccisi, per arma</p>
+          <p class="chart-sub" id="col-young-sub"></p>
+          <div class="chart" id="col-young"></div>
+          <p class="note" id="col-young-note"></p>
+        </div>
+        <div>
+          <p class="chart-title">Studenti che dicono di aver usato un’arma</p>
+          <p class="chart-sub" id="col-espad-sub"></p>
+          <div class="chart" id="col-espad"></div>
+          <p class="note" id="col-espad-note"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="block" id="porto" aria-labelledby="porto-title">
     <div class="wrap">
       <header>
         <div class="kicker">Chi gira armato</div>
         <h2 id="porto-title">I minorenni denunciati per porto di armi</h2>
+        <p class="dek" id="porto-sub"></p>
       </header>
       <div class="dd-split">
         <div>
@@ -314,6 +339,18 @@
           <p>Dal 2026 le regole sono più severe. Il <a href="https://temi.camera.it/leg19/provvedimento/d-l-23-2026-disposizioni-urgenti-in-materia-di-sicurezza-pubblica-di-attivit-di-indagine-dell-autorit-giudiziaria-in-presenza-di-cause-di-giustificazione-di-funzionalit-delle-forze-di-polizia-e-del.html" rel="noopener">decreto legge 23 del 24 febbraio 2026</a>, convertito dalla legge 54 del 24 aprile, aumenta le pene per chi porta senza motivo lame più lunghe di 8 centimetri, tratta come armi i coltelli a scatto e a farfalla, vieta di vendere coltelli ai minorenni e prevede una sanzione per i genitori dei minorenni sorpresi a portarli. I suoi effetti non sono ancora nei dati.</p>
         </aside>
       </div>
+      <h3 class="subhead">Regione per regione</h3>
+      <p class="chart-sub" id="col-porto-reg-sub"></p>
+      <div class="autori-provgrid">
+        <div>
+          <div class="pmap" id="col-porto-map"></div>
+          <div class="legend" id="col-porto-legend"></div>
+        </div>
+        <div class="prov-side">
+          <div class="rank regions autori-rank"><ol id="col-porto-reg"></ol></div>
+          <p class="note" id="col-porto-reg-note"></p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -324,7 +361,8 @@
         <h2 id="notes-title">Che cosa non sappiamo</h2>
       </header>
       <p class="note">Nessuna statistica pubblica conta le persone ferite con un coltello. <span id="col-unknown-den"></span> Nemmeno i ricoveri in ospedale e gli accessi al pronto soccorso sono pubblicati per arma. Così una coltellata che non uccide finisce, se viene denunciata, tra le lesioni o i tentati omicidi, senza che si sappia con che cosa è stata data.</p>
-      <p class="note">I numeri di questa pagina sono solo nazionali: con poche decine di morti l’anno, regione per regione sarebbero troppo piccoli per dire qualcosa. E dei minorenni armati sono pubblici solo quattro dati, senza l’arma.</p>
+      <p class="note">Le morti sono contate solo per l’Italia intera: con poche decine di morti l’anno, regione per regione i numeri sarebbero troppo piccoli per dire qualcosa. Dei minorenni armati sono pubblici quattro dati nazionali e una sola fotografia per regione, il primo semestre del 2025, in rapporto ai residenti ma senza i conteggi. Nessuno dice l’arma.</p>
+      <p class="note">Quanti ragazzi girano con un coltello non lo dice nessuna fonte. Le denunce contano quelli che la polizia trova. L’indagine ESPAD chiede agli studenti se hanno usato un’arma per ottenere qualcosa, non se ne portano una, e non arriva a chi ha lasciato la scuola.</p>
       <details class="dd-method">
         <summary>Come sono costruiti i numeri, e le fonti</summary>
         <div class="method">
@@ -339,7 +377,11 @@
           <h3>Il Covid</h3>
           <p>Nel 2020 e in parte del 2021 le chiusure hanno cambiato quasi tutti i numeri sulla criminalità: nei grafici quegli anni sono segnati in grigio.</p>
           <h3>I minorenni armati</h3>
-          <p>I numeri vengono dal Servizio analisi criminale del Ministero dell’Interno e li ha pubblicati Save the Children nel rapporto «(Dis)armati» (marzo 2026). Sono pubblici solo per il 2014, il 2019, il 2024 e il primo semestre del 2025. Contano i minorenni denunciati o arrestati per porto di armi od oggetti atti a offendere (articolo 4 della legge 110 del 1975): coltelli, ma anche mazze, catene e altri oggetti, senza distinguere.</p>
+          <p>I numeri vengono dal Servizio analisi criminale del Ministero dell’Interno e li ha pubblicati Save the Children nel rapporto «(Dis)armati» (marzo 2026). Sono pubblici solo per il 2014, il 2019, il 2024 e il primo semestre del 2025. Contano i minorenni denunciati o arrestati per porto di armi od oggetti atti a offendere (articolo 4 della legge 110 del 1975): coltelli, ma anche mazze, catene e altri oggetti, senza distinguere. Il rapporto divide i numeri tra ragazzi e ragazze e, per il primo semestre del 2025, li mette su una carta delle regioni, ogni 1.000 residenti tra 14 e 17 anni: i valori di questa pagina sono letti da quella carta, che non dà i conteggi. Li divide anche tra italiani e stranieri, ma senza la popolazione di ciascun gruppo alla stessa età; qui quella divisione non c’è.</p>
+          <h3>I giovani uccisi</h3>
+          <p>Tra 15 e 29 anni i certificati contano 165 morti per aggressione nel 2003 e 40 nel 2023. Le quote per arma sono calcolate sui tre anni messi insieme, con il test tra due proporzioni; le classi di cinque anni (15–19, 20–24, 25–29) hanno pochi morti e compaiono solo nelle note, con il loro test.</p>
+          <h3>Che cosa dicono gli studenti</h3>
+          <p>L’indagine ESPAD Italia dell’Istituto di fisiologia clinica del CNR chiede ogni anno a un campione di studenti delle scuole superiori, tra 15 e 19 anni (20.201 nel 2024), che cosa hanno fatto nell’ultimo anno. Una delle domande è se hanno usato un’arma di qualunque tipo per ottenere qualcosa da qualcuno. È una risposta dei ragazzi, non una denuncia, e non dice quale arma. I valori dal 2018 al 2024 sono stampati nel rapporto 2024; il 2025 è l’etichetta del grafico del rapporto 2025. Il 2020 è stato raccolto durante il primo lockdown, con un campione più piccolo, e si confronta solo in parte con gli altri anni.</p>
           <h3>Fonti</h3>
           <ul class="sources" id="sources" data-only="coltelli"></ul>
           <p>Per il metodo di tutto l’atlante: <a href="../progetto/#metodo">Metodologia e fonti</a>.</p>

@@ -189,7 +189,7 @@ Delitti denunciati ogni 100.000 residenti e posizione tra i capoluoghi: misurano
 - [data/giustizia.json](https://atlantedellasicurezza.it/data/giustizia.json): procedimenti penali con autore noto sopravvenuti, definiti e pendenti per fase (procura, GIP/GUP, tribunale, Corte d’appello, Cassazione), durata media e prescrizioni, per distretto e per i 140 tribunali, 2014-2025, con il tribunale di ogni comune.
 - [data/bombe/episodi.json](https://atlantedellasicurezza.it/data/bombe/episodi.json): bombe carta e ordigni esplosi contro un bersaglio a Roma dal 2023, uno per episodio raccontato dalla stampa, con data, luogo, coordinate e loro precisione, bersaglio, ordigno, feriti e morti e gli articoli usati; [data/bombe/provincia.json](https://atlantedellasicurezza.it/data/bombe/provincia.json) per gli altri comuni della provincia di Roma. Anche in CSV e in inglese (episodes-en, provincia-en).
 - [data/esecuzione.json](https://atlantedellasicurezza.it/data/esecuzione.json): persone in misura alternativa alla detenzione, in messa alla prova e in altre misure seguite dagli uffici di esecuzione penale esterna (Italia e regioni, 2014-2025), ingressi in carcere dalla libertà (1991-2025), misure concesse e revocate dai tribunali di sorveglianza (2020-2025).
-- [data/coltelli.json](https://atlantedellasicurezza.it/data/coltelli.json): morti per aggressione in Italia dai certificati di morte, con un’arma da taglio, con un’arma da fuoco e con altri mezzi, per anno (2003-2023), sesso ed età; omicidi volontari contati dalla polizia (2002-2024) e quote per arma (2021-2024); minorenni denunciati o arrestati per porto di armi (2014, 2019, 2024, primo semestre 2025); i confronti tra trienni con il loro test.
+- [data/coltelli.json](https://atlantedellasicurezza.it/data/coltelli.json): morti per aggressione in Italia dai certificati di morte, con un’arma da taglio, con un’arma da fuoco e con altri mezzi, per anno (2003-2023), sesso ed età; omicidi volontari contati dalla polizia (2002-2024) e quote per arma (2021-2024); minorenni denunciati o arrestati per porto di armi (2014, 2019, 2024, primo semestre 2025), per sesso e, nel primo semestre 2025, per regione; studenti tra 15 e 19 anni che dicono di aver usato un’arma per ottenere qualcosa (ESPAD Italia, 2018-2025); i confronti tra trienni con il loro test.
 - [Codice e script dei dati su GitHub](https://github.com/JacopoOttaviani/atlante-della-sicurezza): chiunque può rifare i conti.
 
 ## Fonti
@@ -210,6 +210,7 @@ Delitti denunciati ogni 100.000 residenti e posizione tra i capoluoghi: misurano
 - Organizzazione mondiale della sanità, WHO Mortality Database (dati grezzi ICD-10), dall’indagine ISTAT sui decessi e le cause di morte: morti per aggressione per mezzo usato. Uso non commerciale
 - ISTAT, Le vittime di omicidio (rapporti annuali 2021-2024), su dati del Ministero dell’Interno
 - Ministero dell’Interno, Servizio analisi criminale: minorenni denunciati o arrestati per porto di armi, pubblicati da Save the Children nel rapporto «(Dis)armati» (2026)
+- CNR, Istituto di fisiologia clinica, indagine ESPAD Italia sugli studenti delle scuole superiori (rapporti 2023-2025)
 - Articoli di cronaca citati episodio per episodio (RomaToday, Il Messaggero, Il Post e altre testate) per le bombe a Roma; indirizzi geocodificati con OpenStreetMap
 
 ## Autore

@@ -61,6 +61,8 @@ FIRST = 2003  # l'Italia usa l'ICD-10 dal 2003
 # Classi di età. Con il formato 00 dell'OMS: Deaths2 = meno di un anno, Deaths3-6 = da 1 a 4 anni, Deaths7 = 5-9,
 # Deaths8 = 10-14, ... Deaths25 = 95 e più, Deaths26 = età non indicata.
 AGES = [("0-14", 2, 8), ("15-29", 9, 11), ("30-49", 12, 15), ("50-69", 16, 19), ("70+", 20, 25)]
+# i giovani in tre classi di cinque anni, solo per le note: sono pochi morti, i confronti restano sui 15-29 anni
+YOUNG = [("15-19", 9), ("20-24", 10), ("25-29", 11)]
 
 # I trienni che il testo confronta: i primi tre anni, gli ultimi tre, e i tre prima della pandemia
 # (sui tre anni il conteggio regge meglio che anno per anno: sono qualche decina di morti l'anno).
@@ -104,9 +106,11 @@ def load_pop(Y, pop_istat):
                     if row["Country"] != ITALY or row["Admin1"] or row["SubDiv"] or row["Sex"] not in ("1", "2"):
                         continue
                     v = lambda k: float(row.get(k) or 0)  # noqa: E731
-                    d = out.setdefault(int(row["Year"]), {"m": 0, "f": 0, "15-29": 0})
+                    d = out.setdefault(int(row["Year"]), {"m": 0, "f": 0, "15-29": 0, **{a: 0 for a, _ in YOUNG}})
                     d["m" if row["Sex"] == "1" else "f"] += v("Pop1")
                     d["15-29"] += v("Pop9") + v("Pop10") + v("Pop11")
+                    for a, j in YOUNG:
+                        d[a] += v(f"Pop{j}")
     filled = []
     for y in Y:
         if y not in out:
@@ -185,8 +189,9 @@ def build_deaths(rows):
     z = lambda: [0] * len(Y)  # noqa: E731
     out = {k: z() for k in ("tot", "taglio", "fuoco", "altro")}
     sex = {s: {k: z() for k in ("tot", "taglio", "fuoco")} for s in ("m", "f")}
-    ages = {k: {a: z() for a, _, _ in AGES} for k in ("tot", "taglio")}
-    age_unknown = {"tot": z(), "taglio": z()}
+    ages = {k: {a: z() for a, _, _ in AGES} for k in ("tot", "taglio", "fuoco")}
+    age_unknown = {"tot": z(), "taglio": z(), "fuoco": z()}
+    young = {a: z() for a, _ in YOUNG}
     for r in rows:
         if r["Frmat"] != "00":
             raise SystemExit(f"formato delle età inatteso ({r['Frmat']}) nel {r['Year']}, causa {r['Cause']}")
@@ -203,16 +208,29 @@ def build_deaths(rows):
             sex[s]["tot"][i] += n
             if g != "altro":
                 sex[s][g][i] += n
-        for k in ("tot", "taglio"):
-            if k == "tot" or g == "taglio":
+        for k in ("tot", "taglio", "fuoco"):
+            if k == "tot" or g == k:
                 for a, lo, hi in AGES:
                     ages[k][a][i] += sum(num(r[f"Deaths{j}"]) for j in range(lo, hi + 1))
                 age_unknown[k][i] += num(r["Deaths26"])
+        if g == "taglio":
+            for a, j in YOUNG:
+                young[a][i] += num(r[f"Deaths{j}"])
     for i, y in enumerate(Y):
         for k in ("tot", "taglio", "fuoco"):
             if sex["m"][k][i] + sex["f"][k][i] > out[k][i] or (not unknown_sex and sex["m"][k][i] + sex["f"][k][i] != out[k][i]):
                 raise SystemExit(f"uomini e donne non sommano il totale ({k}, {y})")
-    return {"years": Y, **out, "sesso": sex, "eta": ages, "eta_ignota": age_unknown}
+    if any(sum(young[a][i] for a, _ in YOUNG) != ages["taglio"]["15-29"][i] for i in range(len(Y))):
+        raise SystemExit("le tre classi tra 15 e 29 anni non sommano i 15-29")
+    return {"years": Y, **out, "sesso": sex, "eta": ages, "eta_ignota": age_unknown, "giovani": young}
+
+
+def share_test(k1, n1, k0, n0):
+    """Due quote a confronto (k su n), con il test z sulla differenza tra due proporzioni."""
+    p = (k1 + k0) / (n1 + n0)
+    se = math.sqrt(p * (1 - p) * (1 / n1 + 1 / n0))
+    return {"k0": k0, "n0": n0, "k1": k1, "n1": n1, "q0": round(100 * k0 / n0, 2), "q1": round(100 * k1 / n1, 2),
+            "z": round((k1 / n1 - k0 / n0) / se, 2)}
 
 
 def rr_test(n1, p1, n0, p0):
@@ -304,13 +322,45 @@ def build():
             n1, p1 = tri(None, last3, M["sesso"][s]["taglio"], s)
             n0, p0 = tri(None, base, M["sesso"][s]["taglio"], s)
             test[name]["taglio_" + s] = rr_test(n1, p1, n0, p0)
+        for a, _ in YOUNG:
+            n1, p1 = tri(None, last3, M["giovani"][a], a)
+            n0, p0 = tri(None, base, M["giovani"][a], a)
+            test[name]["taglio_" + a] = rr_test(n1, p1, n0, p0)
+        # tra i giovani uccisi, quanti con un'arma da taglio e quanti con un'arma da fuoco
+        t1, t0_ = (tri(None, ys, M["eta"]["tot"]["15-29"])[0] for ys in (last3, base))
+        for k in ("taglio", "fuoco"):
+            test[name]["quota_15-29_" + k] = share_test(tri(None, last3, M["eta"][k]["15-29"])[0], t1,
+                                                        tri(None, base, M["eta"][k]["15-29"])[0], t0_)
     for name, t in test.items():
         log(f"  {name} {t['anni']} → {t['contro']}: taglio rr {t['taglio']['rr']} z {t['taglio']['z']}, fuoco rr {t['fuoco']['rr']} "
             f"z {t['fuoco']['z']}, 15-29 rr {t['taglio_15-29']['rr']} z {t['taglio_15-29']['z']}")
+        q, qf = t["quota_15-29_taglio"], t["quota_15-29_fuoco"]
+        log(f"    tra i giovani uccisi: arma da taglio {q['q0']}% → {q['q1']}% (z {q['z']}), arma da fuoco {qf['q0']}% → {qf['q1']}% (z {qf['z']}); "
+            + ", ".join(f"{a} {t['taglio_' + a]['n0']}→{t['taglio_' + a]['n1']} z {t['taglio_' + a]['z']}" for a, _ in YOUNG if t["taglio_" + a]))
 
     pm = tab["porto_minori"]
     if len(pm["anni"]) != len(pm["n"]):
         raise SystemExit("porto d'armi dei minorenni: anni e conteggi di lunghezza diversa")
+    ps = pm["sesso"]
+    for i, y in enumerate(pm["anni"]):
+        if ps["maschi"][i] + ps["femmine"][i] != pm["n"][i]:
+            raise SystemExit(f"porto d'armi {y}: {ps['maschi'][i]} ragazzi e {ps['femmine'][i]} ragazze non fanno {pm['n'][i]}")
+    if ps["maschi_semestre_2025"] + ps["femmine_semestre_2025"] != pm["primo_semestre_2025"]:
+        raise SystemExit("porto d'armi, primo semestre 2025: ragazzi e ragazze non fanno il totale")
+    pr = pm["regioni_semestre_2025"]
+    reg = pr["per_mille_14_17"]
+    if len(reg) != 20:
+        raise SystemExit(f"porto d'armi per regione: {len(reg)} regioni invece di 20")
+    if [min(reg.values()), max(reg.values())] != pr["legenda"]:
+        raise SystemExit(f"porto d'armi per regione: minimo e massimo {min(reg.values())}, {max(reg.values())}, la legenda dice {pr['legenda']}")
+    # i codici ISTAT delle regioni, per la carta: dai nomi di data/minori.json, che li ha già
+    codes = {r["name"]: r["istat"] for r in json.load(open(os.path.join(OUT, "minori.json"), encoding="utf-8"))["regioni"]}
+    missing = [r for r in reg if r not in codes]
+    if missing:
+        raise SystemExit(f"porto d'armi per regione: nomi che data/minori.json non conosce: {missing}")
+    es = tab["espad"]
+    if len(es["anni"]) != len(es["arma"]) or not all(0 < v < 100 for v in es["arma"]):
+        raise SystemExit("ESPAD: anni e percentuali di lunghezza diversa o fuori scala")
 
     data = {
         "meta": {
@@ -331,9 +381,16 @@ def build():
                  "en": "ISTAT, Homicide victims, reports on 2021, 2022, 2023 and 2024, and the 2024 statistical annex (table A.5), on data from the "
                  "Ministry of the Interior, Central Directorate of Criminal Police: intentional homicides and the means used. Tables copied into scripts/coltelli_tabelle.json"},
                 {"id": "(Dis)armati", "label": "Save the Children Italia, (Dis)armati (marzo 2026), su dati del Servizio analisi criminale del "
-                 "Ministero dell'Interno: minorenni denunciati o arrestati per porto di armi od oggetti atti ad offendere, 2014, 2019, 2024 e primo semestre 2025",
+                 "Ministero dell'Interno: minorenni denunciati o arrestati per porto di armi od oggetti atti ad offendere, 2014, 2019, 2024 e primo semestre 2025, "
+                 "per sesso, e ogni 1.000 residenti di 14-17 anni per regione nel primo semestre 2025",
                  "en": "Save the Children Italia, (Dis)armati (March 2026), on data from the Criminal Analysis Service of the Ministry of the Interior: "
-                 "minors reported or arrested for carrying weapons or objects that can cause harm, 2014, 2019, 2024 and the first half of 2025"},
+                 "minors reported or arrested for carrying weapons or objects that can cause harm, 2014, 2019, 2024 and the first half of 2025, "
+                 "by sex, and per 1,000 residents aged 14-17 by region in the first half of 2025"},
+                {"id": "ESPAD Italia", "label": "CNR, Istituto di fisiologia clinica, ESPAD Italia, rapporti 2024 («Sotto la superficie») e 2025 "
+                 "(«Adolescenti senza filtri»): studenti delle scuole superiori, tra 15 e 19 anni, che dicono di aver usato un'arma di qualunque tipo "
+                 "per ottenere qualcosa da qualcuno nell'ultimo anno, 2018-2025",
+                 "en": "CNR, Institute of Clinical Physiology, ESPAD Italia, 2024 («Sotto la superficie») and 2025 («Adolescenti senza filtri») reports: "
+                 "secondary-school students aged 15 to 19 who say they used a weapon of any kind to get something from someone in the past year, 2018-2025"},
             ],
         },
         "morti": {k: M[k] for k in ("tot", "taglio", "fuoco", "altro")},
@@ -347,7 +404,12 @@ def build():
             "armi": [{k: b[k] for k in ("anno", "n", "tot", "m", "f", "stranieri_taglio", "italiani_taglio", "n_taglio") if k in b}
                      for b in tab["armi_polizia"]],
         },
-        "porto": {"anni": pm["anni"], "n": pm["n"], "semestre_2025": pm["primo_semestre_2025"]},
+        "porto": {"anni": pm["anni"], "n": pm["n"], "semestre_2025": pm["primo_semestre_2025"],
+                  "maschi": ps["maschi"], "femmine": ps["femmine"],
+                  "maschi_semestre_2025": ps["maschi_semestre_2025"], "femmine_semestre_2025": ps["femmine_semestre_2025"],
+                  "regioni_semestre_2025": [{"name": r, "istat": codes[r], "v": v} for r, v in reg.items()]},
+        "espad": {k: es[k] for k in ("anni", "arma", "maschi_2024", "femmine_2024", "studenti_2024")},
+        "giovani": M["giovani"],
         "test": test,
     }
     path = os.path.join(OUT, "coltelli.json")
