@@ -516,6 +516,20 @@
         .attr("d", d3.area().defined((_, i) => a.values[i] != null && b.values[i] != null).x((_, i) => x(yrs[i])).y0((_, i) => y(b.values[i])).y1((_, i) => y(a.values[i]))(yrs))
         .style("fill", "var(--muted)").style("fill-opacity", 0.1);
     }
+    // con area: sotto ogni linea continua la sua area, sfumata come nella home (lineChart), fino all'asse; le serie non
+    // si impilano ma si sovrappongono, così ognuna si legge contro lo zero e le due si confrontano
+    if (o.area) {
+      const defs = svg.append("defs"), y0 = y(y.domain()[0]);
+      o.series.forEach((s, k) => {
+        if (s.dash) return;
+        const top = d3.min(s.values.filter((v) => v != null), (v) => y(v)), gid = `sa-${el.id || "sc"}-${k}`;
+        const grad = defs.append("linearGradient").attr("id", gid).attr("gradientUnits", "userSpaceOnUse").attr("x1", 0).attr("x2", 0).attr("y1", top).attr("y2", y0);
+        grad.append("stop").attr("offset", 0).style("stop-color", s.color).style("stop-opacity", 0.2);
+        grad.append("stop").attr("offset", 1).style("stop-color", s.color).style("stop-opacity", 0.03);
+        svg.append("path").attr("class", "area rv-fade")
+          .attr("d", d3.area().defined((v) => v != null).x((_, i) => x(yrs[i])).y0(y0).y1((v) => y(v))(s.values)).style("fill", `url(#${gid})`);
+      });
+    }
     o.series.forEach((s, k) => {
       svg.append("path").attr("class", s.dash ? "rv-fade" : "rv-draw").attr("pathLength", s.dash ? null : 1).style("--t0", `${k * 0.15}s`).attr("d", line(s.values))
         .style("fill", "none").style("stroke", s.color).style("stroke-width", s.width || 2).style("stroke-dasharray", s.dash || null)
@@ -4132,7 +4146,7 @@
       ? `Deaths from assault in Italy with a firearm and with a sharp or pointed object, ${Yc[0]}–${last}, from death certificates.`
       : `Morti per aggressione in Italia con un’arma da fuoco e con un oggetto tagliente o appuntito, ${Yc[0]}–${last}, dai certificati di morte.`;
     seriesChart($("#col-trend"), {
-      years: Yc, label: EN ? `Deaths from assault by weapon, ${Yc[0]}–${last}` : `Morti per aggressione per arma, ${Yc[0]}–${last}`, height: 260, covid: true, yMin: 0,
+      years: Yc, label: EN ? `Deaths from assault by weapon, ${Yc[0]}–${last}` : `Morti per aggressione per arma, ${Yc[0]}–${last}`, height: 260, covid: true, yMin: 0, area: true,
       series: [
         { name: EN ? "firearm" : "arma da fuoco", values: M.fuoco, color: "var(--ink)", at: Yc[0], dy: -10 },
         { name: EN ? "bladed weapon" : "arma da taglio", values: M.taglio, color: "var(--fall)", width: 2.5, at: 2019, dy: 18 },
@@ -4144,7 +4158,7 @@
     $("#col-share-sub").textContent = EN ? `Per 100 deaths from assault, ${Yc[0]}–${last}` : `Ogni 100 morti per aggressione, ${Yc[0]}–${last}`;
     const sh = Yc.map((_, i) => share(i)), shF = Yc.map((_, i) => (100 * M.fuoco[i]) / M.tot[i]);
     seriesChart($("#col-share"), {
-      years: Yc, label: EN ? `Share of deaths from assault by weapon, ${Yc[0]}–${last}` : `Quota delle morti per aggressione per arma, ${Yc[0]}–${last}`, height: 260, covid: true, yMin: 0, yFmt: (v) => v + "%", fmt: (v) => nf0.format(v) + "%",
+      years: Yc, label: EN ? `Share of deaths from assault by weapon, ${Yc[0]}–${last}` : `Quota delle morti per aggressione per arma, ${Yc[0]}–${last}`, height: 260, covid: true, yMin: 0, area: true, yFmt: (v) => v + "%", fmt: (v) => nf0.format(v) + "%",
       series: [
         { name: EN ? "firearm" : "arma da fuoco", values: shF, color: "var(--ink)", at: Yc[0], dy: -10 },
         { name: EN ? "bladed weapon" : "arma da taglio", values: sh, color: "var(--fall)", width: 2.5, at: Yc[0], dy: 16 },
@@ -4234,7 +4248,7 @@
         ? `People aged 15 to 29 killed in an assault in Italy, with a firearm and with a bladed weapon, per year, ${Yc[0]}–${last}. Death certificates.`
         : `Persone tra 15 e 29 anni uccise in un’aggressione in Italia, con un’arma da fuoco e con un’arma da taglio, l’anno, ${Yc[0]}–${last}. Certificati di morte.`;
       seriesChart($("#col-young"), {
-        years: Yc, label: EN ? `People aged 15 to 29 killed in an assault, by weapon, ${Yc[0]}–${last}` : `Persone tra 15 e 29 anni uccise in un’aggressione, per arma, ${Yc[0]}–${last}`, height: 260, covid: true, yMin: 0,
+        years: Yc, label: EN ? `People aged 15 to 29 killed in an assault, by weapon, ${Yc[0]}–${last}` : `Persone tra 15 e 29 anni uccise in un’aggressione, per arma, ${Yc[0]}–${last}`, height: 260, covid: true, yMin: 0, area: true,
         series: [
           { name: EN ? "firearm" : "arma da fuoco", values: Fy, color: "var(--ink)", at: Yc[0], dy: -10 },
           { name: EN ? "bladed weapon" : "arma da taglio", values: Ky, color: "var(--fall)", width: 2.5, at: Yc[0], dy: 18 },
@@ -4253,7 +4267,7 @@
         ? `Secondary-school students aged 15 to 19 who say they used a weapon of any kind to get something from someone in the past year, ${ey[0]}–${ey[eL]}. ESPAD Italia survey, CNR.`
         : `Studenti delle scuole superiori, tra 15 e 19 anni, che dicono di aver usato un’arma di qualunque tipo per ottenere qualcosa da qualcuno nell’ultimo anno, ${ey[0]}–${ey[eL]}. Indagine ESPAD Italia del CNR.`;
       seriesChart($("#col-espad"), {
-        years: ey, label: EN ? `Students who say they used a weapon to get something, ${ey[0]}–${ey[eL]}` : `Studenti che dicono di aver usato un’arma per ottenere qualcosa, ${ey[0]}–${ey[eL]}`, height: 260, covid: true, yMin: 0,
+        years: ey, label: EN ? `Students who say they used a weapon to get something, ${ey[0]}–${ey[eL]}` : `Studenti che dicono di aver usato un’arma per ottenere qualcosa, ${ey[0]}–${ey[eL]}`, height: 260, covid: true, yMin: 0, area: true,
         yFmt: (v) => nf0.format(v) + "%", fmt: (v) => nf1.format(v) + "%",
         series: [{ name: EN ? "students" : "studenti", values: ev, color: "var(--fall)", width: 2.5, at: ey[0], dy: -12 }],
         tip: (i) => EN ? `<b>${ey[i]}</b><br>${nf1.format(ev[i])}% of students` : `<b>${ey[i]}</b><br>${nf1.format(ev[i])}% degli studenti`,
