@@ -4095,8 +4095,8 @@
       ? `In ${pL.anno}, ${a.pre}one homicide in ${a.w} was committed with a bladed weapon`
       : `Nel ${pL.anno} ${a.pre}un omicidio su ${a.w} è stato commesso con un’arma da taglio`;
     $("#col-lead-sub").textContent = EN
-      ? `Firearms were used in ${nf1.format(pL.tot.fuoco)}%. Since ${P[0].anno} ISTAT has published the weapon used in homicides: bladed weapons came first in ${FRACW[wins]} years out of ${FRACW[P.length]}.`
-      : `Con un’arma da fuoco ${pctA("il", pL.tot.fuoco)}. Dal ${P[0].anno} l’ISTAT pubblica l’arma usata negli omicidi: le armi da taglio sono state le più usate in ${FRACW[wins]} anni su ${FRACW[P.length]}.`;
+      ? `Since ${P[0].anno} ISTAT has published the weapon used in homicides: bladed weapons came first in ${FRACW[wins]} years out of ${FRACW[P.length]}.`
+      : `Dal ${P[0].anno} l’ISTAT pubblica l’arma usata negli omicidi: le armi da taglio sono state le più usate in ${FRACW[wins]} anni su ${FRACW[P.length]}.`;
     $("#col-armi-sub").textContent = EN
       ? `Intentional homicides in Italy, ${P[0].anno}–${pL.anno}, as counted by the police (ISTAT on Ministry of the Interior data). In grey, all other means: blunt objects, strangling, beating and the rest. On the right, how many homicides in all.`
       : `Omicidi volontari in Italia, ${P[0].anno}–${pL.anno}, contati dalle forze di polizia (ISTAT su dati del Ministero dell’Interno). In grigio tutti gli altri modi: corpi contundenti, strangolamento, a mani nude e il resto. A destra quanti omicidi in tutto.`;
@@ -4106,17 +4106,6 @@
       { cls: "o1", label: L("arma da fuoco", "firearm") },
       { cls: "o5", label: L("altri modi", "other means") },
     ], { cls: "years", counts: false, val: (r) => `${nf0.format(r.n)} ${L("omicidi", "homicides")}` });
-    // quante morti per aggressione contano i certificati ogni 100 omicidi della polizia, negli anni in comune
-    const cv = Object.values(D.polizia.copertura).map((v) => Math.round(v * 100));
-    if (has("col-cover") && cv.length) $("#col-cover").textContent = EN ? `between ${d3.min(cv)} and ${d3.max(cv)}` : `tra ${d3.min(cv)} e ${d3.max(cv)}`;
-    // le due fonti nell'ultimo anno che hanno in comune
-    const both = P.filter((b) => Yc.includes(b.anno)), bc = both[both.length - 1];
-    if (bc) {
-      const i = Yc.indexOf(bc.anno);
-      $("#col-note-1").textContent = EN
-        ? `On weapons, though, they agree: in ${bc.anno} a bladed weapon caused ${nf1.format(share(i))}% of deaths according to the certificates and ${nf1.format(bc.tot.taglio)}% of homicides according to the police.`
-        : `Sulle armi, però, dicono la stessa cosa: nel ${bc.anno} un’arma da taglio ha causato ${pctA("il", share(i))} delle morti secondo i certificati e ${pctA("il", bc.tot.taglio)} degli omicidi secondo la polizia.`;
-    }
     // la quota dell'arma da taglio sui trienni, come i confronti: un anno solo, con poche centinaia di morti, oscilla
     const k0 = [0, 1, 2], k1 = [L0 - 2, L0 - 1, L0], mean = (v, K) => d3.mean(K, (i) => v[i]);
     const shK = (K) => (100 * d3.sum(K, (i) => M.taglio[i])) / d3.sum(K, (i) => M.tot[i]);
