@@ -45,7 +45,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../../vc.css?v=107">
+<link rel="stylesheet" href="../../vc.css?v=108">
 <!-- Dati strutturati (schema.org) per i motori di ricerca e gli assistenti AI. -->
 <script type="application/ld+json">
 {
@@ -267,6 +267,32 @@
           <p class="note" id="col-espad-note"></p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="block" id="casi" aria-labelledby="casi-title">
+    <div class="wrap">
+      <header>
+        <div class="kicker">In the news</div>
+        <h2 id="casi-title">Young people stabbed in recent weeks, one by one</h2>
+        <p class="dek" id="casi-sub"></p>
+      </header>
+      <div class="casi-tools">
+        <div class="seg" id="casi-seg" role="group" aria-label="Which cases to show">
+          <button type="button" data-f="all" aria-pressed="true">All</button>
+          <button type="button" data-f="minori" aria-pressed="false">Under 18</button>
+          <button type="button" data-f="morti" aria-pressed="false">Killed</button>
+        </div>
+        <p class="casi-key"><span class="k dead"></span>killed <span class="k"></span>injured <span class="casi-count" id="casi-count" aria-live="polite"></span></p>
+      </div>
+      <div class="autori-provgrid casi-grid">
+        <div class="casi-mapcol">
+          <div class="pmap" id="casi-map"></div>
+          <p class="note">Each dot is one case, placed at the centre of the town. Hover over a dot to read it, click it to find it in the list.</p>
+        </div>
+        <ol class="casi-list" id="casi-list" aria-label="The cases, most recent first"></ol>
+      </div>
+      <p class="note casi-note">This is not a count. No public source counts stabbings, and the news reports some cases and not others: more dots in one area also show where local news is followed more closely. Our own search of national and local news sites is not complete either: some recent cases may be missing. Wounds from machetes and other blades count too. Ages and outcomes are those given in the articles, some of which were updated later or differ from one outlet to another. When the articles do not give the day, the date is that of the first articles, as noted beside it. No names, of victims or of suspects: the articles say more, and for the figures see <a href="#giovani">Young people and knives</a> and <a href="#porto">Who carries a weapon</a>. Articles are in Italian. Cases collected on <time datetime="2026-12-10">10 December 2026</time>.</p>
     </div>
   </section>
 
@@ -517,6 +543,6 @@
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
-<script src="../../vc.js?v=107"></script>
+<script src="../../vc.js?v=108"></script>
 </body>
 </html>
