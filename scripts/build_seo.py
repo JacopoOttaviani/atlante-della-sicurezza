@@ -902,6 +902,7 @@ Delitti denunciati ogni 100.000 residenti e posizione tra i capoluoghi: misurano
 - [data/giustizia.json]({SITE}data/giustizia.json): procedimenti penali con autore noto sopravvenuti, definiti e pendenti per fase (procura, GIP/GUP, tribunale, Corte d’appello, Cassazione), durata media e prescrizioni, per distretto e per i 140 tribunali, 2014-2025, con il tribunale di ogni comune.
 - [data/bombe/episodi.json]({SITE}data/bombe/episodi.json): bombe carta e ordigni esplosi contro un bersaglio a Roma dal 2023, uno per episodio raccontato dalla stampa, con data, luogo, coordinate e loro precisione, bersaglio, ordigno, feriti e morti e gli articoli usati; [data/bombe/provincia.json]({SITE}data/bombe/provincia.json) per gli altri comuni della provincia di Roma. Anche in CSV e in inglese (episodes-en, provincia-en).
 - [data/esecuzione.json]({SITE}data/esecuzione.json): persone in misura alternativa alla detenzione, in messa alla prova e in altre misure seguite dagli uffici di esecuzione penale esterna (Italia e regioni, 2014-2025), ingressi in carcere dalla libertà (1991-2025), misure concesse e revocate dai tribunali di sorveglianza (2020-2025).
+- [data/coltelli.json]({SITE}data/coltelli.json): morti per aggressione in Italia dai certificati di morte, con un’arma da taglio, con un’arma da fuoco e con altri mezzi, per anno (2003-2023), sesso ed età; omicidi volontari contati dalla polizia (2002-2024) e quote per arma (2021-2024); minorenni denunciati o arrestati per porto di armi (2014, 2019, 2024, primo semestre 2025); i confronti tra trienni con il loro test.
 - [Codice e script dei dati su GitHub](https://github.com/JacopoOttaviani/atlante-della-sicurezza): chiunque può rifare i conti.
 
 ## Fonti
@@ -919,6 +920,9 @@ Delitti denunciati ogni 100.000 residenti e posizione tra i capoluoghi: misurano
 - Ministero della Giustizia, Direzione generale di statistica e analisi organizzativa (datiestatistiche.giustizia.it): procedimenti penali per ufficio, durate, prescrizioni, provvedimenti di sorveglianza; Giustizia Map, uffici giudiziari competenti per comune. Uso non commerciale con citazione della fonte
 - Ministero della Giustizia, Dipartimento per la giustizia minorile e di comunità: adulti in area penale esterna (persone in carico agli UEPE); ingressi in carcere dalla libertà
 - Garante nazionale dei diritti delle persone private della libertà personale, report analitici sui posti disponibili e report sui decessi in carcere, su dati del DAP; Ristretti Orizzonti, dossier «Morire di carcere»; Antigone, rapporti sulle condizioni di detenzione
+- Organizzazione mondiale della sanità, WHO Mortality Database (dati grezzi ICD-10), dall’indagine ISTAT sui decessi e le cause di morte: morti per aggressione per mezzo usato. Uso non commerciale
+- ISTAT, Le vittime di omicidio (rapporti annuali 2021-2024), su dati del Ministero dell’Interno
+- Ministero dell’Interno, Servizio analisi criminale: minorenni denunciati o arrestati per porto di armi, pubblicati da Save the Children nel rapporto «(Dis)armati» (2026)
 - Articoli di cronaca citati episodio per episodio (RomaToday, Il Messaggero, Il Post e altre testate) per le bombe a Roma; indirizzi geocodificati con OpenStreetMap
 
 ## Autore
@@ -1046,6 +1050,16 @@ def deep_facts():
         out["bombe-a-roma"] = (
             f"Dal 1° gennaio {y0} al {upd('approfondimenti/bombe-a-roma.html')} la stampa ha raccontato {nf0(len(B))} episodi di bombe carta, grossi petardi e ordigni artigianali fatti esplodere contro un bersaglio a Roma: {by[y0]} nel {y0}, {by[y1]} nel {y1}. Sono solo gli episodi finiti in un articolo, e non tutti hanno la stessa matrice.",
             f"From 1 January {y0} to {upd('en/approfondimenti/bombe-a-roma.html')}, the press reported {en0(len(B))} episodes of paper bombs, large firecrackers and homemade explosive devices set off against a target in Rome: {by[y0]} in {y0}, {by[y1]} in {y1}. These are only the episodes that made it into an article, and not every device has the same origin.",
+        )
+    # i coltelli: le morti per aggressione dai certificati di morte (OMS su dati ISTAT) e le armi degli omicidi contati
+    # dalla polizia, due fonti che non si sommano
+    K = load_json("coltelli.json")
+    if K:
+        Yk, last, M = K["meta"]["years"], K["meta"]["last"], K["morti"]
+        a = K["polizia"]["armi"][-1]
+        out["coltelli"] = (
+            f"Nel {last} i certificati di morte contano {nf0(M['taglio'][-1])} persone uccise con un’arma da taglio e {nf0(M['fuoco'][-1])} con un’arma da fuoco ({nf0(M['taglio'][0])} e {nf0(M['fuoco'][0])} nel {Yk[0]}); secondo la polizia, nel {a['anno']} il {nf1(a['tot']['taglio'])}% degli omicidi è stato commesso con un’arma da taglio e il {nf1(a['tot']['fuoco'])}% con un’arma da fuoco. Il coltello è diventato l’arma più usata perché le morti con le armi da fuoco sono crollate; quante persone vengono ferite con un coltello nessuna statistica pubblica lo dice.",
+            f"In {last} death certificates record {en0(M['taglio'][-1])} people killed with a bladed weapon and {en0(M['fuoco'][-1])} with a firearm ({en0(M['taglio'][0])} and {en0(M['fuoco'][0])} in {Yk[0]}); according to the police, in {a['anno']} {en1(a['tot']['taglio'])}% of homicides were committed with a bladed weapon and {en1(a['tot']['fuoco'])}% with a firearm. The knife has become the weapon most used because deaths from firearms have collapsed; how many people are wounded with a knife, no public statistic says.",
         )
     return out
 

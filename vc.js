@@ -139,6 +139,7 @@
   let MINORI = null; // minorenni denunciati e arrestati (data/minori.json), idem
   let CAUT = null, DIST_OF = {}; // custodia cautelare e ingiusta detenzione (data/cautelari.json); DIST_OF: provincia della carta -> distretto
   let IST = null; // carcere per carcere: persone, posti e morti per istituto (data/istituti.json)
+  let COLT = null; // morti con un'arma da taglio e da fuoco, armi degli omicidi, minorenni denunciati per porto di armi (data/coltelli.json)
   // tutti i comuni (data/comuni.json) e le province (data/province.json): caricati alla prima ricerca
   let PROV = null, PROV_META = null, PERC_SIGLA = {}, UNITS = null, INDEX = [], CITY_PROV = {}, placesPromise = null, placesFailed = false;
 
@@ -801,6 +802,8 @@
       else if (el.dataset.dd === "rimpatri") el.insertAdjacentHTML("afterbegin", `<span class="dd-fase">${L("Fuori dal percorso penale", "Outside criminal justice")}</span>`);
       // le bombe a Roma vengono dalla cronaca, non da una fase del percorso penale
       else if (el.dataset.dd === "bombe") el.insertAdjacentHTML("afterbegin", `<span class="dd-fase">${L("Dalla cronaca", "From the news")}</span>`);
+      // gli accoltellamenti vengono soprattutto dai certificati di morte, fuori dal percorso penale
+      else if (el.dataset.dd === "coltelli") el.insertAdjacentHTML("afterbegin", `<span class="dd-fase">${L("Dai certificati di morte", "From death certificates")}</span>`);
     });
   }
 
@@ -870,6 +873,12 @@
       fill("bombe", EN ? `${nf0.format(BOMBE.length)} episodes` : `${nf0.format(BOMBE.length)} episodi`, EN
         ? `paper bombs and explosive devices set off in Rome since ${y0} and reported in the press: ${by[y1]} in ${y1}, ${by[y0]} in ${y0}`
         : `bombe carta e ordigni esplosi a Roma dal ${y0} e raccontati dalla stampa: ${by[y1]} nel ${y1}, ${by[y0]} nel ${y0}`);
+    }
+    if (COLT) {
+      const D = COLT, L = D.meta.years.length - 1, M = D.morti;
+      fill("coltelli", nf0.format(M.taglio[L]), EN
+        ? `people killed with a bladed weapon in ${D.meta.last}, according to death certificates; with a firearm, ${nf0.format(M.fuoco[L])}`
+        : `persone uccise con un’arma da taglio nel ${D.meta.last}, secondo i certificati di morte; con un’arma da fuoco, ${nf0.format(M.fuoco[L])}`);
     }
     if (ESEC) {
       const E = ESEC, L = E.meta.years.length - 1, r = Math.round((100 * altOf(E.uepe.italia, L)) / E.carcere.italia[L]);
@@ -2996,6 +3005,7 @@
     if (IST && has("ist-facts")) renderIstituti();
     if (GIUS && has("proc-facts")) renderProcessi();
     if (ESEC && has("es-facts")) renderEsecuzione();
+    if (COLT && has("col-facts")) renderColtelli();
     renderDeepCards();
     if (state.city) renderCity();
     if (state.place) renderProv();
@@ -3609,6 +3619,7 @@
     return t;
   }
 
+  // o.tickFmt cambia le etichette dell'asse (di solito percentuali): i conteggi medi delle vittime in Coltelli
   function dumbbell(el, rows, o) {
     const fmt = o.fmt || ((v) => nf1.format(v));
     const w = Math.max(300, el.clientWidth), rowH = 26, m = { t: 30, r: 44, b: 10, l: Math.min(210, Math.round(w * 0.42)) }, h = m.t + rows.length * rowH + m.b;
@@ -3617,7 +3628,7 @@
     svg.selectAll("*").remove();
     const top = o.max ?? Math.ceil(d3.max(rows, (r) => Math.max(r.a ?? 0, r.b ?? 0)) / 10) * 10;
     const x = d3.scaleLinear([0, top || 1], [m.l, w - m.r]);
-    const xa = svg.append("g").attr("class", "axis").attr("transform", `translate(0,${m.t - 8})`).call(d3.axisTop(x).ticks(w < 480 ? 3 : 5).tickSize(-(h - m.t - m.b + 8)).tickFormat((v) => v + "%"));
+    const xa = svg.append("g").attr("class", "axis").attr("transform", `translate(0,${m.t - 8})`).call(d3.axisTop(x).ticks(w < 480 ? 3 : 5).tickSize(-(h - m.t - m.b + 8)).tickFormat(o.tickFmt || ((v) => v + "%")));
     xa.select(".domain").remove();
     xa.selectAll(".tick line").style("stroke", "var(--grid)");
     svg.append("text").attr("class", "lbl").attr("x", m.l - 10).attr("y", 10).attr("text-anchor", "end").text(o.unit);
@@ -4019,6 +4030,199 @@
     $("#minori-reg-note").textContent = EN
       ? (solid.length >= 4 ? `The highest shares are in ${hi.map(nm).join(" and ")}, the lowest in ${lo.map(nm).join(" and ")}` + (solid.length < rows.length ? ", among regions with at least 20 records of minors" : "") + ". " : "") + "The share does not say where young people commit the most crimes: it also depends on adults’ crimes and on how many young people live there."
       : (solid.length >= 4 ? `Le quote più alte sono in ${eList(hi.map(nm))}, le più basse in ${eList(lo.map(nm))}` + (solid.length < rows.length ? ", tra le regioni con almeno 20 segnalazioni di minorenni" : "") + ". " : "") + `La quota non dice dove i ragazzi delinquono di più: dipende anche dai delitti degli adulti e da quanti giovani ci vivono.`;
+  }
+
+  // ------------------------------------------------------------------ coltelli (morti con un'arma da taglio, porto di armi)
+
+  // Nessuna statistica pubblica conta gli accoltellamenti: la pagina mette insieme le morti dai certificati di morte
+  // (OMS, 2003-ultimo anno), le quote per arma degli omicidi contati dalla polizia (ISTAT, dal 2021) e i minorenni
+  // denunciati per porto di armi (Servizio analisi criminale). Le due fonti sulle morti non si sommano e non stanno
+  // sulla stessa linea: contano cose un po' diverse (vedi scripts/build_coltelli.py).
+  async function loadColtelli() {
+    try {
+      const r = await fetch(ROOT + "data/coltelli.json");
+      if (!r.ok) throw new Error(r.status);
+      COLT = await r.json();
+      addSources(COLT.meta.sources, "coltelli");
+      if (has("col-facts")) renderColtelli();
+      renderDeepCards();
+    } catch (e) {
+      if (has("col-facts")) $("#col-facts").innerHTML = `<p class="note">${L("I dati sugli accoltellamenti non si sono caricati", "The data on stabbings did not load")} (${esc(e.message)}).</p>`;
+      console.error(e);
+    }
+  }
+
+  // le classi di età di data/coltelli.json, con il nome da mostrare
+  const COL_AGES = [["0-14", "0–14 anni", "aged 0–14"], ["15-29", "15–29 anni", "aged 15–29"], ["30-49", "30–49 anni", "aged 30–49"], ["50-69", "50–69 anni", "aged 50–69"], ["70+", "70 anni e più", "aged 70 and over"]];
+  // «meno della metà», «un terzo in meno» (in inglese con il suo «than»): un rapporto tra tassi detto a parole
+  function colLess(rr) {
+    const p = Math.round(Math.abs(1 - rr) * 100);
+    if (rr >= 1) return EN ? `${nf0.format(p)}% more than` : `il ${nf0.format(p)}% in più`;
+    if (rr < 0.5) return L("meno della metà", "less than half as many as");
+    if (Math.abs(1 - rr - 0.25) < 0.02) return L("un quarto in meno", "a quarter fewer than");
+    if (Math.abs(1 - rr - 1 / 3) < 0.02) return L("un terzo in meno", "a third fewer than");
+    return EN ? `${nf0.format(p)}% fewer than` : `il ${nf0.format(p)}% in meno`;
+  }
+  // una quota intera con la sua preposizione: «il 40%», «l’11%»
+  const pctA0 = (prep, v) => { const r = Math.round(v), s = nf0.format(r); if (EN) return s + "%"; return (ELIDE.test(s) ? { il: "l’", nel: "nell’", al: "all’", del: "dell’", dal: "dall’" }[prep] : prep + " ") + s + "%"; };
+
+  function renderColtelli() {
+    const D = COLT, Yc = D.meta.years, L0 = Yc.length - 1, last = D.meta.last, M = D.morti, S = D.sesso, E = D.eta;
+    const P = D.polizia.armi, pL = P[P.length - 1], T = D.test, t0 = T.primi, tp = T.pre_covid, tm = T.meta_anni_10;
+    const span = (t) => `${t[0]}–${t[1]}`;
+    const A0 = span(t0.anni), A1 = span(t0.contro), Ap = span(tp.anni), Am = span(tm.anni);
+    const share = (i) => (100 * M.taglio[i]) / M.tot[i];
+    const sig = (t) => Math.abs(t.z) >= 2;
+
+    // il quadro: l'ultimo anno della polizia
+    const a = oneIn(pL.tot.taglio);
+    const wins = P.filter((b) => b.tot.taglio > b.tot.fuoco).length;
+    $("#col-lead").textContent = EN
+      ? `In ${pL.anno}, ${a.pre}one homicide in ${a.w} was committed with a bladed weapon`
+      : `Nel ${pL.anno} ${a.pre}un omicidio su ${a.w} è stato commesso con un’arma da taglio`;
+    $("#col-lead-sub").textContent = EN
+      ? `Firearms were used in ${nf1.format(pL.tot.fuoco)}%. Since ${P[0].anno} ISTAT has published the weapon used in homicides: bladed weapons came first in ${FRACW[wins]} years out of ${FRACW[P.length]}.`
+      : `Con un’arma da fuoco ${pctA("il", pL.tot.fuoco)}. Dal ${P[0].anno} l’ISTAT pubblica l’arma usata negli omicidi: le armi da taglio sono state le più usate in ${FRACW[wins]} anni su ${FRACW[P.length]}.`;
+    $("#col-armi-sub").textContent = EN
+      ? `Intentional homicides in Italy, ${P[0].anno}–${pL.anno}, as counted by the police (ISTAT on Ministry of the Interior data). The rest were committed with blunt objects, by strangling, beating or other means.`
+      : `Omicidi volontari in Italia, ${P[0].anno}–${pL.anno}, contati dalle forze di polizia (ISTAT su dati del Ministero dell’Interno). Gli altri sono stati commessi con corpi contundenti, strangolando, a mani nude o in altri modi.`;
+    dumbbell($("#col-armi"), P.map((b) => ({
+      name: String(b.anno), a: b.tot.fuoco, b: b.tot.taglio,
+      tip: EN
+        ? `<b>${b.anno}</b><br>${nf0.format(b.n)} homicides<br>bladed weapon: ${nf1.format(b.tot.taglio)}%<br>firearm: ${nf1.format(b.tot.fuoco)}%`
+        : `<b>${b.anno}</b><br>${nf0.format(b.n)} omicidi<br>arma da taglio: ${nf1.format(b.tot.taglio)}%<br>arma da fuoco: ${nf1.format(b.tot.fuoco)}%`,
+    })), EN
+      ? { label: `Homicides with a firearm and with a bladed weapon, per 100, ${P[0].anno}–${pL.anno}`, unit: "per 100 homicides", keys: ["firearm", "bladed weapon"], max: 50, fmt: (v) => nf1.format(v) + "%" }
+      : { label: `Omicidi con un’arma da fuoco e con un’arma da taglio, ogni 100, ${P[0].anno}–${pL.anno}`, unit: "ogni 100 omicidi", keys: ["arma da fuoco", "arma da taglio"], max: 50, fmt: (v) => nf1.format(v) + "%" });
+    // quante morti per aggressione contano i certificati ogni 100 omicidi della polizia, negli anni in comune
+    const cv = Object.values(D.polizia.copertura).map((v) => Math.round(v * 100));
+    if (has("col-cover") && cv.length) $("#col-cover").textContent = EN ? `between ${d3.min(cv)} and ${d3.max(cv)}` : `tra ${d3.min(cv)} e ${d3.max(cv)}`;
+    // le due fonti nell'ultimo anno che hanno in comune
+    const both = P.filter((b) => Yc.includes(b.anno)), bc = both[both.length - 1];
+    if (bc) {
+      const i = Yc.indexOf(bc.anno);
+      $("#col-note-1").textContent = EN
+        ? `The death certificates, a separate source, tell the same story: in ${bc.anno} a bladed weapon caused ${nf1.format(share(i))}% of deaths from assault, against ${nf1.format(bc.tot.taglio)}% of the homicides counted by the police.`
+        : `I certificati di morte, che sono un’altra fonte, dicono la stessa cosa: nel ${bc.anno} un’arma da taglio ha causato ${pctA("il", share(i))} delle morti per aggressione, contro ${pctA("il", bc.tot.taglio)} degli omicidi contati dalla polizia.`;
+    }
+    const fx = P.find((b) => b.stranieri_taglio != null && b.italiani_taglio != null);
+    $("#col-facts").innerHTML = (EN ? `
+      <div class="fact"><div class="fv">${nf0.format(M.taglio[L0])}</div><div class="fl">people killed with a bladed weapon in ${last}, according to death certificates. In ${Yc[0]} there were ${nf0.format(M.taglio[0])}.</div></div>
+      <div class="fact"><div class="fv">${fmtPct(t0.fuoco.rr - 1)}</div><div class="fl">deaths from firearms per resident, from ${A0} to ${A1}. With a bladed weapon: ${fmtPct(t0.taglio.rr - 1)}.</div></div>
+      <div class="fact"><div class="fv">${nf1.format(share(L0))}%</div><div class="fl">of deaths from assault in ${last} were caused by a bladed weapon. In ${Yc[0]}, ${nf1.format(share(0))}%.</div></div>` : `
+      <div class="fact"><div class="fv">${nf0.format(M.taglio[L0])}</div><div class="fl">persone uccise con un’arma da taglio nel ${last}, secondo i certificati di morte. Nel ${Yc[0]} erano ${nf0.format(M.taglio[0])}.</div></div>
+      <div class="fact"><div class="fv">${fmtPct(t0.fuoco.rr - 1)}</div><div class="fl">le morti per arma da fuoco per abitante, dal ${A0} al ${A1}. Con un’arma da taglio: ${fmtPct(t0.taglio.rr - 1)}.</div></div>
+      <div class="fact"><div class="fv">${nf1.format(share(L0))}%</div><div class="fl">delle morti per aggressione nel ${last} è stata causata da un’arma da taglio. Nel ${Yc[0]} ${pctA("il", share(0))}.</div></div>`) + (fx ? (EN
+      ? `<div class="fact"><div class="fv">${nf0.format(fx.stranieri_taglio)}%</div><div class="fl">of foreign homicide victims in ${fx.anno} were killed with a bladed weapon; of Italian victims, ${nf0.format(fx.italiani_taglio)}%.</div></div>`
+      : `<div class="fact"><div class="fv">${nf0.format(fx.stranieri_taglio)}%</div><div class="fl">delle vittime straniere di omicidio nel ${fx.anno} è stata uccisa con un’arma da taglio; delle vittime italiane il ${nf0.format(fx.italiani_taglio)}%.</div></div>`) : "");
+
+    // vent'anni di certificati di morte
+    $("#time-sub").textContent = EN
+      ? `From ${A0} to ${A1}, deaths from assault with a firearm fell by ${nf0.format(Math.round((1 - t0.fuoco.rr) * 100))}% per resident, those with a bladed weapon by ${nf0.format(Math.round((1 - t0.taglio.rr) * 100))}%. So the knife went from ${nf1.format(share(0))}% of these deaths in ${Yc[0]} to ${nf1.format(share(L0))}% in ${last}.`
+      : `Dal ${A0} al ${A1} le morti per aggressione con un’arma da fuoco sono calate ${delPct(t0.fuoco.rr - 1)} per abitante, quelle con un’arma da taglio ${delPct(t0.taglio.rr - 1)}. Così il coltello è passato ${pctA("dal", share(0))} di queste morti nel ${Yc[0]} ${pctA("al", share(L0))} nel ${last}.`;
+    $("#col-trend-sub").textContent = EN
+      ? `Deaths from assault in Italy with a firearm and with a sharp or pointed object, ${Yc[0]}–${last}, from death certificates.`
+      : `Morti per aggressione in Italia con un’arma da fuoco e con un oggetto tagliente o appuntito, ${Yc[0]}–${last}, dai certificati di morte.`;
+    seriesChart($("#col-trend"), {
+      years: Yc, label: EN ? `Deaths from assault by weapon, ${Yc[0]}–${last}` : `Morti per aggressione per arma, ${Yc[0]}–${last}`, height: 260, covid: true, yMin: 0,
+      series: [
+        { name: EN ? "firearm" : "arma da fuoco", values: M.fuoco, color: "var(--ink)", at: Yc[0], dy: -10 },
+        { name: EN ? "bladed weapon" : "arma da taglio", values: M.taglio, color: "var(--fall)", width: 2.5, at: 2019, dy: 18 },
+      ],
+      tip: (i) => EN
+        ? `<b>${Yc[i]}</b><br>${nf0.format(M.tot[i])} deaths from assault<br>bladed weapon: ${nf0.format(M.taglio[i])}<br>firearm: ${nf0.format(M.fuoco[i])}<br>other means: ${nf0.format(M.altro[i])}`
+        : `<b>${Yc[i]}</b><br>${nf0.format(M.tot[i])} morti per aggressione<br>arma da taglio: ${nf0.format(M.taglio[i])}<br>arma da fuoco: ${nf0.format(M.fuoco[i])}<br>altri mezzi: ${nf0.format(M.altro[i])}`,
+    });
+    $("#col-share-sub").textContent = EN ? `Per 100 deaths from assault, ${Yc[0]}–${last}` : `Ogni 100 morti per aggressione, ${Yc[0]}–${last}`;
+    const sh = Yc.map((_, i) => share(i)), shF = Yc.map((_, i) => (100 * M.fuoco[i]) / M.tot[i]);
+    seriesChart($("#col-share"), {
+      years: Yc, label: EN ? `Share of deaths from assault by weapon, ${Yc[0]}–${last}` : `Quota delle morti per aggressione per arma, ${Yc[0]}–${last}`, height: 260, covid: true, yMin: 0, yFmt: (v) => v + "%", fmt: (v) => nf0.format(v) + "%",
+      series: [
+        { name: EN ? "firearm" : "arma da fuoco", values: shF, color: "var(--ink)", at: Yc[0], dy: -10 },
+        { name: EN ? "bladed weapon" : "arma da taglio", values: sh, color: "var(--fall)", width: 2.5, at: Yc[0], dy: 16 },
+      ],
+      tip: (i) => EN
+        ? `<b>${Yc[i]}</b><br>bladed weapon: ${nf1.format(sh[i])}%<br>firearm: ${nf1.format(shF[i])}%`
+        : `<b>${Yc[i]}</b><br>arma da taglio: ${nf1.format(sh[i])}%<br>arma da fuoco: ${nf1.format(shF[i])}%`,
+    });
+    // la risalita dopo il minimo, detta per quello che è: rispetto al minimo sì, rispetto alla metà degli anni Dieci no
+    const iMin = M.taglio.indexOf(d3.min(M.taglio));
+    $("#col-trend-note").textContent = EN
+      ? `Deaths with a bladed weapon hit their lowest point in ${Yc[iMin]} (${nf0.format(M.taglio[iMin])}) and then rose: in ${A1}, per resident, they were ${nf0.format(Math.round(Math.abs(tp.taglio.rr - 1) * 100))}% ${tp.taglio.rr >= 1 ? "higher" : "lower"} than in ${Ap}${sig(tp.taglio) ? "" : ", a change chance alone could explain"}. ` +
+        `That brings them back to the level of the mid-2010s (${fmtPct(tm.taglio.rr - 1)} on ${Am}${sig(tm.taglio) ? "" : ", not a significant difference"}), not above it. Deaths from firearms kept falling: ${fmtPct(tp.fuoco.rr - 1)} on ${Ap}.`
+      : `Le morti con un’arma da taglio hanno toccato il minimo nel ${Yc[iMin]} (${nf0.format(M.taglio[iMin])}) e poi sono risalite: nel ${A1}, per abitante, erano ${pctA0("il", Math.abs(tp.taglio.rr - 1) * 100)} ${tp.taglio.rr >= 1 ? "in più" : "in meno"} che nel ${Ap}${sig(tp.taglio) ? "" : ", una differenza che il caso da solo potrebbe spiegare"}. ` +
+        `Sono tornate ai livelli della metà degli anni Dieci (${fmtPct(tm.taglio.rr - 1)} rispetto al ${Am}${sig(tm.taglio) ? "" : ", una differenza non significativa"}), non oltre. Le morti per arma da fuoco hanno continuato a scendere: ${fmtPct(tp.fuoco.rr - 1)} rispetto al ${Ap}.`;
+
+    // chi muore: per sesso ed età, media annua nei primi e negli ultimi tre anni
+    const k0 = [0, 1, 2], k1 = [L0 - 2, L0 - 1, L0], mean = (v, K) => d3.mean(K, (i) => v[i]);
+    const y15 = E.taglio["15-29"], ty = t0["taglio_15-29"], tpy = tp["taglio_15-29"];
+    // l'ultimo anno con più giovani uccisi dell'ultimo, per dire da quando non se ne contavano tanti
+    let since = null;
+    for (let i = L0 - 1; i >= 0; i--) if (y15[i] >= y15[L0]) { since = Yc[i]; break; }
+    $("#vict-title").textContent = EN
+      ? `Young people killed with a bladed weapon: ${colLess(ty.rr)} in the early 2000s`
+      : `I giovani uccisi con un’arma da taglio: ${colLess(ty.rr)} rispetto all’inizio degli anni Duemila`;
+    $("#vict-sub").textContent = EN
+      ? `Between 15 and 29, ${nf0.format(mean(y15, k0))} deaths a year in ${A0} and ${nf0.format(mean(y15, k1))} in ${A1}. ${last} counted ${nf0.format(y15[L0])}` + (since ? `, the most since ${since}` : "") + `: one year is not a trend, and on ${Ap} the rise ${sig(tpy) ? "passes" : "does not pass"} the statistical test.`
+      : `Tra i 15 e i 29 anni, ${nf0.format(mean(y15, k0))} morti l’anno nel ${A0} e ${nf0.format(mean(y15, k1))} nel ${A1}. Il ${last} ne conta ${nf0.format(y15[L0])}` + (since ? `, il numero più alto dal ${since}` : "") + `: un anno non è una tendenza, e rispetto al ${Ap} l’aumento ${sig(tpy) ? "regge" : "non regge"} alla prova statistica.`;
+    $("#col-vict-sub").textContent = EN
+      ? `Deaths from assault with a bladed weapon, yearly average in ${A0} and in ${A1}, by sex and age. Death certificates.`
+      : `Morti per aggressione con un’arma da taglio, media annua nel ${A0} e nel ${A1}, per sesso ed età. Certificati di morte.`;
+    const vrow = (name, v, strong) => {
+      const a0 = mean(v, k0), a1 = mean(v, k1);
+      return { name, a: a0, b: a1, strong, tip: EN ? `<b>${esc(name)}</b><br>${A0}: ${nf1.format(a0)} a year<br>${A1}: ${nf1.format(a1)} a year` : `<b>${esc(name)}</b><br>${A0}: ${nf1.format(a0)} l’anno<br>${A1}: ${nf1.format(a1)} l’anno` };
+    };
+    dumbbell($("#col-vict"), [
+      vrow(L("Uomini", "Men"), S.m.taglio), vrow(L("Donne", "Women"), S.f.taglio),
+      ...COL_AGES.map(([k, it, en]) => vrow(EN ? en.charAt(0).toUpperCase() + en.slice(1) : it, E.taglio[k])),
+      vrow(L("Tutte le vittime", "All victims"), M.taglio, true),
+    ], EN
+      ? { label: `Deaths with a bladed weapon per year, ${A0} and ${A1}, by sex and age`, unit: "deaths a year", keys: [A0, A1], fmt: (v) => nf0.format(v), tickFmt: (v) => nf0.format(v) }
+      : { label: `Morti con un’arma da taglio l’anno, ${A0} e ${A1}, per sesso ed età`, unit: "morti l’anno", keys: [A0, A1], fmt: (v) => nf0.format(v), tickFmt: (v) => nf0.format(v) });
+    // le donne tra le persone uccise con un'arma da taglio, nei primi e negli ultimi tre anni
+    const fw0 = (100 * d3.sum(k0, (i) => S.f.taglio[i])) / d3.sum(k0, (i) => M.taglio[i]), fw1 = (100 * d3.sum(k1, (i) => S.f.taglio[i])) / d3.sum(k1, (i) => M.taglio[i]);
+    const p0 = P[0], pf = p0.f && p0.f.taglio != null && p0.m && p0.m.taglio != null;
+    $("#col-vict-note").textContent = EN
+      ? `Deaths of men with a bladed weapon fell ${t0.taglio_m.rr < 0.5 ? "by more than half" : delPct(t0.taglio_m.rr - 1)} per resident from ${A0} to ${A1}; those of women ${sig(t0.taglio_f) ? `changed ${delPct(t0.taglio_f.rr - 1)}` : "stayed roughly the same"}. ` +
+        `So women went from ${pctA0("il", fw0)} to ${pctA0("il", fw1)} of the people killed with a bladed weapon.` + (pf ? ` According to the police, in ${p0.anno} a bladed weapon was used in ${nf1.format(p0.f.taglio)}% of the homicides of women and in ${nf1.format(p0.m.taglio)}% of those of men.` : "")
+      : `Le morti di uomini con un’arma da taglio sono calate ${t0.taglio_m.rr < 0.5 ? "di più della metà" : delPct(t0.taglio_m.rr - 1)} per abitante dal ${A0} al ${A1}; quelle di donne ${sig(t0.taglio_f) ? `sono cambiate ${delPct(t0.taglio_f.rr - 1)}` : "sono rimaste più o meno le stesse"}. ` +
+        `Così le donne sono passate ${pctA0("dal", fw0)} ${pctA0("al", fw1)} delle persone uccise con un’arma da taglio.` + (pf ? ` Secondo la polizia, nel ${p0.anno} un’arma da taglio è stata usata ${pctA("nel", p0.f.taglio)} degli omicidi di donne e ${pctA("nel", p0.m.taglio)} di quelli di uomini.` : "");
+    if (has("col-sm")) {
+      $("#col-sm-sub").textContent = EN
+        ? `Deaths from assault with a bladed weapon, ${Yc[0]}–${last}. Each panel has its own scale: with a few dozen deaths a year, a single year moves the line a lot.`
+        : `Morti per aggressione con un’arma da taglio, ${Yc[0]}–${last}. Ogni riquadro ha la sua scala: con poche decine di morti l’anno, un anno solo sposta molto la linea.`;
+      const rows = [
+        { k: "m", name: L("Uomini", "Men"), v: S.m.taglio }, { k: "f", name: L("Donne", "Women"), v: S.f.taglio },
+        ...COL_AGES.slice(1).map(([k, it, en]) => ({ k, name: EN ? en.charAt(0).toUpperCase() + en.slice(1) : it, v: E.taglio[k] })),
+      ];
+      sparkGrid($("#col-sm"), rows, {
+        years: Yc,
+        head: (r) => `<span class="n" title="${esc(r.name)}">${esc(r.name)}</span><span class="chg">${nf0.format(r.v[L0])}</span>`,
+        foot: (r) => `<span>${Yc[0]}: ${nf0.format(r.v[0])}</span><span>${last}</span>`,
+        lines: (r) => [{ values: r.v, color: "var(--fall)" }],
+        tip: (r, i) => EN ? `<b>${esc(r.name)}</b> · ${Yc[i]}<br>${nf0.format(r.v[i])} deaths with a bladed weapon` : `<b>${esc(r.name)}</b> · ${Yc[i]}<br>${nf0.format(r.v[i])} morti con un’arma da taglio`,
+      });
+    }
+
+    // chi gira armato: i minorenni denunciati per porto di armi od oggetti atti ad offendere
+    const Pt = D.porto, n = Pt.n, ys = Pt.anni, iy = ys.length - 1;
+    $("#porto-title").textContent = EN
+      ? `Minors reported for carrying weapons: from ${nf0.format(n[iy - 1])} in ${ys[iy - 1]} to ${nf0.format(n[iy])} in ${ys[iy]}`
+      : `Minorenni denunciati per porto di armi: da ${nf0.format(n[iy - 1])} nel ${ys[iy - 1]} a ${nf0.format(n[iy])} nel ${ys[iy]}`;
+    const prow = ys.map((y, i) => ({ name: String(y), v: n[i] }));
+    if (Pt.semestre_2025 != null) prow.push({ name: L("2025, gennaio-giugno", "2025, January-June"), v: Pt.semestre_2025, few: true });
+    barList($("#col-porto"), prow, { max: d3.max(prow, (r) => r.v) * 1.02, fmt: (v) => nf0.format(v) });
+    $("#col-porto-note").textContent = EN
+      ? `* Six months only: in the first half of 2025 there were already ${nf0.format(Pt.semestre_2025)}, more than half of the ${ys[iy]} total. Data: Criminal Analysis Service of the Ministry of the Interior, published by Save the Children; only these years are public.`
+      : `* Sei mesi soltanto: nel primo semestre del 2025 erano già ${nf0.format(Pt.semestre_2025)}, più della metà di tutto il ${ys[iy]}. Dati del Servizio analisi criminale del Ministero dell’Interno, pubblicati da Save the Children; sono pubblici solo questi anni.`;
+
+    // che cosa non sappiamo: le denunce non dicono l'arma
+    if (ITALY && ITALY.n && has("col-unknown-den")) {
+      const at = ITALY.n.ATTEMPHOM[LAST], le = ITALY.n.CULPINJU[LAST];
+      $("#col-unknown-den").textContent = EN
+        ? `Police reports do not record the weapon: in ${Y[LAST]}, ${nf0.format(at)} attempted homicides and ${nf0.format(le)} assaults causing injury were reported, and how many involved a knife is not known.`
+        : `Le denunce non dicono l’arma: nel ${Y[LAST]} sono stati denunciati ${nf0.format(at)} tentati omicidi e ${nf0.format(le)} lesioni dolose, e quanti con un coltello non si sa.`;
+    }
   }
 
   // ------------------------------------------------------------------ prima della condanna (custodia cautelare)
@@ -5522,6 +5726,7 @@
       if (has("proc-facts") || $('[data-dd="processi"]') || allSources) loads.push(loadProcessi());
       if (has("es-facts") || $('[data-dd="esecuzione"]') || allSources) loads.push(loadEsecuzione());
       if ($('[data-dd="bombe"]') || allSources) loads.push(loadBombe());
+      if (has("col-facts") || $('[data-dd="coltelli"]') || allSources) loads.push(loadColtelli());
       if (allSources) QINDEX.forEach((id) => loadQuart(id));
       // L'indirizzo dice quale scheda è aperta: si legge all'apertura e a ogni cambio (tasto indietro, link #roma, un
       // indirizzo scritto a mano). Le maiuscole non contano (#ROMA). Un indirizzo che non è una scheda chiude quella aperta.
