@@ -913,11 +913,16 @@ footer.colophon .logos .set { display: flex; flex-wrap: wrap; align-items: cente
 .source-logos .logo-fatto { -webkit-mask-image: url(img/press/il-fatto-quotidiano.svg); mask-image: url(img/press/il-fatto-quotidiano.svg); aspect-ratio: 108 / 39.3; height: 26px; }
 .source-logos .logo-rainews { -webkit-mask-image: url(img/press/rainews24.svg); mask-image: url(img/press/rainews24.svg); aspect-ratio: 1634.684 / 500; height: 20px; }
 .source-logos .logo-foglio { -webkit-mask-image: url(img/press/il-foglio.svg?v=2); mask-image: url(img/press/il-foglio.svg?v=2); aspect-ratio: 1079.3 / 171.7; height: 15px; }
-/* su uno schermo largo fonti e testate stanno su una riga sola: etichetta, cinque fonti, etichetta, tre testate */
-@media (min-width: 1140px) {
-  footer.colophon .logos { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 14px 44px; }
-  footer.colophon .logos .source-logos { display: flex; gap: 16px; }
-  footer.colophon .logos .set { flex-wrap: nowrap; }
+/* NPR e PBS (10 dicembre 2026): i loghi ufficiali ridotti a una sola sagoma, con le lettere e i profili ritagliati;
+   nei tre quadrati di NPR un filo vuoto li tiene distinti, come nella versione a un colore */
+.source-logos .logo-npr { -webkit-mask-image: url(img/press/npr.svg); mask-image: url(img/press/npr.svg); aspect-ratio: 3 / 1; height: 17px; }
+.source-logos .logo-pbs { -webkit-mask-image: url(img/press/pbs.svg); mask-image: url(img/press/pbs.svg); aspect-ratio: 135 / 56; height: 22px; }
+/* su uno schermo largo fonti e testate stanno su una riga sola: etichetta, cinque fonti, etichetta, cinque testate;
+   con NPR e PBS la riga è lunga quasi quanto la pagina (1168px), quindi spazi un po' più stretti e soglia più alta */
+@media (min-width: 1220px) {
+  footer.colophon .logos { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 14px 40px; }
+  footer.colophon .logos .source-logos { display: flex; gap: 12px; }
+  footer.colophon .logos .set { flex-wrap: nowrap; gap: 10px 18px; }
 }
 /* sul telefono l'etichetta va sopra i suoi loghi */
 @media (max-width: 560px) {
