@@ -17,11 +17,17 @@ riconoscibile sembrerebbe indicata come esempio.
 La scheda delle bombe a Roma non ha una foto: è la carta dei municipi di Roma (data/bombe/municipi.json, confini da
 OpenStreetMap) con un punto per episodio (data/bombe/episodi.json), disegnata qui e passata nello stesso filtro.
 Nemmeno quella dei coltelli: sono le due linee del suo grafico, le morti per aggressione con un'arma da fuoco (chiara)
-e con un'arma da taglio (nera) dal 2003 (data/coltelli.json), disegnate qui come le bombe. Niente lame in foto.
+e con un'arma da taglio (nera) dal 2003 (data/coltelli.json), disegnate qui come le bombe.
+
+Le foto di testata (HEROES) stanno in cima a un approfondimento, sotto il titolo, a tutta larghezza: img/dd/<chiave>-hero.jpg,
+larghe 2000 pixel, con le proporzioni della foto (il ritaglio lo fa object-fit in vc.css, .dd-hero) e lo stesso filtro.
+Per ora solo i coltelli: un coltello da caccia su fondo nero, chiesto da Jacopo il 10 dicembre 2026 («una foto header in alto
+come hero con pugnali o qualcosa di simile»).
 
 Uso:  python3 scripts/make_dd_shots.py          (scarica le foto da images.unsplash.com e riscrive img/dd/)
       python3 scripts/make_dd_shots.py minori   (solo le chiavi indicate, le altre foto restano come sono)
       python3 scripts/make_dd_shots.py coltelli (solo l'immagine disegnata dei coltelli, senza rete)
+      python3 scripts/make_dd_shots.py coltelli-hero (solo la foto di testata dei coltelli)
 """
 import io
 import pathlib
@@ -46,6 +52,12 @@ SHOTS = {
     "processi":   ("photo-1583521214690-73421a1829a9", "stacks-of-paper-documents-and-file-folders-snNHKZ-mGfE", "Wesley Tingey", 0.5, 0.6, 1.0),
     "esecuzione": ("photo-1791777107532-7301b3a8eedd", "apartment-building-facade-at-night-378FLAOipMY", "Ian An", 0.5, 0.5, 0.45),
 }
+
+# foto di testata: chiave: (file su images.unsplash.com, pagina della foto, autore, lift)
+HEROES = {
+    "coltelli": ("photo-1606976467874-31e4342935f4", "silver-and-black-kitchen-knife-jdy5RMzMtvI", "David Ballew", 0.85),
+}
+HERO_W = 2000
 
 
 def crop21(im, fx, fy):
@@ -132,6 +144,16 @@ def main(keys):
         dest = OUT / "bombe.jpg"
         tone(draw_bombe(), 1.0).save(dest, quality=70, optimize=True, progressive=True)
         print(f"{dest.relative_to(ROOT)}  {dest.stat().st_size // 1024} KB  disegnata da data/bombe/")
+    for key, (file, page, author, lift) in HEROES.items():
+        if keys and f"{key}-hero" not in keys:
+            continue
+        req = urllib.request.Request(f"https://images.unsplash.com/{file}?w={HERO_W}&q=90&fm=jpg", headers={"User-Agent": "atlante-della-sicurezza"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            src = Image.open(io.BytesIO(r.read()))
+        src = src.resize((HERO_W, round(src.height * HERO_W / src.width)), Image.LANCZOS)
+        dest = OUT / f"{key}-hero.jpg"
+        tone(src, lift).save(dest, quality=68, optimize=True, progressive=True)
+        print(f"{dest.relative_to(ROOT)}  {dest.stat().st_size // 1024} KB  {src.width}x{src.height}  foto di {author}, https://unsplash.com/photos/{page}")
     for key, (file, page, author, fx, fy, lift) in SHOTS.items():
         if keys and key not in keys:
             continue
