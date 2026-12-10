@@ -21,8 +21,8 @@ e con un'arma da taglio (nera) dal 2003 (data/coltelli.json), disegnate qui come
 
 Le foto di testata (HEROES) stanno in cima a un approfondimento, sotto il titolo, a tutta larghezza: img/dd/<chiave>-hero.jpg,
 larghe 2000 pixel, con le proporzioni della foto (il ritaglio lo fa object-fit in vc.css, .dd-hero) e lo stesso filtro.
-Per ora solo i coltelli: un coltello da caccia su fondo nero, chiesto da Jacopo il 10 dicembre 2026 («una foto header in alto
-come hero con pugnali o qualcosa di simile»).
+Per ora solo i coltelli: la punta di una lama nel buio, chiesta da Jacopo il 10 dicembre 2026 («una foto header in alto
+come hero con pugnali o qualcosa di simile») e scelta lo stesso giorno tra otto (la «D»; prima c'era un coltello da caccia).
 
 Uso:  python3 scripts/make_dd_shots.py          (scarica le foto da images.unsplash.com e riscrive img/dd/)
       python3 scripts/make_dd_shots.py minori   (solo le chiavi indicate, le altre foto restano come sono)
@@ -55,7 +55,7 @@ SHOTS = {
 
 # foto di testata: chiave: (file su images.unsplash.com, pagina della foto, autore, lift)
 HEROES = {
-    "coltelli": ("photo-1606976467874-31e4342935f4", "silver-and-black-kitchen-knife-jdy5RMzMtvI", "David Ballew", 0.85),
+    "coltelli": ("photo-1596301193617-fac8f9152904", "black-and-white-abstract-illustration-ywU3Pg6L1UE", "Octavian-Dan Craciun", 0.75),
 }
 HERO_W = 2000
 
