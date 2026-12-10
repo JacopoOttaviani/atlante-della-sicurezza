@@ -370,25 +370,25 @@ def build():
             "sources": [
                 {"id": "WHO Mortality Database", "label": "Organizzazione mondiale della sanità, WHO Mortality Database, dati grezzi ICD-10 "
                  "(aggiornamento di febbraio 2026): morti in Italia per aggressione (X85-Y09), con un oggetto tagliente o appuntito (X99) "
-                 "e con un'arma da fuoco (X93-X95), per anno, sesso ed età, dall'indagine ISTAT sui decessi e le cause di morte; popolazione per sesso ed età "
+                 "e con un’arma da fuoco (X93-X95), per anno, sesso ed età, dall’indagine ISTAT sui decessi e le cause di morte; popolazione per sesso ed età "
                  "dello stesso database. Uso non commerciale",
                  "en": "World Health Organization, WHO Mortality Database, raw ICD-10 data (February 2026 update): deaths in Italy from assault "
                  "(X85-Y09), by a sharp object (X99) and by firearm (X93-X95), by year, sex and age, from ISTAT’s survey of deaths and causes of death; "
                  "population by sex and age from the same database. Non-commercial use"},
                 {"id": "Le vittime di omicidio", "label": "ISTAT, Le vittime di omicidio, rapporti sugli anni 2021, 2022, 2023 e 2024, e appendice "
-                 "statistica del 2024 (tavola A.5), su dati del Ministero dell'Interno, Direzione centrale della polizia criminale: omicidi volontari "
+                 "statistica del 2024 (tavola A.5), su dati del Ministero dell’Interno, Direzione centrale della polizia criminale: omicidi volontari "
                  "consumati e mezzo usato. Tabelle copiate in scripts/coltelli_tabelle.json",
                  "en": "ISTAT, Homicide victims, reports on 2021, 2022, 2023 and 2024, and the 2024 statistical annex (table A.5), on data from the "
                  "Ministry of the Interior, Central Directorate of Criminal Police: intentional homicides and the means used. Tables copied into scripts/coltelli_tabelle.json"},
                 {"id": "(Dis)armati", "label": "Save the Children Italia, (Dis)armati (marzo 2026), su dati del Servizio analisi criminale del "
-                 "Ministero dell'Interno: minorenni denunciati o arrestati per porto di armi od oggetti atti ad offendere, 2014, 2019, 2024 e primo semestre 2025, "
+                 "Ministero dell’Interno: minorenni denunciati o arrestati per porto di armi od oggetti atti ad offendere, 2014, 2019, 2024 e primo semestre 2025, "
                  "per sesso, e ogni 1.000 residenti di 14-17 anni per regione nel primo semestre 2025",
                  "en": "Save the Children Italia, (Dis)armati (March 2026), on data from the Criminal Analysis Service of the Ministry of the Interior: "
                  "minors reported or arrested for carrying weapons or objects that can cause harm, 2014, 2019, 2024 and the first half of 2025, "
                  "by sex, and per 1,000 residents aged 14-17 by region in the first half of 2025"},
                 {"id": "ESPAD Italia", "label": "CNR, Istituto di fisiologia clinica, ESPAD Italia, rapporti 2024 («Sotto la superficie») e 2025 "
-                 "(«Adolescenti senza filtri»): studenti delle scuole superiori, tra 15 e 19 anni, che dicono di aver usato un'arma di qualunque tipo "
-                 "per ottenere qualcosa da qualcuno nell'ultimo anno, 2018-2025",
+                 "(«Adolescenti senza filtri»): studenti delle scuole superiori, tra 15 e 19 anni, che dicono di aver usato un’arma di qualunque tipo "
+                 "per ottenere qualcosa da qualcuno nell’ultimo anno, 2018-2025",
                  "en": "CNR, Institute of Clinical Physiology, ESPAD Italia, 2024 («Sotto la superficie») and 2025 («Adolescenti senza filtri») reports: "
                  "secondary-school students aged 15 to 19 who say they used a weapon of any kind to get something from someone in the past year, 2018-2025"},
             ],

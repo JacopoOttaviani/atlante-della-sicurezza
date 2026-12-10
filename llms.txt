@@ -210,7 +210,7 @@ Delitti denunciati ogni 100.000 residenti e posizione tra i capoluoghi: misurano
 - Organizzazione mondiale della sanità, WHO Mortality Database (dati grezzi ICD-10), dall’indagine ISTAT sui decessi e le cause di morte: morti per aggressione per mezzo usato. Uso non commerciale
 - ISTAT, Le vittime di omicidio (rapporti annuali 2021-2024), su dati del Ministero dell’Interno
 - Ministero dell’Interno, Servizio analisi criminale: minorenni denunciati o arrestati per porto di armi, pubblicati da Save the Children nel rapporto «(Dis)armati» (2026)
-- CNR, Istituto di fisiologia clinica, indagine ESPAD Italia sugli studenti delle scuole superiori (rapporti 2023-2025)
+- CNR, Istituto di fisiologia clinica, indagine ESPAD Italia sugli studenti delle scuole superiori (rapporti 2024 e 2025)
 - Articoli di cronaca citati episodio per episodio (RomaToday, Il Messaggero, Il Post e altre testate) per le bombe a Roma; indirizzi geocodificati con OpenStreetMap
 
 ## Autore

@@ -4216,7 +4216,10 @@
     if (has("col-young")) {
       const Ty = E.tot["15-29"], Ky = E.taglio["15-29"], Fy = E.fuoco["15-29"];
       const q = t0["quota_15-29_taglio"], qf = t0["quota_15-29_fuoco"], qp = tp["quota_15-29_taglio"];
-      const g15 = t0["taglio_15-19"], g20 = tp["taglio_20-24"];
+      // le classi di cinque anni, tutte contro lo stesso triennio prima del Covid
+      const B = [["15-19", "15 e 19", "15 and 19"], ["20-24", "20 e 24", "20 and 24"], ["25-29", "25 e 29", "25 and 29"]]
+        .map(([k, it, en]) => ({ w: L(it, en), t: tp["taglio_" + k] })).filter((b) => b.t);
+      const bz = d3.greatest(B, (b) => Math.abs(b.t.z));
       const ES = D.espad, ey = ES.anni, ev = ES.arma, eL = ey.length - 1, eMax = d3.maxIndex(ev);
       const o = oneIn(q.q1);
       $("#giov-title").textContent = EN
@@ -4224,9 +4227,9 @@
         : `Tra i giovani uccisi, ${o.pre}uno su ${o.w} muore accoltellato`;
       $("#giov-sub").textContent = EN
         ? `Between the ages of 15 and 29, the people killed in an assault went from ${nf0.format(q.n0)} in ${A0} to ${nf0.format(q.n1)} in ${A1}, three years taken together. Deaths from firearms fell more than those from blades, so bladed weapons went from ${nf1.format(q.q0)}% to ${nf1.format(q.q1)}% of these deaths and firearms from ${nf1.format(qf.q0)}% to ${nf1.format(qf.q1)}%; among victims of all ages, blades account for ${nf1.format(shK(k1))}%. ` +
-          `Meanwhile more students say they have used a weapon to get something from someone: ${nf1.format(ev[0])}% in ${ey[0]}, ${nf1.format(ev[eL])}% in ${ey[eL]}.`
+          `Meanwhile more students aged 15 to 19 say they have used a weapon, of any kind, to get something from someone: ${nf1.format(ev[0])}% in ${ey[0]}, ${nf1.format(ev[eL])}% in ${ey[eL]}.`
         : `Tra i 15 e i 29 anni, le persone uccise in un’aggressione sono passate da ${nf0.format(q.n0)} nel ${A0} a ${nf0.format(q.n1)} nel ${A1}, tre anni messi insieme. Le morti con un’arma da fuoco sono calate più di quelle con una lama: così le armi da taglio sono passate ${pctA("dal", q.q0)} ${pctA("al", q.q1)} di queste morti, le armi da fuoco ${pctA("dal", qf.q0)} ${pctA("al", qf.q1)}; tra le vittime di tutte le età le lame sono ${pctA("il", shK(k1))}. ` +
-          `Intanto sono di più gli studenti che dicono di aver usato un’arma per ottenere qualcosa da qualcuno: ${pctA("il", ev[0])} nel ${ey[0]}, ${pctA("il", ev[eL])} nel ${ey[eL]}.`;
+          `Intanto sono di più gli studenti tra 15 e 19 anni che dicono di aver usato un’arma, di qualunque tipo, per ottenere qualcosa da qualcuno: ${pctA("il", ev[0])} nel ${ey[0]}, ${pctA("il", ev[eL])} nel ${ey[eL]}.`;
       $("#col-young-sub").textContent = EN
         ? `People aged 15 to 29 killed in an assault in Italy, with a firearm and with a bladed weapon, per year, ${Yc[0]}–${last}. Death certificates.`
         : `Persone tra 15 e 29 anni uccise in un’aggressione in Italia, con un’arma da fuoco e con un’arma da taglio, l’anno, ${Yc[0]}–${last}. Certificati di morte.`;
@@ -4242,8 +4245,10 @@
       });
       // pochi morti: le classi di cinque anni solo qui, ognuna con il suo test
       $("#col-young-note").textContent = EN
-        ? `Compared with ${Ap} too, the share of blades among young people killed rose, from ${nf0.format(Math.round(qp.q0))}% to ${nf0.format(Math.round(qp.q1))}%${sig(qp) ? ", a difference that holds up statistically" : ""}. These are few deaths, though.` + (g15 ? ` Between 15 and 19, ${nf0.format(g15.n1)} people were killed with a bladed weapon in ${A1}, against ${nf0.format(g15.n0)} in ${A0}.` : "") + (g20 ? ` Between 20 and 24 there were ${nf0.format(g20.n1)}, against ${nf0.format(g20.n0)} in ${Ap}: a change that ${sig(g20) ? "holds up statistically" : "chance alone could explain"}.` : "")
-        : `Anche rispetto al ${Ap} la quota delle lame tra i giovani uccisi è salita, ${pctA0("dal", qp.q0)} ${pctA0("al", qp.q1)}${sig(qp) ? ", una differenza che regge alla prova statistica" : ""}. Sono però pochi morti.` + (g15 ? ` Tra 15 e 19 anni le persone uccise con un’arma da taglio sono state ${nf0.format(g15.n1)} nel ${A1}, contro ${nf0.format(g15.n0)} nel ${A0}.` : "") + (g20 ? ` Tra 20 e 24 anni sono state ${nf0.format(g20.n1)}, contro ${nf0.format(g20.n0)} nel ${Ap}: una differenza che ${sig(g20) ? "regge alla prova statistica" : "il caso da solo potrebbe spiegare"}.` : "");
+        ? `Compared with ${Ap} too, the share of blades among young people killed rose, from ${nf0.format(Math.round(qp.q0))}% to ${nf0.format(Math.round(qp.q1))}%${sig(qp) ? ", a difference that holds up statistically" : ""}. These are few deaths, though, and split by age they are fewer still.` + (B.length ? ` People killed with a bladed weapon in ${A1}, against ${Ap}: ${B.map((b) => `${nf0.format(b.t.n1)} against ${nf0.format(b.t.n0)} between ${b.w}`).join("; ")}. ` +
+          (sig(bz.t) ? `The change between ${bz.w} holds up statistically.` : Math.abs(bz.t.z) >= 1.9 ? `The largest change, between ${bz.w}, falls just short of holding up statistically: chance alone could still explain it.` : "None of these changes holds up statistically.") : "")
+        : `Anche rispetto al ${Ap} la quota delle lame tra i giovani uccisi è salita, ${pctA0("dal", qp.q0)} ${pctA0("al", qp.q1)}${sig(qp) ? ", una differenza che regge alla prova statistica" : ""}. Sono però pochi morti, e divisi per età lo sono ancora di più.` + (B.length ? ` Le persone uccise con un’arma da taglio nel ${A1}, contro il ${Ap}: ${eList(B.map((b) => `${nf0.format(b.t.n1)} contro ${nf0.format(b.t.n0)} tra ${b.w} anni`))}. ` +
+          (sig(bz.t) ? `La differenza tra ${bz.w} anni regge alla prova statistica.` : Math.abs(bz.t.z) >= 1.9 ? `La differenza più grande, tra ${bz.w} anni, non regge alla prova statistica, anche se di poco: il caso da solo potrebbe ancora spiegarla.` : "Nessuna di queste differenze regge alla prova statistica.") : "");
       $("#col-espad-sub").textContent = EN
         ? `Secondary-school students aged 15 to 19 who say they used a weapon of any kind to get something from someone in the past year, ${ey[0]}–${ey[eL]}. ESPAD Italia survey, CNR.`
         : `Studenti delle scuole superiori, tra 15 e 19 anni, che dicono di aver usato un’arma di qualunque tipo per ottenere qualcosa da qualcuno nell’ultimo anno, ${ey[0]}–${ey[eL]}. Indagine ESPAD Italia del CNR.`;
