@@ -296,11 +296,36 @@
     </div>
   </section>
 
+  <section class="block" id="giovani" aria-labelledby="giov-title">
+    <div class="wrap">
+      <header>
+        <div class="kicker">Young people and knives</div>
+        <h2 id="giov-title">Among young people killed, nearly one in two is stabbed to death</h2>
+        <p class="dek" id="giov-sub"></p>
+      </header>
+      <div class="carceri-grid two-even">
+        <div>
+          <p class="chart-title">Young people killed, by weapon</p>
+          <p class="chart-sub" id="col-young-sub"></p>
+          <div class="chart" id="col-young"></div>
+          <p class="note" id="col-young-note"></p>
+        </div>
+        <div>
+          <p class="chart-title">Students who say they used a weapon</p>
+          <p class="chart-sub" id="col-espad-sub"></p>
+          <div class="chart" id="col-espad"></div>
+          <p class="note" id="col-espad-note"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="block" id="porto" aria-labelledby="porto-title">
     <div class="wrap">
       <header>
         <div class="kicker">Who carries a weapon</div>
         <h2 id="porto-title">Minors reported for carrying weapons</h2>
+        <p class="dek" id="porto-sub"></p>
       </header>
       <div class="dd-split">
         <div>
@@ -314,6 +339,18 @@
           <p>Since 2026 the rules have been stricter. <a href="https://temi.camera.it/leg19/provvedimento/d-l-23-2026-disposizioni-urgenti-in-materia-di-sicurezza-pubblica-di-attivit-di-indagine-dell-autorit-giudiziaria-in-presenza-di-cause-di-giustificazione-di-funzionalit-delle-forze-di-polizia-e-del.html" rel="noopener">Decree-law 23 of 24 February 2026</a> (in Italian), converted by Law 54 of 24 April, raises the penalties for carrying blades longer than 8 centimetres without a reason, treats switchblades and butterfly knives as weapons, bans selling knives to minors and provides for a penalty for the parents of minors caught carrying them. Its effects are not in the data yet.</p>
         </aside>
       </div>
+      <h3 class="subhead">Region by region</h3>
+      <p class="chart-sub" id="col-porto-reg-sub"></p>
+      <div class="autori-provgrid">
+        <div>
+          <div class="pmap" id="col-porto-map"></div>
+          <div class="legend" id="col-porto-legend"></div>
+        </div>
+        <div class="prov-side">
+          <div class="rank regions autori-rank"><ol id="col-porto-reg"></ol></div>
+          <p class="note" id="col-porto-reg-note"></p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -324,7 +361,8 @@
         <h2 id="notes-title">What we do not know</h2>
       </header>
       <p class="note">No public statistic counts the people wounded with a knife. <span id="col-unknown-den"></span> Hospital admissions and emergency room visits are not published by weapon either. So a stabbing that does not kill ends up, if it is reported, among assaults or attempted homicides, with no record of what it was done with.</p>
-      <p class="note">The figures on this page are national only: with a few dozen deaths a year, region by region they would be too small to say anything. And for armed minors only four figures are public, with no weapon.</p>
+      <p class="note">Deaths are counted only for Italy as a whole: with a few dozen deaths a year, region by region the numbers would be too small to say anything. For armed minors there are four national figures and a single snapshot by region, the first half of 2025, relative to residents but without the counts. None of them records the weapon.</p>
+      <p class="note">No source says how many teenagers go around with a knife. Reports count those the police find. The ESPAD survey asks students whether they used a weapon to get something, not whether they carry one, and it does not reach those who have left school.</p>
       <details class="dd-method">
         <summary>How the numbers were built, and sources</summary>
         <div class="method">
@@ -339,7 +377,11 @@
           <h3>Covid</h3>
           <p>In 2020 and part of 2021 lockdowns changed almost every crime figure: in the charts those years are shaded in grey.</p>
           <h3>Armed minors</h3>
-          <p>The figures come from the Criminal Analysis Service of the Ministry of the Interior and were published by Save the Children in its report «(Dis)armati» (March 2026). They are public only for 2014, 2019, 2024 and the first half of 2025. They count minors reported or arrested for carrying weapons or objects that can cause harm (article 4 of Law 110 of 1975): knives, but also clubs, chains and other objects, without distinction.</p>
+          <p>The figures come from the Criminal Analysis Service of the Ministry of the Interior and were published by Save the Children in its report «(Dis)armati» (March 2026). They are public only for 2014, 2019, 2024 and the first half of 2025. They count minors reported or arrested for carrying weapons or objects that can cause harm (article 4 of Law 110 of 1975): knives, but also clubs, chains and other objects, without distinction. The report splits the figures between boys and girls and, for the first half of 2025, puts them on a map of the regions, per 1,000 residents aged 14 to 17: the values on this page are read from that map, which gives no counts. It also splits them between Italian and foreign nationals, but without the population of each group at the same age; that split is not shown here.</p>
+          <h3>Young people killed</h3>
+          <p>Between 15 and 29, death certificates count 165 deaths from assault in 2003 and 40 in 2023. The shares by weapon are computed on the three years taken together, with a test between two proportions; the five-year age bands (15–19, 20–24, 25–29) have few deaths and appear only in the notes, with their test.</p>
+          <h3>What students say</h3>
+          <p>The ESPAD Italia survey by the CNR Institute of Clinical Physiology asks a sample of secondary-school students aged 15 to 19 every year (20,201 in 2024) what they did in the past year. One question is whether they used a weapon of any kind to get something from someone. It is the students’ own answer, not a police report, and it does not say which weapon. The values from 2018 to 2024 are printed in the 2024 report; 2025 is the label on the chart in the 2025 report. 2020 was collected during the first lockdown, with a smaller sample, and compares only in part with the other years.</p>
           <h3>Sources</h3>
           <ul class="sources" id="sources" data-only="coltelli"></ul>
           <p>For the method behind the whole atlas: <a href="../progetto/#metodo">Methodology and sources</a>.</p>
