@@ -712,6 +712,12 @@ CHROME = re.compile(r'<header class="masthead">.*?</header>|<footer class="colop
 # giorno di quel commit, e al giro dopo la firma andrebbe avanti fino a quel giorno
 DERIVED = re.compile(r'(?:Aggiornato (?:il |l’)|Updated )<time class="dd-date" datetime="[^"]*">[^<]*</time>|'
                      r'"dateModified": "\d{4}-\d{2}-\d{2}"')
+# La fascia «Metodo e fonti» in fondo agli approfondimenti: dal 10 dicembre 2026 si apre tutta con un «+» (<details class="dd-notes">,
+# con l'etichetta e il titolo nel <summary>), mentre prima solo il metodo stava in un <details class="dd-method">. Le parole sono
+# le stesse, nello stesso ordine: dentro quella sezione i tag che la impaginano (header, details, summary, h2, h3, l'etichetta)
+# non contano, come i <div>, così chiuderla non data a quel giorno tutti gli approfondimenti
+NOTES_SEC = re.compile(r'<section class="block" id="note".*?</section>', re.S)
+NOTES_TAGS = re.compile(r'<span class="kicker">([^<]*)</span>|</?(?:header|details|summary|h2|h3)\b[^>]*>')
 
 
 def lastmod(rel):
@@ -720,7 +726,7 @@ def lastmod(rel):
     del logo, il blocco di Google Analytics in testa, la vecchia fila di pulsanti degli approfondimenti e la vecchia
     riga «Ne hanno parlato» di «Bombe a Roma», ora nel piè di pagina: cambiano tutte
     le pagine insieme, e un logo in più tra le fonti
-    non vuol dire che un approfondimento sia stato aggiornato. Non contano nemmeno i <div> e gli a capo: sono
+    non vuol dire che un approfondimento sia stato aggiornato. Non contano nemmeno i <div> e gli a capo, né i tag che impaginano la fascia «Metodo e fonti» (NOTES_TAGS): sono
     l'impaginazione, e una nota spostata in un'altra colonna, con le stesse parole nello stesso ordine, non è un
     aggiornamento. Tutto il resto conta, testo e attributi (un placeholder, una didascalia, un alt). Il 6 novembre 2026,
     con questa regola, le date di tutte le 133 pagine nella storia di git restavano quelle di prima. Non contano neanche
@@ -728,7 +734,8 @@ def lastmod(rel):
     il 3 dicembre 2026 questo ha riportato 18 approfondimenti, nove per lingua, dal 29 novembre alla data del loro ultimo
     cambio vero, tra il 21 ottobre e il 6 novembre; nessun'altra delle 136 pagine si è mossa."""
     git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout  # noqa: E731
-    body = lambda t: re.sub(r"\s+", " ", re.sub(r"</?div\b[^>]*>", " ", CHROME.sub("", DERIVED.sub("", re.sub(r"\?v=\d+", "", t))))).strip()  # noqa: E731
+    notes = lambda t: NOTES_SEC.sub(lambda m: NOTES_TAGS.sub(lambda k: f" {k.group(1) or ''} ", m.group(0)), t)  # noqa: E731
+    body = lambda t: re.sub(r"\s+", " ", re.sub(r"</?div\b[^>]*>", " ", notes(CHROME.sub("", DERIVED.sub("", re.sub(r"\?v=\d+", "", t)))))).strip()  # noqa: E731
     try:
         if git("status", "--porcelain", "--", rel).strip() and \
                 body(git("show", f"HEAD:{rel}")) != body((ROOT / rel).read_text(encoding="utf-8")):
