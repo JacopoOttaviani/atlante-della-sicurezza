@@ -4098,16 +4098,14 @@
       ? `Firearms were used in ${nf1.format(pL.tot.fuoco)}%. Since ${P[0].anno} ISTAT has published the weapon used in homicides: bladed weapons came first in ${FRACW[wins]} years out of ${FRACW[P.length]}.`
       : `Con un’arma da fuoco ${pctA("il", pL.tot.fuoco)}. Dal ${P[0].anno} l’ISTAT pubblica l’arma usata negli omicidi: le armi da taglio sono state le più usate in ${FRACW[wins]} anni su ${FRACW[P.length]}.`;
     $("#col-armi-sub").textContent = EN
-      ? `Intentional homicides in Italy, ${P[0].anno}–${pL.anno}, as counted by the police (ISTAT on Ministry of the Interior data). The rest were committed with blunt objects, by strangling, beating or other means.`
-      : `Omicidi volontari in Italia, ${P[0].anno}–${pL.anno}, contati dalle forze di polizia (ISTAT su dati del Ministero dell’Interno). Gli altri sono stati commessi con corpi contundenti, strangolando, a mani nude o in altri modi.`;
-    dumbbell($("#col-armi"), P.map((b) => ({
-      name: String(b.anno), a: b.tot.fuoco, b: b.tot.taglio,
-      tip: EN
-        ? `<b>${b.anno}</b><br>${nf0.format(b.n)} homicides<br>bladed weapon: ${nf1.format(b.tot.taglio)}%<br>firearm: ${nf1.format(b.tot.fuoco)}%`
-        : `<b>${b.anno}</b><br>${nf0.format(b.n)} omicidi<br>arma da taglio: ${nf1.format(b.tot.taglio)}%<br>arma da fuoco: ${nf1.format(b.tot.fuoco)}%`,
-    })), EN
-      ? { label: `Homicides with a firearm and with a bladed weapon, per 100, ${P[0].anno}–${pL.anno}`, unit: "per 100 homicides", keys: ["firearm", "bladed weapon"], max: 50, fmt: (v) => nf1.format(v) + "%" }
-      : { label: `Omicidi con un’arma da fuoco e con un’arma da taglio, ogni 100, ${P[0].anno}–${pL.anno}`, unit: "ogni 100 omicidi", keys: ["arma da fuoco", "arma da taglio"], max: 50, fmt: (v) => nf1.format(v) + "%" });
+      ? `Intentional homicides in Italy, ${P[0].anno}–${pL.anno}, as counted by the police (ISTAT on Ministry of the Interior data). In grey, all other means: blunt objects, strangling, beating and the rest. On the right, how many homicides in all.`
+      : `Omicidi volontari in Italia, ${P[0].anno}–${pL.anno}, contati dalle forze di polizia (ISTAT su dati del Ministero dell’Interno). In grigio tutti gli altri modi: corpi contundenti, strangolamento, a mani nude e il resto. A destra quanti omicidi in tutto.`;
+    // una barra per anno, da 0 a 100: arma da taglio, arma da fuoco e, in grigio, tutti gli altri modi; a destra quanti omicidi
+    stackBars($("#col-armi"), P.map((b) => ({ name: String(b.anno), n: b.n, parts: [b.tot.taglio, b.tot.fuoco, Math.max(0, 100 - b.tot.taglio - b.tot.fuoco)] })), [
+      { cls: "o3", label: L("arma da taglio", "bladed weapon") },
+      { cls: "o1", label: L("arma da fuoco", "firearm") },
+      { cls: "o5", label: L("altri modi", "other means") },
+    ], { cls: "years", counts: false, val: (r) => `${nf0.format(r.n)} ${L("omicidi", "homicides")}` });
     // quante morti per aggressione contano i certificati ogni 100 omicidi della polizia, negli anni in comune
     const cv = Object.values(D.polizia.copertura).map((v) => Math.round(v * 100));
     if (has("col-cover") && cv.length) $("#col-cover").textContent = EN ? `between ${d3.min(cv)} and ${d3.max(cv)}` : `tra ${d3.min(cv)} e ${d3.max(cv)}`;
@@ -4116,16 +4114,8 @@
     if (bc) {
       const i = Yc.indexOf(bc.anno);
       $("#col-note-1").textContent = EN
-        ? `The death certificates, a separate source, tell the same story: in ${bc.anno} a bladed weapon caused ${nf1.format(share(i))}% of deaths from assault, against ${nf1.format(bc.tot.taglio)}% of the homicides counted by the police.`
-        : `I certificati di morte, che sono un’altra fonte, dicono la stessa cosa: nel ${bc.anno} un’arma da taglio ha causato ${pctA("il", share(i))} delle morti per aggressione, contro ${pctA("il", bc.tot.taglio)} degli omicidi contati dalla polizia.`;
-    }
-    // ma contano meno persone: l'anno in cui il rapporto ISTAT stampa quanti omicidi con un'arma da taglio
-    const bn = P.find((b) => b.n_taglio != null && Yc.includes(b.anno));
-    if (bn && has("col-note-2")) {
-      const cn = M.taglio[Yc.indexOf(bn.anno)];
-      $("#col-note-2").textContent = EN
-        ? `Death certificates count fewer people, though: in ${bn.anno} they record ${nf0.format(cn)} people killed with a bladed weapon, the police ${nf0.format(bn.n_taglio)}. So the certificate figures on this page are an undercount.`
-        : `I certificati però contano meno persone: nel ${bn.anno} registrano ${nf0.format(cn)} persone uccise con un’arma da taglio, la polizia ${nf0.format(bn.n_taglio)}. Per questo i numeri dei certificati, in questa pagina, sono un conto per difetto.`;
+        ? `On weapons, though, they agree: in ${bc.anno} a bladed weapon caused ${nf1.format(share(i))}% of deaths according to the certificates and ${nf1.format(bc.tot.taglio)}% of homicides according to the police.`
+        : `Sulle armi, però, dicono la stessa cosa: nel ${bc.anno} un’arma da taglio ha causato ${pctA("il", share(i))} delle morti secondo i certificati e ${pctA("il", bc.tot.taglio)} degli omicidi secondo la polizia.`;
     }
     // la quota dell'arma da taglio sui trienni, come i confronti: un anno solo, con poche centinaia di morti, oscilla
     const k0 = [0, 1, 2], k1 = [L0 - 2, L0 - 1, L0], mean = (v, K) => d3.mean(K, (i) => v[i]);
@@ -4355,12 +4345,15 @@
   }
 
   // Barre al 100%, una per riga: rows = [{ name, parts: [n, …], strong }], cats = [{ cls, label }] nello stesso ordine.
-  function stackBars(el, rows, cats) {
+  // o (facoltativo): val(r, tot) per il testo a destra (di solito il totale), counts: false se le parti sono già quote
+  // su 100 (allora passandoci sopra si legge solo la quota), cls per una classe in più sulla lista.
+  function stackBars(el, rows, cats, o = {}) {
+    const val = o.val || ((r, tot) => nf0.format(tot));
     el.innerHTML = `<ul class="sbar-key" aria-hidden="true">${cats.map((c) => `<li><i class="${c.cls}"></i>${c.label}</li>`).join("")}</ul>` +
-      `<ol class="sbars">${rows.map((r, j) => {
+      `<ol class="sbars${o.cls ? " " + o.cls : ""}">${rows.map((r, j) => {
         const tot = d3.sum(r.parts);
-        const segs = r.parts.map((n, i) => { const p = (100 * n) / tot; return `<i class="${cats[i].cls}" style="width:${p}%" title="${esc(cats[i].label)}: ${nf1.format(p)}% (${nf0.format(n)})">${p >= 7 ? `<span>${nf0.format(Math.round(p))}%</span>` : ""}</i>`; }).join("");
-        return `<li${r.strong ? ' class="strong"' : ""}><span class="name">${esc(r.name)}</span><span class="sbar rv-grow" style="--i:${j}">${segs}</span><span class="val">${nf0.format(tot)}</span></li>`;
+        const segs = r.parts.map((n, i) => { const p = (100 * n) / tot; return `<i class="${cats[i].cls}" style="width:${p}%" title="${esc(cats[i].label)}: ${nf1.format(p)}%${o.counts === false ? "" : ` (${nf0.format(n)})`}">${p >= 7 ? `<span>${nf0.format(Math.round(p))}%</span>` : ""}</i>`; }).join("");
+        return `<li${r.strong ? ' class="strong"' : ""}><span class="name">${esc(r.name)}</span><span class="sbar rv-grow" style="--i:${j}">${segs}</span><span class="val">${val(r, tot)}</span></li>`;
       }).join("")}</ol>`;
     reveal(el, el.querySelectorAll("li"));
   }
