@@ -1355,6 +1355,37 @@ button.link:focus-visible { outline: 2px solid var(--focus); }
 /* la firma sotto il sommario; la data è il dateModified della pagina, e la riscrive build_seo.py */
 .dd-byline { margin: 14px 0 0; font-size: var(--step--1); color: var(--muted); }
 .dd-byline a { color: var(--ink-2); font-weight: 600; text-decoration-color: var(--rule); }
+/* la testata con la foto (.dd-hero, per ora solo i coltelli): la foto a tutta larghezza sotto la barra, con gli strati del
+   film della home (.vh-media: verde, righe, vignetta, grana, velo) e il titolo in basso a sinistra, chiaro sul velo.
+   La foto è già in scala di grigi, cotta da scripts/make_dd_shots.py (HEROES); --hero-pos sposta il ritaglio. */
+main > .dd-head.dd-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(420px, 64svh, 620px);
+  padding-block: 96px 34px;
+  background: #0e1110;
+  color: #eef0ec;
+  color-scheme: dark;
+  border-bottom: 0;
+}
+.dd-hero > .wrap { width: 100%; }
+.dd-hero .vh-media img { display: block; object-fit: cover; object-position: var(--hero-pos, 62% 50%); }
+/* qui non c'è il tasto per fermare il film: righe e grana restano ferme, come sulle schede quando il mouse non ci passa */
+.dd-hero :is(.vh-lines, .vh-grain) { animation: none; }
+.dd-hero h1 { color: #eef0ec; text-shadow: 0 1px 18px rgba(0, 0, 0, 0.45); }
+.dd-hero .dek { color: rgba(238, 240, 236, 0.88); }
+.dd-hero :is(.dd-crumb, .dd-byline) { color: rgba(238, 240, 236, 0.7); }
+.dd-hero :is(.dd-crumb, .dd-byline) a { color: #eef0ec; text-decoration-color: rgba(238, 240, 236, 0.45); }
+/* telefono: dietro un titolo che occupa quasi tutto lo schermo la lama non si riconoscerebbe; la foto intera fa da fascia
+   in alto (le sue proporzioni, 3:2) e il titolo scende sotto, sul fondo scuro in cui la foto sfuma */
+@media (max-width: 640px) {
+  main > .dd-head.dd-hero { display: block; min-height: 0; padding-block: 58vw 26px; }
+  .dd-hero .vh-media { bottom: auto; height: 66.7vw; }
+  .dd-hero .vh-scrim { background: linear-gradient(to top, #0e1110 0, rgba(14, 17, 16, 0) 38%); }
+}
 /* in fondo a ogni approfondimento «che cosa non sappiamo» resta in vista; il metodo per esteso e le fonti si aprono a richiesta */
 details.dd-method { margin-top: 24px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 details.dd-method > summary { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; padding: 14px 2px; cursor: pointer; list-style: none; font-weight: 700; }
