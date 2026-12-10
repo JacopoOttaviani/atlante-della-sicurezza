@@ -24,7 +24,8 @@ Children sono copiate a mano in scripts/coltelli_tabelle.json, con la pagina di 
 Si ferma se: una riga dell'OMS non ha le età nel formato atteso o le età non sommano il totale; manca un anno tra il primo
 e l'ultimo; uomini e donne non sommano il totale; una distribuzione per arma dei rapporti ISTAT non somma 100 (entro 0,3);
 le morti dei certificati sono meno del 70% o più del 100% degli omicidi contati dalla polizia; negli anni che hanno tutte e
-due le fonti la quota di morti con un'arma da taglio o da fuoco differisce di più di 5 punti tra certificati e polizia.
+due le fonti la quota di morti con un'arma da taglio o da fuoco differisce di più di 5 punti tra certificati e polizia;
+la popolazione dell'OMS (uomini più donne) si allontana di più del 3% da quella implicita nei quozienti ISTAT.
 """
 import csv
 import io
@@ -51,6 +52,9 @@ WHO_FILES = {
     "icd10_part5.zip": "morticd10_part5.zip?sfvrsn=ad970d0b_34",
     "icd10_part6.zip": "morticd10_part6.zip?sfvrsn=ec801a61_4",
 }
+# La popolazione per sesso ed età, per i tassi di uomini, donne e giovani: l'OMS la pubblica in un file a parte, senza
+# sfvrsn. Per l'Italia manca il 2022 (lo si prende a metà tra 2021 e 2023) e il 2020 ripete il 2019 (nessun confronto lo usa).
+WHO_POP = ("pop.zip", "mort_pop.zip")
 ITALY = "4180"
 FIRST = 2003  # l'Italia usa l'ICD-10 dal 2003
 
@@ -80,6 +84,41 @@ def who_files():
             os.remove(path)
             raise SystemExit(f"{name}: non è un file zip (l'indirizzo è cambiato?)")
     return [os.path.join(WHO_DIR, n) for n in WHO_FILES]
+
+
+def load_pop(Y, pop_istat):
+    """Popolazione dell'Italia per anno: uomini, donne e residenti tra 15 e 29 anni (Pop9-Pop11, come le morti).
+    Un anno che manca tra due presenti prende la media dei due; si ferma se uomini e donne si allontanano di più del 3%
+    dalla popolazione implicita nei quozienti ISTAT."""
+    path = os.path.join(WHO_DIR, WHO_POP[0])
+    if not (os.path.exists(path) and zipfile.is_zipfile(path)):
+        log("OMS: scarico la popolazione")
+        req = urllib.request.Request(WHO_BASE + WHO_POP[1], headers={"User-Agent": "Mozilla/5.0 (Atlante della Sicurezza)"})
+        with urllib.request.urlopen(req, timeout=600) as r, open(path, "wb") as f:
+            f.write(r.read())
+    out = {}
+    with zipfile.ZipFile(path) as z:
+        for member in z.namelist():
+            with z.open(member) as fb:
+                for row in csv.DictReader(io.TextIOWrapper(fb, encoding="latin-1", newline="")):
+                    if row["Country"] != ITALY or row["Admin1"] or row["SubDiv"] or row["Sex"] not in ("1", "2"):
+                        continue
+                    v = lambda k: float(row.get(k) or 0)  # noqa: E731
+                    d = out.setdefault(int(row["Year"]), {"m": 0, "f": 0, "15-29": 0})
+                    d["m" if row["Sex"] == "1" else "f"] += v("Pop1")
+                    d["15-29"] += v("Pop9") + v("Pop10") + v("Pop11")
+    filled = []
+    for y in Y:
+        if y not in out:
+            if y - 1 in out and y + 1 in out:
+                out[y] = {k: (out[y - 1][k] + out[y + 1][k]) / 2 for k in out[y - 1]}
+                filled.append(y)
+            else:
+                raise SystemExit(f"popolazione dell'OMS: manca il {y} e non si può stimare")
+        gap = (out[y]["m"] + out[y]["f"]) / pop_istat[y] - 1
+        if abs(gap) > 0.03:
+            raise SystemExit(f"popolazione dell'OMS {y}: {gap:+.1%} rispetto a quella implicita nei quozienti ISTAT")
+    return out, filled
 
 
 def group(cause):
@@ -237,9 +276,14 @@ def build():
     # tassi per milione di abitanti, con la popolazione implicita nei quozienti ISTAT
     rate = {k: [round(M[k][i] / pop[y] * 1e6, 3) for i, y in enumerate(Y)] for k in ("tot", "taglio", "fuoco", "altro")}
 
-    def tri(k, ys, src=None):
+    # uomini, donne e giovani si confrontano con la popolazione dello stesso sesso o della stessa età (OMS)
+    wpop, filled = load_pop(Y, pop)
+    log(f"  popolazione dell'OMS: tra 15 e 29 anni {wpop[Y[0]]['15-29']:,.0f} nel {Y[0]}, {wpop[Y[-1]]['15-29']:,.0f} nel {Y[-1]}"
+        + (f"; stimati a metà tra i vicini: {filled}" if filled else ""))
+
+    def tri(k, ys, src=None, den=None):
         src = src or M[k]
-        return sum(src[Y.index(y)] for y in ys), sum(pop[y] for y in ys)
+        return sum(src[Y.index(y)] for y in ys), sum((wpop[y][den] if den else pop[y]) for y in ys)
 
     last3 = Y[-3:]
     first3 = Y[:3]
@@ -253,12 +297,12 @@ def build():
             n0, p0 = tri(k, base)
             test[name][k] = rr_test(n1, p1, n0, p0)
         for a in ("15-29",):
-            n1, p1 = tri(None, last3, M["eta"]["taglio"][a])
-            n0, p0 = tri(None, base, M["eta"]["taglio"][a])
+            n1, p1 = tri(None, last3, M["eta"]["taglio"][a], a)
+            n0, p0 = tri(None, base, M["eta"]["taglio"][a], a)
             test[name]["taglio_" + a] = rr_test(n1, p1, n0, p0)
         for s in ("m", "f"):
-            n1, p1 = tri(None, last3, M["sesso"][s]["taglio"])
-            n0, p0 = tri(None, base, M["sesso"][s]["taglio"])
+            n1, p1 = tri(None, last3, M["sesso"][s]["taglio"], s)
+            n0, p0 = tri(None, base, M["sesso"][s]["taglio"], s)
             test[name]["taglio_" + s] = rr_test(n1, p1, n0, p0)
     for name, t in test.items():
         log(f"  {name} {t['anni']} → {t['contro']}: taglio rr {t['taglio']['rr']} z {t['taglio']['z']}, fuoco rr {t['fuoco']['rr']} "
@@ -270,15 +314,17 @@ def build():
 
     data = {
         "meta": {
-            "built": date.today().isoformat(), "years": Y, "last": Y[-1],
+            "built": date.today().isoformat(), "years": Y, "last": Y[-1], "pop_stimata": filled,
             "nota": "Morti per aggressione dai certificati di morte (ISTAT, cause di morte, attraverso il WHO Mortality Database); "
                     "omicidi e armi dalle statistiche delle forze di polizia (ISTAT su dati del Ministero dell'Interno).",
             "sources": [
                 {"id": "WHO Mortality Database", "label": "Organizzazione mondiale della sanità, WHO Mortality Database, dati grezzi ICD-10 "
                  "(aggiornamento di febbraio 2026): morti in Italia per aggressione (X85-Y09), con un oggetto tagliente o appuntito (X99) "
-                 "e con un'arma da fuoco (X93-X95), per anno, sesso ed età, dall'indagine ISTAT sui decessi e le cause di morte. Uso non commerciale",
+                 "e con un'arma da fuoco (X93-X95), per anno, sesso ed età, dall'indagine ISTAT sui decessi e le cause di morte; popolazione per sesso ed età "
+                 "dello stesso database. Uso non commerciale",
                  "en": "World Health Organization, WHO Mortality Database, raw ICD-10 data (February 2026 update): deaths in Italy from assault "
-                 "(X85-Y09), by a sharp object (X99) and by firearm (X93-X95), by year, sex and age, from ISTAT’s survey of deaths and causes of death. Non-commercial use"},
+                 "(X85-Y09), by a sharp object (X99) and by firearm (X93-X95), by year, sex and age, from ISTAT’s survey of deaths and causes of death; "
+                 "population by sex and age from the same database. Non-commercial use"},
                 {"id": "Le vittime di omicidio", "label": "ISTAT, Le vittime di omicidio, rapporti sugli anni 2021, 2022, 2023 e 2024, e appendice "
                  "statistica del 2024 (tavola A.5), su dati del Ministero dell'Interno, Direzione centrale della polizia criminale: omicidi volontari "
                  "consumati e mezzo usato. Tabelle copiate in scripts/coltelli_tabelle.json",

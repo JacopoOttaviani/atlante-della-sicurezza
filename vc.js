@@ -877,8 +877,8 @@
     if (COLT) {
       const D = COLT, L = D.meta.years.length - 1, M = D.morti;
       fill("coltelli", nf0.format(M.taglio[L]), EN
-        ? `people killed with a bladed weapon in ${D.meta.last}, according to death certificates; with a firearm, ${nf0.format(M.fuoco[L])}`
-        : `persone uccise con un’arma da taglio nel ${D.meta.last}, secondo i certificati di morte; con un’arma da fuoco, ${nf0.format(M.fuoco[L])}`);
+        ? `people killed with a bladed weapon in ${D.meta.last}, according to death certificates (the police count more); with a firearm, ${nf0.format(M.fuoco[L])}`
+        : `persone uccise con un’arma da taglio nel ${D.meta.last} secondo i certificati di morte (la polizia ne conta di più); con un’arma da fuoco, ${nf0.format(M.fuoco[L])}`);
     }
     if (ESEC) {
       const E = ESEC, L = E.meta.years.length - 1, r = Math.round((100 * altOf(E.uepe.italia, L)) / E.carcere.italia[L]);
@@ -4105,21 +4105,29 @@
         ? `The death certificates, a separate source, tell the same story: in ${bc.anno} a bladed weapon caused ${nf1.format(share(i))}% of deaths from assault, against ${nf1.format(bc.tot.taglio)}% of the homicides counted by the police.`
         : `I certificati di morte, che sono un’altra fonte, dicono la stessa cosa: nel ${bc.anno} un’arma da taglio ha causato ${pctA("il", share(i))} delle morti per aggressione, contro ${pctA("il", bc.tot.taglio)} degli omicidi contati dalla polizia.`;
     }
-    const fx = P.find((b) => b.stranieri_taglio != null && b.italiani_taglio != null);
-    $("#col-facts").innerHTML = (EN ? `
-      <div class="fact"><div class="fv">${nf0.format(M.taglio[L0])}</div><div class="fl">people killed with a bladed weapon in ${last}, according to death certificates. In ${Yc[0]} there were ${nf0.format(M.taglio[0])}.</div></div>
+    // ma contano meno persone: l'anno in cui il rapporto ISTAT stampa quanti omicidi con un'arma da taglio
+    const bn = P.find((b) => b.n_taglio != null && Yc.includes(b.anno));
+    if (bn && has("col-note-2")) {
+      const cn = M.taglio[Yc.indexOf(bn.anno)];
+      $("#col-note-2").textContent = EN
+        ? `Death certificates count fewer people, though: in ${bn.anno} they record ${nf0.format(cn)} people killed with a bladed weapon, the police ${nf0.format(bn.n_taglio)}. So the certificate figures on this page are an undercount.`
+        : `I certificati però contano meno persone: nel ${bn.anno} registrano ${nf0.format(cn)} persone uccise con un’arma da taglio, la polizia ${nf0.format(bn.n_taglio)}. Per questo i numeri dei certificati, in questa pagina, sono un conto per difetto.`;
+    }
+    // la quota dell'arma da taglio sui trienni, come i confronti: un anno solo, con poche centinaia di morti, oscilla
+    const k0 = [0, 1, 2], k1 = [L0 - 2, L0 - 1, L0], mean = (v, K) => d3.mean(K, (i) => v[i]);
+    const shK = (K) => (100 * d3.sum(K, (i) => M.taglio[i])) / d3.sum(K, (i) => M.tot[i]);
+    $("#col-facts").innerHTML = EN ? `
+      <div class="fact"><div class="fv">${nf0.format(M.taglio[L0])}</div><div class="fl">people killed with a bladed weapon in ${last}, according to death certificates, which count fewer than the police. In ${Yc[0]} there were ${nf0.format(M.taglio[0])}.</div></div>
       <div class="fact"><div class="fv">${fmtPct(t0.fuoco.rr - 1)}</div><div class="fl">deaths from firearms per resident, from ${A0} to ${A1}. With a bladed weapon: ${fmtPct(t0.taglio.rr - 1)}.</div></div>
-      <div class="fact"><div class="fv">${nf1.format(share(L0))}%</div><div class="fl">of deaths from assault in ${last} were caused by a bladed weapon. In ${Yc[0]}, ${nf1.format(share(0))}%.</div></div>` : `
-      <div class="fact"><div class="fv">${nf0.format(M.taglio[L0])}</div><div class="fl">persone uccise con un’arma da taglio nel ${last}, secondo i certificati di morte. Nel ${Yc[0]} erano ${nf0.format(M.taglio[0])}.</div></div>
+      <div class="fact"><div class="fv">${nf1.format(shK(k1))}%</div><div class="fl">of deaths from assault in ${A1} were caused by a bladed weapon. In ${A0}, ${nf1.format(shK(k0))}%.</div></div>` : `
+      <div class="fact"><div class="fv">${nf0.format(M.taglio[L0])}</div><div class="fl">persone uccise con un’arma da taglio nel ${last}, secondo i certificati di morte, che ne contano meno della polizia. Nel ${Yc[0]} erano ${nf0.format(M.taglio[0])}.</div></div>
       <div class="fact"><div class="fv">${fmtPct(t0.fuoco.rr - 1)}</div><div class="fl">le morti per arma da fuoco per abitante, dal ${A0} al ${A1}. Con un’arma da taglio: ${fmtPct(t0.taglio.rr - 1)}.</div></div>
-      <div class="fact"><div class="fv">${nf1.format(share(L0))}%</div><div class="fl">delle morti per aggressione nel ${last} è stata causata da un’arma da taglio. Nel ${Yc[0]} ${pctA("il", share(0))}.</div></div>`) + (fx ? (EN
-      ? `<div class="fact"><div class="fv">${nf0.format(fx.stranieri_taglio)}%</div><div class="fl">of foreign homicide victims in ${fx.anno} were killed with a bladed weapon; of Italian victims, ${nf0.format(fx.italiani_taglio)}%.</div></div>`
-      : `<div class="fact"><div class="fv">${nf0.format(fx.stranieri_taglio)}%</div><div class="fl">delle vittime straniere di omicidio nel ${fx.anno} è stata uccisa con un’arma da taglio; delle vittime italiane il ${nf0.format(fx.italiani_taglio)}%.</div></div>`) : "");
+      <div class="fact"><div class="fv">${nf1.format(shK(k1))}%</div><div class="fl">delle morti per aggressione nel ${A1} è stata causata da un’arma da taglio. Nel ${A0} ${pctA("il", shK(k0))}.</div></div>`;
 
     // vent'anni di certificati di morte
     $("#time-sub").textContent = EN
-      ? `From ${A0} to ${A1}, deaths from assault with a firearm fell by ${nf0.format(Math.round((1 - t0.fuoco.rr) * 100))}% per resident, those with a bladed weapon by ${nf0.format(Math.round((1 - t0.taglio.rr) * 100))}%. So the knife went from ${nf1.format(share(0))}% of these deaths in ${Yc[0]} to ${nf1.format(share(L0))}% in ${last}.`
-      : `Dal ${A0} al ${A1} le morti per aggressione con un’arma da fuoco sono calate ${delPct(t0.fuoco.rr - 1)} per abitante, quelle con un’arma da taglio ${delPct(t0.taglio.rr - 1)}. Così il coltello è passato ${pctA("dal", share(0))} di queste morti nel ${Yc[0]} ${pctA("al", share(L0))} nel ${last}.`;
+      ? `From ${A0} to ${A1}, deaths from assault with a firearm fell by ${nf0.format(Math.round((1 - t0.fuoco.rr) * 100))}% per resident, those with a bladed weapon by ${nf0.format(Math.round((1 - t0.taglio.rr) * 100))}%. So the knife went from ${nf1.format(shK(k0))}% of these deaths in ${A0} to ${nf1.format(shK(k1))}% in ${A1}.`
+      : `Dal ${A0} al ${A1} le morti per aggressione con un’arma da fuoco sono calate ${delPct(t0.fuoco.rr - 1)} per abitante, quelle con un’arma da taglio ${delPct(t0.taglio.rr - 1)}. Così il coltello è passato ${pctA("dal", shK(k0))} di queste morti nel ${A0} ${pctA("al", shK(k1))} nel ${A1}.`;
     $("#col-trend-sub").textContent = EN
       ? `Deaths from assault in Italy with a firearm and with a sharp or pointed object, ${Yc[0]}–${last}, from death certificates.`
       : `Morti per aggressione in Italia con un’arma da fuoco e con un oggetto tagliente o appuntito, ${Yc[0]}–${last}, dai certificati di morte.`;
@@ -4154,7 +4162,6 @@
         `Sono tornate ai livelli della metà degli anni Dieci (${fmtPct(tm.taglio.rr - 1)} rispetto al ${Am}${sig(tm.taglio) ? "" : ", una differenza non significativa"}), non oltre. Le morti per arma da fuoco hanno continuato a scendere: ${fmtPct(tp.fuoco.rr - 1)} rispetto al ${Ap}.`;
 
     // chi muore: per sesso ed età, media annua nei primi e negli ultimi tre anni
-    const k0 = [0, 1, 2], k1 = [L0 - 2, L0 - 1, L0], mean = (v, K) => d3.mean(K, (i) => v[i]);
     const y15 = E.taglio["15-29"], ty = t0["taglio_15-29"], tpy = tp["taglio_15-29"];
     // l'ultimo anno con più giovani uccisi dell'ultimo, per dire da quando non se ne contavano tanti
     let since = null;
@@ -4181,7 +4188,7 @@
       : { label: `Morti con un’arma da taglio l’anno, ${A0} e ${A1}, per sesso ed età`, unit: "morti l’anno", keys: [A0, A1], fmt: (v) => nf0.format(v), tickFmt: (v) => nf0.format(v) });
     // le donne tra le persone uccise con un'arma da taglio, nei primi e negli ultimi tre anni
     const fw0 = (100 * d3.sum(k0, (i) => S.f.taglio[i])) / d3.sum(k0, (i) => M.taglio[i]), fw1 = (100 * d3.sum(k1, (i) => S.f.taglio[i])) / d3.sum(k1, (i) => M.taglio[i]);
-    const p0 = P[0], pf = p0.f && p0.f.taglio != null && p0.m && p0.m.taglio != null;
+    const p0 = P.filter((b) => b.f && b.f.taglio != null && b.m && b.m.taglio != null).pop(), pf = !!p0;
     $("#col-vict-note").textContent = EN
       ? `Deaths of men with a bladed weapon fell ${t0.taglio_m.rr < 0.5 ? "by more than half" : delPct(t0.taglio_m.rr - 1)} per resident from ${A0} to ${A1}; those of women ${sig(t0.taglio_f) ? `changed ${delPct(t0.taglio_f.rr - 1)}` : "stayed roughly the same"}. ` +
         `So women went from ${pctA0("il", fw0)} to ${pctA0("il", fw1)} of the people killed with a bladed weapon.` + (pf ? ` According to the police, in ${p0.anno} a bladed weapon was used in ${nf1.format(p0.f.taglio)}% of the homicides of women and in ${nf1.format(p0.m.taglio)}% of those of men.` : "")
