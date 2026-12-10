@@ -1526,6 +1526,9 @@ details.dd-notes .method { padding: 10px 0 6px; }
 :is(.sbar, .sbar-key) .o2 { background: var(--mid); color: var(--ink); }
 :is(.sbar, .sbar-key) .o3 { background: var(--fall); color: #fff; }
 :is(.sbar, .sbar-key) .o4 { background: var(--fall-soft); color: #121614; }
+:is(.sbar, .sbar-key) .o5 { background: var(--rule); color: var(--ink-2); }
+/* righe con un anno per nome (le armi degli omicidi, coltelli): la colonna dei nomi è stretta e la barra resta sulla stessa riga anche sul telefono */
+.sbars.years li { grid-template-columns: 2.6em minmax(0, 1fr) auto; }
 .caut-disc { margin-top: 28px; }
 
 /* carcere per carcere: le due barre posti/persone, la carta dei cerchi, la scheda del carcere scelto, la tabella */
@@ -1593,6 +1596,8 @@ details.dd-notes .method { padding: 10px 0 6px; }
   #caut-waffle .waffle { max-width: 200px; }
   .sbars li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; }
   .sbars .sbar { grid-column: 1 / -1; grid-row: 2; }
+  .sbars.years li { grid-template-columns: 2.6em minmax(0, 1fr) auto; gap: 8px; }
+  .sbars.years .sbar { grid-column: auto; grid-row: auto; }
   /* i tre bottoni dei distretti si dividono la riga, il testo va a capo */
   #caut-dist-seg { display: flex; width: 100%; }
   #caut-dist-seg button { flex: 1 1 0; min-width: 0; padding-inline: 6px; white-space: normal; line-height: 1.2; }
