@@ -1,0 +1,65 @@
+{
+  "_nota": "Tabelle copiate a mano per l'approfondimento sugli accoltellamenti (scripts/build_coltelli.py). Ogni blocco dice da dove viene, con la pagina. Le percentuali sono quelle stampate nei rapporti ISTAT, arrotondate a un decimale: lo script controlla che ogni distribuzione sommi a 100 entro gli arrotondamenti.",
+
+  "omicidi_polizia": {
+    "fonte": "ISTAT, Le vittime di omicidio, anno 2024 (25 novembre 2025), appendice statistica corretta il 26 novembre 2025, tavola A.5, riga «Totale»: vittime di omicidio volontario consumato e quozienti per 100.000 abitanti, 2002-2024 (fonte: Ministero dell'Interno, Direzione centrale della polizia criminale)",
+    "url": "https://www.istat.it/wp-content/uploads/2025/11/Appendice-statistica_Vittime-di-omicidio_Anno-2025-Corretto.xlsx",
+    "anni": [2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    "n": [642, 716, 711, 600, 620, 632, 613, 589, 528, 551, 528, 502, 476, 469, 400, 357, 345, 315, 286, 303, 322, 334, 327],
+    "tasso": [1.1245436665, 1.2474044927, 1.2295043909, 1.0315183527, 1.0616463716, 1.075630307, 1.0352774507, 0.9889942238, 0.882656701, 0.9179227006, 0.8772039562, 0.8323438473, 0.7891154194, 0.7786868333, 0.665388865, 0.5949776735, 0.5761790448, 0.527381298, 0.4811667749, 0.5124027422, 0.5463143505, 0.5661643088, 0.5543856051]
+  },
+
+  "armi_polizia": [
+    {
+      "anno": 2021,
+      "fonte": "ISTAT, Vittime di omicidio, anno 2021 (24 novembre 2022), p. 4 e figura 2",
+      "url": "https://www.istat.it/it/files/2022/11/REPORT-VITTIME-DI-OMICIDIO_2021.pdf",
+      "n": 303,
+      "n_taglio": 119,
+      "tot": {"taglio": 39.3, "fuoco": 30.0, "impropria": 11.2, "percosse": 4.3, "altro": 15.2},
+      "m": {"taglio": 36.4, "fuoco": 35.9, "impropria": 11.4, "percosse": 4.3, "altro": 12.0},
+      "f": {"taglio": 43.7, "fuoco": 21.0, "impropria": 10.9, "percosse": 4.2, "altro": 20.2},
+      "stranieri_taglio": 55.2
+    },
+    {
+      "anno": 2022,
+      "fonte": "ISTAT, Vittime di omicidio, anno 2022 (novembre 2023), p. 5 e figura 3",
+      "url": "https://www.istat.it/it/files/2023/11/Vittime-di-omicidio-2022.pdf",
+      "n": 322,
+      "tot": {"fuoco": 37.0, "taglio": 32.6, "impropria": 9.3, "altro": 21.1},
+      "m": {"fuoco": 45.4, "taglio": 31.1, "impropria": 8.2, "altro": 15.3},
+      "f": {"fuoco": 23.8, "taglio": 34.9, "impropria": 11.1, "altro": 30.2},
+      "stranieri_taglio": 45.8
+    },
+    {
+      "anno": 2023,
+      "fonte": "ISTAT, Vittime di omicidio, anno 2023 (novembre 2024), p. 7",
+      "url": "https://www.istat.it/wp-content/uploads/2024/11/Report_Vittime-di-omicidio_Anno-2023.pdf",
+      "n": 334,
+      "tot": {"taglio": 37.4, "fuoco": 30.2, "impropria": 9.5, "altro": 22.7},
+      "m": {"fuoco": 33.2, "altro": 18.4},
+      "f": {"fuoco": 24.8, "altro": 30.8},
+      "stranieri_taglio": 52,
+      "italiani_taglio": 32
+    },
+    {
+      "anno": 2024,
+      "fonte": "ISTAT, Le vittime di omicidio, anno 2024 (25 novembre 2025), p. 7",
+      "url": "https://www.istat.it/wp-content/uploads/2025/11/Report_Le-vittime-di-omicidio_Anno-2024.pdf",
+      "n": 327,
+      "tot": {"taglio": 33.0, "fuoco": 30.0, "impropria": 8.6, "altro": 28.4},
+      "m": {"fuoco": 31.3},
+      "f": {"altro": 39.7},
+      "mafia_fuoco": "19 omicidi di criminalità organizzata di tipo mafioso, tutti con armi da fuoco"
+    }
+  ],
+
+  "porto_minori": {
+    "fonte": "Save the Children Italia, (Dis)armati. Un'indagine sulla diffusione della violenza giovanile, tra percezione e realtà (marzo 2026), pp. 28-29 e infografica 3, su dati del Servizio analisi criminale, Dipartimento della pubblica sicurezza, Ministero dell'Interno",
+    "url": "https://s3-www.savethechildren.it/public/allegati/disarmati.pdf",
+    "reato": "Porto di armi od oggetti atti ad offendere (legge 110/1975, articolo 4)",
+    "anni": [2014, 2019, 2024],
+    "n": [690, 778, 1946],
+    "primo_semestre_2025": 1096
+  }
+}

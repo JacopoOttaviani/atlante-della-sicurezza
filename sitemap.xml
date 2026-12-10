@@ -5,7 +5,7 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/"/>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -18,7 +18,7 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/approfondimenti/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/approfondimenti/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/approfondimenti/"/>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -102,11 +102,19 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://atlantedellasicurezza.it/approfondimenti/coltelli.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/approfondimenti/coltelli.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/approfondimenti/coltelli.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/approfondimenti/coltelli.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://atlantedellasicurezza.it/progetto/</loc>
     <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/progetto/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/progetto/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/progetto/"/>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
@@ -654,7 +662,7 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/"/>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -662,7 +670,7 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/approfondimenti/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/approfondimenti/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/approfondimenti/"/>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -746,11 +754,19 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://atlantedellasicurezza.it/en/approfondimenti/coltelli.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/approfondimenti/coltelli.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/approfondimenti/coltelli.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/approfondimenti/coltelli.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://atlantedellasicurezza.it/en/progetto/</loc>
     <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/progetto/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/progetto/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/progetto/"/>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.5</priority>
   </url>
 </urlset>
