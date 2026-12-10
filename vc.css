@@ -1529,6 +1529,43 @@ details.dd-notes .method { padding: 10px 0 6px; }
 :is(.sbar, .sbar-key) .o5 { background: var(--rule); color: var(--ink-2); }
 /* righe con un anno per nome (le armi degli omicidi, coltelli): la colonna dei nomi è stretta e la barra resta sulla stessa riga anche sul telefono */
 .sbars.years li { grid-template-columns: 2.6em minmax(0, 1fr) auto; }
+
+/* coltelli: gli ultimi casi nella cronaca (vc.js renderCasi). A sinistra la carta, che resta ferma mentre scorre
+   l'elenco a destra; sotto i 920px la carta sta sopra e l'elenco segue. Nero gli uccisi, blu (il colore delle lame
+   sulla pagina) i feriti. */
+.casi-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 0 0 18px; }
+.casi-key { margin: 0; font-family: var(--font-display); font-size: var(--step--1); color: var(--ink-2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.casi-key .k { width: 11px; height: 11px; border-radius: 50%; background: var(--fall); display: inline-block; }
+.casi-key .k.dead { background: var(--ink); }
+.casi-key .k:not(:first-child) { margin-left: 12px; }
+.casi-count { margin-left: 12px; color: var(--muted); }
+.casi-mapcol { position: sticky; top: calc(var(--bar-h) + 16px); }
+.casi-mapcol .note { margin: 10px 0 0; }
+.casi-land { fill: var(--land); }
+.casi-reg { fill: none; stroke: var(--surface); stroke-width: 0.9px; stroke-linejoin: round; pointer-events: none; }
+.casi-dot { fill: var(--fall); stroke: var(--surface); stroke-width: 1.2px; cursor: pointer; transition: opacity 0.2s; }
+.casi-dot.dead { fill: var(--ink); }
+.casi-dot.hot { stroke: var(--gold); stroke-width: 3px; }
+.casi-dot.off { opacity: 0.12; pointer-events: none; }
+.casi-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.caso { padding: 12px 10px 14px 28px; border-bottom: 1px solid var(--rule); position: relative; scroll-margin-top: calc(var(--bar-h) + 24px); transition: background-color 0.3s; }
+.caso::before { content: ""; position: absolute; left: 8px; top: 17px; width: 11px; height: 11px; border-radius: 50%; background: var(--fall); }
+.caso.dead::before { background: var(--ink); }
+.caso.hot { background: var(--hi, var(--paper-hi)); }
+.caso.flash { animation: caso-flash 1.6s ease-out; }
+@keyframes caso-flash { 0%, 30% { background: var(--gold-wash); } 100% { background: transparent; } }
+.caso p { margin: 0; }
+.caso-h { font-family: var(--font-display); font-size: var(--step--1); color: var(--muted); }
+.caso-h b { color: var(--ink); font-size: var(--step-0); }
+.caso-nota { font-size: 0.92em; }
+.caso-who { font-family: var(--font-display); font-size: var(--step--1); color: var(--ink-2); font-weight: 600; margin-top: 2px !important; }
+.caso-txt { margin-top: 6px !important; font-size: var(--step-0); line-height: 1.45; }
+.caso-src { list-style: none; margin: 6px 0 0; padding: 0; font-family: var(--font-display); font-size: var(--step--1); line-height: 1.4; }
+.caso-src li + li { margin-top: 3px; }
+.caso-src a { color: var(--ink-2); }
+.caso-src a b { color: var(--ink); }
+.casi-note { max-width: 78ch; margin: 22px 0 0; }
+@media (prefers-reduced-motion: reduce) { .caso.flash { animation: none; background: var(--gold-wash); } }
 .caut-disc { margin-top: 28px; }
 
 /* carcere per carcere: le due barre posti/persone, la carta dei cerchi, la scheda del carcere scelto, la tabella */
@@ -1590,6 +1627,7 @@ details.dd-notes .method { padding: 10px 0 6px; }
 
 @media (max-width: 920px) {
   .dd-split, .dd-cards, .dd-cards.two, .dd-cards.four, .autori-provgrid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .casi-mapcol { position: static; }
 }
 @media (max-width: 560px) {
   #caut-waffle { grid-template-columns: minmax(0, 1fr); }

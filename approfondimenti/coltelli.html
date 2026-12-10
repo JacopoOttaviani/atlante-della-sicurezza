@@ -45,7 +45,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../vc.css?v=107">
+<link rel="stylesheet" href="../vc.css?v=108">
 <!-- Dati strutturati (schema.org) per i motori di ricerca e gli assistenti AI. -->
 <script type="application/ld+json">
 {
@@ -267,6 +267,32 @@
           <p class="note" id="col-espad-note"></p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="block" id="casi" aria-labelledby="casi-title">
+    <div class="wrap">
+      <header>
+        <div class="kicker">Nella cronaca</div>
+        <h2 id="casi-title">Giovani accoltellati nelle ultime settimane, uno per uno</h2>
+        <p class="dek" id="casi-sub"></p>
+      </header>
+      <div class="casi-tools">
+        <div class="seg" id="casi-seg" role="group" aria-label="Quali casi mostrare">
+          <button type="button" data-f="all" aria-pressed="true">Tutti</button>
+          <button type="button" data-f="minori" aria-pressed="false">Minorenni</button>
+          <button type="button" data-f="morti" aria-pressed="false">Uccisi</button>
+        </div>
+        <p class="casi-key"><span class="k dead"></span>ucciso <span class="k"></span>ferito <span class="casi-count" id="casi-count" aria-live="polite"></span></p>
+      </div>
+      <div class="autori-provgrid casi-grid">
+        <div class="casi-mapcol">
+          <div class="pmap" id="casi-map"></div>
+          <p class="note">Ogni punto è un caso, al centro del comune. Passa sopra un punto per leggerlo, cliccalo per trovarlo nell’elenco.</p>
+        </div>
+        <ol class="casi-list" id="casi-list" aria-label="I casi, dal più recente"></ol>
+      </div>
+      <p class="note casi-note">Questo non è un conteggio. Nessuna fonte pubblica conta gli accoltellamenti, e i giornali raccontano alcuni casi e non altri: più punti in una zona dicono anche dove la cronaca locale è più seguita. Anche la nostra ricerca, sui siti dei giornali nazionali e locali, non è completa: qualche caso recente può mancare. Contano anche le ferite da machete e da altre lame. Età ed esiti sono quelli scritti negli articoli, che in qualche caso sono stati aggiornati dopo o cambiano da una testata all’altra. Quando gli articoli non dicono il giorno, la data è quella dei primi articoli, e accanto lo si dice. Nessun nome, né delle vittime né dei sospettati: per saperne di più ci sono gli articoli, e per i numeri <a href="#giovani">Giovani e coltelli</a> e <a href="#porto">Chi gira armato</a>. Casi raccolti il <time datetime="2026-12-10">10 dicembre 2026</time>.</p>
     </div>
   </section>
 
@@ -517,6 +543,6 @@
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
-<script src="../vc.js?v=107"></script>
+<script src="../vc.js?v=108"></script>
 </body>
 </html>

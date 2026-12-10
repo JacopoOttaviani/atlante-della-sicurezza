@@ -3020,6 +3020,7 @@
     if (GIUS && has("proc-facts")) renderProcessi();
     if (ESEC && has("es-facts")) renderEsecuzione();
     if (COLT && has("col-facts")) renderColtelli();
+    if (CASI && has("casi-map")) renderCasi();
     renderDeepCards();
     if (state.city) renderCity();
     if (state.place) renderProv();
@@ -4064,6 +4065,107 @@
       if (has("col-facts")) $("#col-facts").innerHTML = `<p class="note">${L("I dati sugli accoltellamenti non si sono caricati", "The data on stabbings did not load")} (${esc(e.message)}).</p>`;
       console.error(e);
     }
+  }
+
+  // ------------------------------------------------------------------ coltelli: gli ultimi casi nella cronaca
+
+  // data/coltelli_casi.json: i giovani sotto i 30 anni accoltellati in Italia, morti o feriti, uno per riga, presi a mano
+  // dagli articoli di giornale, con le fonti. Non è un conteggio: sono i casi più recenti che i giornali hanno raccontato.
+  // Niente nomi, né delle vittime né dei sospettati: chi vuole saperne di più apre gli articoli. Il punto è il centro del
+  // comune (lon e lat nel file, da data/comuni.json); più casi nello stesso comune si dispongono a girasole attorno al centro.
+  let CASI = null;
+  const casiState = { f: "all" };
+  async function loadCasi() {
+    try {
+      const r = await fetch(ROOT + "data/coltelli_casi.json");
+      if (!r.ok) throw new Error(r.status);
+      CASI = await r.json();
+      addSources(CASI.meta.sources, "coltelli");
+      if (has("casi-map")) {
+        seg("#casi-seg", "f", (v) => { casiState.f = v; renderCasi(); });
+        renderCasi();
+      }
+    } catch (e) {
+      if (has("casi-map")) $("#casi-list").innerHTML = `<li class="note">${L("I casi non si sono caricati", "The cases did not load")} (${esc(e.message)}).</li>`;
+      console.error(e);
+    }
+  }
+  // «dal 1 novembre», «dall’8 dicembre», «al 10 dicembre», «all’11 dicembre»
+  // «dal 14 novembre al 9 dicembre 2026»: l'anno una volta sola quando è lo stesso
+  const dayNoY = (d) => d.toLocaleDateString(LOCALE, { day: "numeric", month: "long" });
+  const artD = (p, d, noY) => ([8, 11].includes(d.getDate()) ? p + "ll’" : p + "l ") + (noY ? dayNoY(d) : dayLong(d));
+  const casoDay = (c) => isoDate(c.data).toLocaleDateString(LOCALE, { day: "numeric", month: "long" });
+  // quando gli articoli non dicono il giorno: «30 novembre (data dei primi articoli)»
+  const casoNota = (c) => (c.data_nota ? ` <span class="caso-nota">(${esc(EN ? c.data_nota_en : c.data_nota)})</span>` : "");
+  // «16 anni · ucciso», «Aged 23, female · seriously injured»
+  function casoWho(c) {
+    const f = c.sesso === "F";
+    const IT = { morto: f ? "uccisa" : "ucciso", "ferito grave": f ? "ferita gravemente" : "ferito gravemente", ferito: f ? "ferita" : "ferito", "ferito lieve": f ? "ferita lievemente" : "ferito lievemente" };
+    const ENW = { morto: "killed", "ferito grave": "seriously injured", ferito: "injured", "ferito lieve": "slightly injured" };
+    return EN ? `Aged ${c.eta}, ${f ? "female" : "male"} · ${ENW[c.esito]}` : `${c.eta} anni · ${IT[c.esito]}`;
+  }
+  function renderCasi() {
+    const C = CASI.casi, n = C.length, f = casiState.f;
+    const keep = (c) => f === "all" || (f === "minori" ? c.eta < 18 : c.esito === "morto");
+    const dead = C.filter((c) => c.esito === "morto").length, minors = C.filter((c) => c.eta < 18).length;
+    const d0 = isoDate(C[n - 1].data), d1 = isoDate(C[0].data);
+    $("#casi-title").textContent = EN ? `${n} young people stabbed in recent weeks, one by one` : `${n} giovani accoltellati nelle ultime settimane, uno per uno`;
+    // i numeri piccoli a parole, come in un articolo: «Uno è morto, tre avevano meno di 18 anni»
+    const word = (k) => (k <= 10 ? (EN ? ["no one", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"] : ["nessuno", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci"])[k] : nf0.format(k));
+    const cap = (t) => t[0].toUpperCase() + t.slice(1);
+    $("#casi-sub").textContent = EN
+      ? `The most recent cases we found in the news, from ${d0.getFullYear() === d1.getFullYear() ? dayNoY(d0) : dayLong(d0)} to ${dayLong(d1)}: people under 30 stabbed in Italy, killed or injured. ${cap(word(dead))} ${dead <= 1 ? "was" : "were"} killed and ${word(minors)} ${minors <= 1 ? "was" : "were"} under 18.`
+      : `Sono i casi più recenti che abbiamo trovato nei giornali, ${artD("da", d0, d0.getFullYear() === d1.getFullYear())} ${artD("a", d1)}: giovani con meno di 30 anni accoltellati in Italia, morti o feriti. ${cap(word(dead))} ${dead <= 1 ? "è morto" : "sono morti"}, ${word(minors)} ${minors <= 1 ? "aveva" : "avevano"} meno di 18 anni.`;
+
+    // la carta: l'Italia con i confini delle regioni, un punto per caso
+    const el = $("#casi-map"), { obj, land } = provShapes();
+    const w = Math.max(260, el.clientWidth), h = Math.round(Math.min(w * (w < 480 ? 1.4 : 1.18), 680));
+    const proj = d3.geoConicConformal().parallels([38, 46]).rotate([-12.5, 0]).fitExtent([[6, 6], [w - 6, h - 6]], land);
+    const path = d3.geoPath(proj);
+    const [[bx0], [bx1]] = path.bounds(land), vx = Math.max(0, Math.floor(bx0 - 6)), vw = Math.min(w - vx, Math.ceil(bx1 + 6) - vx);
+    const svg = d3.select(el).selectAll("svg").data([0]).join("svg").attr("class", "pfit").attr("viewBox", `${vx} 0 ${vw} ${h}`).attr("width", vw).attr("height", h)
+      .attr("role", "img").attr("aria-label", EN ? `Map of Italy with the ${n} cases, one dot each: the list beside it gives the same cases` : `Carta dell’Italia con i ${n} casi, un punto ciascuno: l’elenco accanto riporta gli stessi casi`);
+    svg.selectAll("*").remove();
+    svg.append("path").attr("class", "casi-land").attr("d", path(land));
+    svg.append("path").attr("class", "casi-reg").attr("d", path(topojson.mesh(TOPO, obj, (a, b) => a !== b && a.properties.reg_istat_code !== b.properties.reg_istat_code)));
+    svg.append("path").attr("class", "coast").attr("d", path(topojson.mesh(TOPO, obj, (a, b) => a === b)));
+    const r = w < 480 ? 5 : 6.5, dots = [];
+    d3.group(C, (c) => `${c.comune}|${c.prov}`).forEach((cs) => {
+      const [x, y] = proj([cs[0].lon, cs[0].lat]);
+      cs.forEach((c, i) => dots.push({ c, x: x + (i ? 2.2 * r * Math.sqrt(i) * Math.cos(i * 2.4) : 0), y: y + (i ? 2.2 * r * Math.sqrt(i) * Math.sin(i * 2.4) : 0) }));
+    });
+    const item = (c) => document.getElementById(`caso-${c.id}`);
+    const tipOf = (c) => `<b>${esc(c.comune)}</b> · ${casoDay(c)}${casoNota(c)}<br>${casoWho(c)}<br><span class="small">${esc(EN ? c.sintesi_en : c.sintesi)}</span>`;
+    svg.append("g").selectAll("circle").data(dots.slice().reverse()).join("circle")
+      .attr("class", (d) => `casi-dot${d.c.esito === "morto" ? " dead" : ""}${keep(d.c) ? "" : " off"}`)
+      .attr("cx", (d) => d.x).attr("cy", (d) => d.y).attr("r", r)
+      .on("mouseenter", function (ev, d) { d3.select(this).raise().classed("hot", true); item(d.c)?.classList.add("hot"); showTip(tipOf(d.c), ev); })
+      .on("mousemove", (ev, d) => showTip(tipOf(d.c), ev))
+      .on("mouseleave", function (ev, d) { d3.select(this).classed("hot", false); item(d.c)?.classList.remove("hot"); hideTip(); })
+      .on("click", (ev, d) => {
+        hideTip();
+        const li = item(d.c);
+        if (!li) return;
+        li.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        li.classList.remove("flash"); void li.offsetWidth; li.classList.add("flash");
+      });
+
+    // l'elenco: il più recente in alto
+    const list = $("#casi-list");
+    list.innerHTML = C.map((c) => `<li class="caso${c.esito === "morto" ? " dead" : ""}" id="caso-${c.id}" data-id="${c.id}"${keep(c) ? "" : " hidden"}>
+        <p class="caso-h"><time datetime="${c.data}">${casoDay(c)}</time>${casoNota(c)} · <b>${esc(c.comune)}</b> <span class="caso-prov">${esc(c.prov)}</span></p>
+        <p class="caso-who">${casoWho(c)}</p>
+        <p class="caso-txt">${esc(EN ? c.sintesi_en : c.sintesi)}</p>
+        <ul class="caso-src">${c.fonti.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener"><b>${esc(s.testata)}</b> · <span lang="it">${esc(s.titolo)}</span></a></li>`).join("")}</ul>
+      </li>`).join("");
+    const dotOf = (id) => svg.selectAll("circle.casi-dot").filter((d) => d.c.id === id);
+    list.querySelectorAll(".caso").forEach((li) => {
+      li.addEventListener("mouseenter", () => dotOf(li.dataset.id).raise().classed("hot", true));
+      li.addEventListener("mouseleave", () => dotOf(li.dataset.id).classed("hot", false));
+    });
+    const shown = C.filter(keep).length;
+    $("#casi-count").textContent = f === "all" ? "" : EN ? `${shown} of ${n} cases` : `${shown} ${shown === 1 ? "caso" : "casi"} su ${n}`;
+    reveal(el);
   }
 
   // le classi di età di data/coltelli.json, con il nome da mostrare
@@ -5804,6 +5906,7 @@
       if (has("es-facts") || $('[data-dd="esecuzione"]') || allSources) loads.push(loadEsecuzione());
       if ($('[data-dd="bombe"]') || allSources) loads.push(loadBombe());
       if (has("col-facts") || $('[data-dd="coltelli"]') || allSources) loads.push(loadColtelli());
+      if (has("casi-map") || allSources) loads.push(loadCasi());
       if (allSources) QINDEX.forEach((id) => loadQuart(id));
       // L'indirizzo dice quale scheda è aperta: si legge all'apertura e a ogni cambio (tasto indietro, link #roma, un
       // indirizzo scritto a mano). Le maiuscole non contano (#ROMA). Un indirizzo che non è una scheda chiude quella aperta.

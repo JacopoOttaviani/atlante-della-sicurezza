@@ -1,0 +1,212 @@
+{
+ "raccolti": "2026-12-10",
+ "nomi_vietati": ["Argint"],
+ "casi": [
+  {"data": "2026-12-09", "comune": "Cabras", "prov": "OR", "eta": 18, "sesso": "M", "esito": "ferito grave",
+   "sintesi": "La sera, in un centro di accoglienza per minori, durante una lite tra ospiti: una coltellata al torace che gli ha perforato un polmone. È stato arrestato un altro ospite.",
+   "sintesi_en": "In the evening, at a reception centre for minors, during a fight between residents: a stab wound to the chest that punctured a lung. Another resident was arrested.",
+   "fonti": [
+    {"testata": "L’Unione Sarda", "titolo": "Tensione tra fazioni al centro migranti di Cabras: diciottenne accoltellato, è grave", "data": "2026-12-09", "url": "https://www.unionesarda.it/news-sardegna/oristano-provincia/tensione-tra-fazioni-al-centro-migranti-di-cabras-diciottenne-accoltellato-e-grave-qhaoeeqi"},
+    {"testata": "Cagliaripad", "titolo": "Cabras, 18enne accoltellato al torace durante una lite: arrestato un altro giovane", "data": "2026-12-10", "url": "https://www.cagliaripad.it/682342/cabras-18enne-accoltellato-al-torace-durante-una-lite-arrestato-un-altro-giovane/"}
+   ]},
+  {"data": "2026-12-09", "comune": "Salerno", "prov": "SA", "eta": 19, "sesso": "M", "esito": "ferito",
+   "sintesi": "Nel tardo pomeriggio, durante una lite tra più persone sul lungomare Trieste: è stato colpito al volto con un’arma da taglio.",
+   "sintesi_en": "In the late afternoon, during a fight involving several people on the Lungomare Trieste seafront: he was cut in the face with a blade.",
+   "fonti": [
+    {"testata": "LIRATV", "titolo": "Salerno, rissa sul Lungomare Trieste: straniero accoltellato", "data": "2026-12-10", "url": "https://www.liratv.it/news/cronaca/salerno-rissa-sul-lungomare-trieste-straniero-accoltellato/"}
+   ]},
+  {"data": "2026-12-09", "comune": "Olgiate Molgora", "prov": "LC", "eta": 21, "sesso": "M", "esito": "ferito",
+   "sintesi": "Di notte, durante una lite in un appartamento: diverse coltellate. Portato in ospedale in condizioni che sembravano gravi, è stato dimesso con 15 giorni di prognosi.",
+   "sintesi_en": "At night, during a fight in a flat: several stab wounds. Taken to hospital in what first looked like a serious condition, he was discharged with 15 days to recover.",
+   "fonti": [
+    {"testata": "Lecco Notizie", "titolo": "Olgiate, lite in casa degenera in aggressione: ferito un 21enne", "data": "2026-12-09", "url": "https://lecconotizie.com/cronaca/merate-cronaca/olgiate-lite-in-casa-degenera-in-aggressione-ferito-un-21enne/"},
+    {"testata": "Il Giorno", "titolo": "Urla, minacce e poi i fendenti: 21enne accoltellato in un appartamento a Olgiate Molgora", "data": "2026-12-09", "url": "https://www.ilgiorno.it/lecco/cronaca/accoltellato-olgiate-molgora-nt7mv310"}
+   ]},
+  {"data": "2026-12-08", "comune": "Milano", "prov": "MI", "eta": 16, "sesso": "M", "esito": "morto",
+   "sintesi": "Trovato a terra la sera in un piccolo parco di via Dezza, vicino al carcere di San Vittore, con una coltellata al petto. È morto nella notte al Fatebenefratelli. La Procura indaga per omicidio.",
+   "sintesi_en": "Found on the ground in the evening in a small park on via Dezza, near San Vittore prison, with a stab wound to the chest. He died during the night at Fatebenefratelli hospital. Prosecutors are investigating a homicide.",
+   "fonti": [
+    {"testata": "Il Post", "titolo": "Un sedicenne è stato ucciso a coltellate in una zona centrale di Milano", "data": "2026-12-09", "url": "https://www.ilpost.it/2026/12/09/sedicenne-morto-milano-accoltellamento/"},
+    {"testata": "ANSA", "titolo": "Ragazzo di 16 anni ucciso a coltellate nel parco a Milano", "data": "2026-12-09", "url": "https://www.ansa.it/sito/notizie/cronaca/2026/12/09/16enne-ucciso-a-coltellate-nel-parco-a-milano_3e3f35f0-6a81-4840-a70c-7f3474570e2f.html"},
+    {"testata": "Il Post", "titolo": "Cosa sappiamo sul 16enne ucciso a Milano", "data": "2026-12-10", "url": "https://www.ilpost.it/2026/12/10/ragazzo-accoltellato-milano-cosa-sappiamo/"}
+   ]},
+  {"data": "2026-12-07", "comune": "Ravanusa", "prov": "AG", "eta": 19, "sesso": "M", "esito": "ferito lieve",
+   "sintesi": "La sera, in strada, colpito alla schiena da sconosciuti. Ospite di una comunità, è stato dimesso con 7 giorni di prognosi. I carabinieri cercano gli aggressori.",
+   "sintesi_en": "In the evening, in the street, stabbed in the back by unknown attackers. He lives in a care home and was discharged with 7 days to recover. Carabinieri are looking for the attackers.",
+   "fonti": [
+    {"testata": "AgrigentoNotizie", "titolo": "Diciannovenne accoltellato alle spalle: ferito ospite di una comunità", "data": "2026-12-09", "url": "https://www.agrigentonotizie.it/cronaca/ravanusa-accoltellato-schiena-caccia-aggressori-html.html"},
+    {"testata": "LiveSicilia", "titolo": "Diciannovenne accoltellato alle spalle: caccia agli aggressori", "data": "2026-12-09", "url": "https://livesicilia.it/accoltellato-ravanusa-19enne-alle-spalle/"}
+   ]},
+  {"data": "2026-12-06", "comune": "Sulmona", "prov": "AQ", "eta": 24, "sesso": "M", "esito": "ferito",
+   "sintesi": "Poco dopo mezzanotte, vicino a un pub del centro, durante una lite con un gruppo di giovani: ferito a un avambraccio e alla testa, 35 giorni di prognosi. Due uomini sono stati denunciati.",
+   "sintesi_en": "Just after midnight, near a pub in the town centre, during a fight with a group of young men: wounded in the forearm and the head, 35 days to recover. Two men were reported to prosecutors.",
+   "fonti": [
+    {"testata": "Il Centro", "titolo": "Sulmona, movida violenta: 24enne accoltellato in centro", "data": "2026-12-06", "url": "https://www.ilcentro.it/l-aquila/sulmona-movida-violenta-24enne-accoltellato-in-centro-p42zbrkr"},
+    {"testata": "ReteAbruzzo", "titolo": "Sulmona, accoltellamento nella movida: denunciati due egiziani", "data": "2026-12-07", "url": "https://www.reteabruzzo.com/2026/12/07/accoltellamento-a-sulmona-denunciati-due-egiziani-la-vittima-ha-una-prognosi-di-35-giorni/"}
+   ]},
+  {"data": "2026-12-04", "comune": "Guastalla", "prov": "RE", "eta": 22, "sesso": "M", "esito": "ferito lieve",
+   "sintesi": "Nel primo pomeriggio, a Pieve di Guastalla, una lite tra due ragazzi di 22 anni con un coltello e un tubo di ferro: uno è stato ferito a un braccio dalla lama, otto giorni di prognosi; l’altro è scappato. I carabinieri hanno denunciato un 22enne.",
+   "sintesi_en": "In the early afternoon, in Pieve di Guastalla, a fight between two 22-year-olds with a knife and an iron pipe: one was cut on the arm by the blade, eight days to recover; the other ran off. Carabinieri reported a 22-year-old to prosecutors.",
+   "fonti": [
+    {"testata": "il Resto del Carlino", "titolo": "Lite con spranga e coltello a Guastalla, denunciato 22enne", "data": "2026-12-06", "url": "https://www.ilrestodelcarlino.it/reggio-emilia/cronaca/lite-con-spranga-e-coltello-a-guastalla-denunciato-22enne-2a35bf23"}
+   ]},
+  {"data": "2026-12-03", "comune": "Roma", "prov": "RM", "eta": 25, "sesso": "M", "esito": "ferito grave",
+   "sintesi": "Verso le 22.40, nell’area degli autobus della stazione Tiburtina, dopo una lite: coltellate al volto davanti a decine di persone. La polizia ha fermato poco dopo un uomo di 23 anni.",
+   "sintesi_en": "Around 10.40 pm, in the bus area of Tiburtina station, after an argument: stabbed in the face in front of dozens of people. Police detained a 23-year-old man soon after.",
+   "fonti": [
+    {"testata": "Canale Dieci", "titolo": "«Tanto ti ammazzo», poi le coltellate al viso tra i bus della stazione Tiburtina", "data": "2026-12-06", "url": "https://canaledieci.it/2026/12/06/coltellate-volto-stazione-tiburtina/"},
+    {"testata": "ConfineLive", "titolo": "Roma, accoltellato al volto dopo una lite nell’area bus della stazione Tiburtina", "data": "2026-12-07", "url": "https://www.confinelive.it/roma-accoltellato-al-volto-dopo-una-lite-nellarea-bus-della-stazione-tiburtina/"}
+   ]},
+  {"data": "2026-12-02", "comune": "Arezzo", "prov": "AR", "eta": 29, "sesso": "M", "esito": "ferito lieve",
+   "sintesi": "Dopo le 18, vicino a un distributore di benzina, al culmine di una lite: ferito alla schiena, a una mano e a una gamba. È stato dimesso con pochi giorni di prognosi. Un ragazzo di 23 anni è stato arrestato.",
+   "sintesi_en": "After 6 pm, near a petrol station, at the height of an argument: wounded in the back, a hand and a leg. He was discharged with a few days to recover. A 23-year-old was arrested.",
+   "fonti": [
+    {"testata": "ArezzoNotizie", "titolo": "Lite finisce a coltellate, giovane ferito. Arrestato un 23enne", "data": "2026-12-03", "url": "https://www.arezzonotizie.it/cronaca/giovane-accoltellato-arrestato-aggressore.html"},
+    {"testata": "ArezzoNotizie", "titolo": "Accoltellato nei pressi del distributore, dimesso dopo le cure. Indagini sul movente", "data": "2026-12-04", "url": "https://www.arezzonotizie.it/cronaca/dimesso-accoltellato-distributore.html"}
+   ]},
+  {"data": "2026-11-30", "data_nota": "data dei primi articoli", "data_nota_en": "date of the first articles",
+   "comune": "Roma", "prov": "RM", "eta": 26, "sesso": "M", "esito": "ferito grave",
+   "sintesi": "Nella zona di Acilia, in strada, durante una lite per gelosia: una coltellata al torace, ricoverato in pericolo di vita. Un ragazzo di 24 anni è stato fermato. Gli articoli non dicono in che giorno.",
+   "sintesi_en": "In Acilia, in the street, during a fight over jealousy: a stab wound to the chest, in hospital in a life-threatening condition. A 24-year-old was detained. The articles do not say on which day.",
+   "fonti": [
+    {"testata": "RomaToday", "titolo": "Roma, accoltellato al petto per gelosia: 26enne in pericolo di vita", "data": "2026-11-30", "url": "https://www.romatoday.it/cronaca/accoltellato-lite-gelosia-acilia.html"},
+    {"testata": "Corriere Adriatico", "titolo": "Accoltella il rivale e lo lascia in fin di vita, poi chiama la fidanzata: «Me ne vado e non torno più»", "data": "2026-11-30", "url": "https://www.corriereadriatico.it/attualita/ostia_26enne_accoltellato_fermato_24enne_tentato_omicidio-9922163.html"}
+   ]},
+  {"data": "2026-11-28", "comune": "Ivrea", "prov": "TO", "eta": 26, "sesso": "M", "esito": "ferito grave",
+   "sintesi": "Nel pomeriggio, al Movicentro vicino alla stazione, mentre aspettava l’autobus: una coltellata al collo durante una rapina per un berretto. Due uomini sono stati fermati entro un giorno.",
+   "sintesi_en": "In the afternoon, at the Movicentro hub near the station, while waiting for a bus: stabbed in the neck in a robbery over a cap. Two men were detained within a day.",
+   "fonti": [
+    {"testata": "La Notte Online", "titolo": "Ivrea, rapina per un berretto finisce nel sangue: giovane accoltellato al collo, due arresti in meno di 24 ore", "data": "2026-12-01", "url": "https://www.lanotteonline.it/2026/12/01/ivrea-rapina-per-un-berretto-finisce-nel-sangue-giovane-accoltellato-al-collo-due-arresti-in-meno-di-24-ore/"}
+   ]},
+  {"data": "2026-11-27", "comune": "Palma Campania", "prov": "NA", "eta": 18, "sesso": "M", "esito": "ferito",
+   "sintesi": "Verso le 14.30, in un centro di accoglienza per minori, durante una rissa: cinque ferite tra torace e coscia, ricoverato ma non in pericolo di vita. È stato arrestato un ragazzo di 16 anni.",
+   "sintesi_en": "Around 2.30 pm, at a reception centre for minors, during a fight: five wounds to the chest and thigh, in hospital but not in danger. A 16-year-old was arrested.",
+   "fonti": [
+    {"testata": "NapoliToday", "titolo": "Violenta rissa tra giovani finisce nel sangue: 18enne in prognosi riservata", "data": "2026-11-28", "url": "https://www.napolitoday.it/cronaca/rissa-centro-minori-accoltellato-palma-campania.html"}
+   ]},
+  {"data": "2026-11-26", "comune": "Bologna", "prov": "BO", "eta": 19, "sesso": "M", "esito": "ferito grave",
+   "sintesi": "Verso le 21.30, in piazza Verdi, nella zona universitaria: colpito con delle bottiglie e poi accoltellato tre volte, lasciato a terra agonizzante davanti a un locale. Tre uomini sono stati arrestati per tentato omicidio.",
+   "sintesi_en": "Around 9.30 pm, in Piazza Verdi, in the university area: hit with bottles and then stabbed three times, left on the ground in agony outside a bar. Three men were arrested for attempted murder.",
+   "fonti": [
+    {"testata": "BolognaToday", "titolo": "Tentato omicidio in Piazza Verdi: 19enne accoltellato davanti a un locale, tre uomini arrestati", "data": "2026-11-27", "url": "https://www.bolognatoday.it/cronaca/tentato-omicidio-piazza-verdi-aggressione-polizia.html"},
+    {"testata": "il Resto del Carlino", "titolo": "“Aiuto, c’è un ragazzo ferito in piazza Verdi”. 3 arresti per tentato omicidio a Bologna", "data": "2026-11-27", "url": "https://www.ilrestodelcarlino.it/bologna/cronaca/tentato-omicidio-pluriaggravato-tre-arresti-vvxpapso"}
+   ]},
+  {"data": "2026-11-25", "comune": "Chieri", "prov": "TO", "eta": 21, "sesso": "M", "esito": "ferito grave",
+   "sintesi": "Verso le 18, in piazza Caselli: una coltellata alla gola. È stato ricoverato in gravi condizioni alle Molinette di Torino.",
+   "sintesi_en": "Around 6 pm, in Piazza Caselli: stabbed in the throat. He was taken to the Molinette hospital in Turin in a serious condition.",
+   "fonti": [
+    {"testata": "Quotidiano Piemontese", "titolo": "21enne accoltellato alla gola in piazza Caselli a Chieri: è grave", "data": "2026-11-25", "url": "https://www.quotidianopiemontese.it/2026/11/25/tentato-omicidio-chieri-piazza-caselli-accoltellato-gola/"},
+    {"testata": "Torino Oggi", "titolo": "Un 21enne accoltellato alla gola: è grave alle Molinette, caccia all’aggressore", "data": "2026-11-25", "url": "https://www.torinoggi.it/2026/11/25/leggi-notizia/argomenti/cronaca-11/articolo/un-21enne-accoltellato-alla-gola-e-grave-alle-molinette-caccia-allaggressore.html"}
+   ]},
+  {"data": "2026-11-25", "comune": "Roma", "prov": "RM", "eta": 29, "sesso": "M", "esito": "ferito grave",
+   "sintesi": "La sera, durante una lite in un appartamento al Quadraro: colpito con una bottiglia e con due coltellate al torace, soccorso in condizioni disperate. Sono stati arrestati un uomo di 53 anni e una donna di 72.",
+   "sintesi_en": "In the evening, during a fight in a flat in Quadraro: hit with a bottle and stabbed twice in the chest, found in a desperate condition. A 53-year-old man and a 72-year-old woman were arrested.",
+   "fonti": [
+    {"testata": "RomaToday", "titolo": "Quadraro: accoltellato al torace durante una lite in casa, grave un 29enne", "data": "2026-11-26", "url": "https://www.romatoday.it/cronaca/accoltellato-lite-quadraro-arresti.html"},
+    {"testata": "Canale Dieci", "titolo": "Accoltellato dopo una lite in casa al Quadraro: giovane soccorso in condizioni disperate", "data": "2026-11-26", "url": "https://canaledieci.it/2026/11/26/accoltellato-dopo-una-lite-in-casa-al-quadraro-giovane-soccorso-in-condizioni-disperate/"}
+   ]},
+  {"data": "2026-11-25", "comune": "Napoli", "prov": "NA", "eta": 19, "sesso": "M", "esito": "ferito",
+   "sintesi": "Nella notte, in corso Umberto, durante un tentativo di rapina: una coltellata al braccio. Non è grave.",
+   "sintesi_en": "At night, on Corso Umberto, during an attempted robbery: stabbed in the arm. His injuries are not serious.",
+   "fonti": [
+    {"testata": "Il Mattino", "titolo": "Napoli, ragazzo di 19 anni accoltellato al braccio in Corso Umberto durante un tentativo di rapina: non è grave", "data": "2026-11-25", "url": "https://www.ilmattino.it/napoli/cronaca/napoli_19enne_accoltellato_braccio_corso_umberto_via_duomo_tentativo_rapina_carabinieri_pellegrini-9912007.html"}
+   ]},
+  {"data": "2026-11-24", "comune": "Roma", "prov": "RM", "eta": 23, "sesso": "M", "esito": "ferito grave",
+   "sintesi": "All’alba, a San Lorenzo, in largo degli Osci: una coltellata all’addome, trovato a terra da alcuni passanti e ricoverato in pericolo di vita. Un ragazzo di 19 anni è stato fermato; secondo gli investigatori, per gelosia.",
+   "sintesi_en": "At dawn, in San Lorenzo, in Largo degli Osci: stabbed in the abdomen, found on the ground by passers-by and taken to hospital in a life-threatening condition. A 19-year-old was detained; investigators say the motive was jealousy.",
+   "fonti": [
+    {"testata": "Leggo", "titolo": "Sangue nella malamovida, accoltellato e abbandonato in strada: il giovane in fin di vita", "data": "2026-11-24", "url": "https://www.leggo.it/italia/roma/24_novembre_2026_accoltellato_san_lorenzo_23enne_gravi_condizioni-9910632.html"},
+    {"testata": "RomaToday", "titolo": "San Lorenzo, tenta di uccidere il rivale e lo accoltella per gelosia: arrestato 19enne", "data": "2026-12-04", "url": "https://romatoday.it/cronaca/arresto-accoltellato-san-lorenzo-largo-degli-osci.html"}
+   ]},
+  {"data": "2026-11-24", "comune": "Reggio nell'Emilia", "mostra": "Reggio Emilia", "prov": "RE", "eta": 20, "sesso": "M", "esito": "ferito lieve",
+   "sintesi": "Verso le 13.50, in piazza della Vittoria, nel giorno della festa di San Prospero: una coltellata a una gamba da un uomo a volto coperto, che è fuggito. Portato in ospedale con ferite non gravi.",
+   "sintesi_en": "Around 1.50 pm, in Piazza della Vittoria, on the day of the San Prospero festival: stabbed in the leg by a man with his face covered, who ran off. Taken to hospital with minor injuries.",
+   "fonti": [
+    {"testata": "Gazzetta di Reggio", "titolo": "Accoltellato in piazza della Vittoria nel giorno della festa di San Prospero", "data": "2026-11-25", "url": "https://www.gazzettadireggio.it/reggio/cronaca/2026/11/25/news/accoltellato-in-piazza-della-vittoria-nel-giorno-della-festa-di-san-prospero-1.100946903"},
+    {"testata": "il Resto del Carlino", "titolo": "«Ha colpito a volto coperto ed è fuggito. Il ferito è caduto a terra tra sangue e urla»", "data": "2026-11-25", "url": "https://www.ilrestodelcarlino.it/reggio-emilia/cronaca/ha-colpito-a-volto-coperto-2b3aa82f"}
+   ]},
+  {"data": "2026-11-23", "comune": "Napoli", "prov": "NA", "eta": 20, "sesso": "M", "esito": "ferito",
+   "sintesi": "All’alba, nella zona della stazione, vicino a piazza Garibaldi: un colpo di machete tra il collo e la spalla, con una frattura. Un uomo di 31 anni è stato arrestato dopo un inseguimento.",
+   "sintesi_en": "At dawn, near the central station and Piazza Garibaldi: a machete blow between the neck and the shoulder, with a fracture. A 31-year-old man was arrested after a chase.",
+   "fonti": [
+    {"testata": "La Rampa", "titolo": "Agguato a colpi di machete alla Ferrovia: sfregiato un ragazzo straniero, contusi tre poliziotti", "data": "2026-11-23", "url": "https://www.larampa.news/2026/11/napoli-agguato-colpi-machete-ferrovia-sfregiato-ragazzo-straniero-contusi-poliziotti/"},
+    {"testata": "La Bussola TV", "titolo": "Napoli, giovane colpito con un machete all’alba nei pressi della Stazione Centrale: arrestato 31enne", "data": "2026-11-23", "url": "https://www.labussolanews.it/2026/11/23/napoli-giovane-colpito-con-un-machete-allalba-nei-pressi-della-stazione-centrale-arrestato-31enne/"}
+   ]},
+  {"data": "2026-11-22", "comune": "Torino", "prov": "TO", "eta": 20, "sesso": "M", "esito": "ferito",
+   "sintesi": "Domenica in prima serata, tra via Monginevro e corso Trapani, dopo un litigio: diverse coltellate alla schiena, a un gluteo e a una coscia. Si è rifugiato nel bagno di un ristorante; non è in pericolo di vita. L’aggressore è fuggito.",
+   "sintesi_en": "Early on Sunday evening, at the corner of via Monginevro and corso Trapani, after an argument: stabbed several times in the back, buttock and thigh. He took refuge in a restaurant toilet; his life is not in danger. The attacker ran off.",
+   "fonti": [
+    {"testata": "Torino Oggi", "titolo": "Accoltellato nelle vicinanze di una fermata del bus: ventenne ricoverato alle Molinette", "data": "2026-11-24", "url": "https://www.torinoggi.it/2026/11/24/leggi-notizia/argomenti/cronaca-11/articolo/accoltellato-nelle-vicinanze-di-una-fermata-del-bus-ventenne-ricoverato-alle-molinette.html"},
+    {"testata": "Giornale La Voce", "titolo": "Ragazzo accoltellato più volte in strada, si rifugia sanguinante nel bagno di un ristorante. È caccia all’aggressore", "data": "2026-11-24", "url": "https://www.giornalelavoce.it/news/cronaca/760228/ragazzo-accoltellato-piu-volte-in-strada-si-rifugia-sanguinante-nel-bagno-di-un-ristorante-e-caccia-all-aggressore.html"}
+   ]},
+  {"data": "2026-11-22", "comune": "Rende", "prov": "CS", "eta": 17, "sesso": "M", "esito": "ferito",
+   "sintesi": "Nella notte, a un centinaio di metri da una discoteca della zona industriale: aggredito da più persone e accoltellato. Le ferite non sarebbero gravi.",
+   "sintesi_en": "At night, about a hundred metres from a nightclub in the industrial area: attacked by several people and stabbed. His injuries are reported not to be serious.",
+   "fonti": [
+    {"testata": "Cosenza Channel", "titolo": "Rende, accoltellato nella notte un 17enne. Indagano i carabinieri", "data": "2026-11-22", "url": "https://www.cosenzachannel.it/cronaca/rende-accoltellato-nella-notte-un-17enne-indagano-i-carabinieri-pv6levcu"},
+    {"testata": "Gazzetta del Sud", "titolo": "Un 17enne accoltellato nella notte a Rende, nella zona industriale: aggredito da più persone", "data": "2026-11-22", "url": "https://cosenza.gazzettadelsud.it/articoli/cronaca/2026/11/22/un-17enne-accoltellato-nella-notte-a-rende-nella-zona-industriale-aggredito-da-piu-persone-5c5021f0-81ea-473a-894c-1370879f59f6/"}
+   ]},
+  {"data": "2026-11-21", "comune": "Milano", "prov": "MI", "eta": 21, "sesso": "M", "esito": "ferito lieve",
+   "sintesi": "Sabato sera, in viale Argonne, mentre tornava a casa: un ragazzo gli ha tagliato il collo ed è scappato. Ferita superficiale. Pochi minuti prima, poco lontano, era stato colpito un uomo di 56 anni, forse dalla stessa persona.",
+   "sintesi_en": "On Saturday evening, on viale Argonne, on his way home: a young man cut his neck and ran off. The wound was superficial. A few minutes earlier, nearby, a 56-year-old man had been stabbed, possibly by the same person.",
+   "fonti": [
+    {"testata": "Il Giorno", "titolo": "Accoltella due passanti a caso, ma l’aggressore di Città Studi riesce a dileguarsi nella notte", "data": "2026-11-23", "url": "https://www.ilgiorno.it/milano/cronaca/accoltella-due-passanti-a-caso-smrkb1dd"},
+    {"testata": "Sky TG24", "titolo": "Milano, accoltellati due passanti senza motivo: ricercato l’aggressore", "data": "2026-11-23", "url": "https://tg24.sky.it/cronaca/2026/11/23/milano-accoltellamento"}
+   ]},
+  {"data": "2026-11-21", "comune": "Carpi", "prov": "MO", "eta": 18, "sesso": "M", "esito": "ferito grave",
+   "sintesi": "Verso le 13, all’uscita da scuola, nel piazzale delle piscine: circondato da una decina di ragazzi, picchiato e colpito con quattro coltellate alla schiena. È stato poi dichiarato fuori pericolo, con 30 giorni di prognosi.",
+   "sintesi_en": "Around 1 pm, outside his school, in the swimming pool car park: surrounded by about ten young people, beaten and stabbed four times in the back. He was later declared out of danger, with 30 days to recover.",
+   "fonti": [
+    {"testata": "Gazzetta di Modena", "titolo": "Dieci contro uno nel Piazzale delle piscine di Carpi. Studente diciottenne accoltellato: è grave", "data": "2026-11-22", "url": "https://www.gazzettadimodena.it/modena/cronaca/2026/11/22/news/dieci-contro-uno-nel-piazzale-delle-piscine-di-carpi-studente-diciottenne-accoltellato-e-grave-1.100945558"},
+    {"testata": "ModenaToday", "titolo": "Agguato fuori dalla scuola a Carpi, 18enne accoltellato in strada", "data": "2026-11-23", "url": "https://www.modenatoday.it/cronaca/carpi-accoltellato-giovane-uscita-scuola.html"}
+   ]},
+  {"data": "2026-11-20", "comune": "Brescia", "prov": "BS", "eta": 18, "sesso": "M", "esito": "ferito",
+   "sintesi": "La sera, nel parcheggio sotterraneo vicino alla stazione: attirato lì con una scusa da un coetaneo, che lo ha accoltellato per rapinarlo. Il ragazzo di 18 anni è stato arrestato il 25 novembre per tentato omicidio.",
+   "sintesi_en": "In the evening, in the underground car park near the station: lured there on a pretext by a young man his own age, who stabbed and robbed him. The 18-year-old was arrested on 25 November for attempted murder.",
+   "fonti": [
+    {"testata": "ANSA", "titolo": "Diciottenne accoltellato per rapina a Brescia da un coetaneo poi arrestato", "data": "2026-11-28", "url": "https://www.ansa.it/lombardia/notizie/2026/11/28/diciottenne-accoltellato-per-rapina-a-brescia-da-un-coetaneo-poi-arrestato_5c87a9fd-5d70-4399-bdcc-236e50e6ae12.html"}
+   ]},
+  {"data": "2026-11-20", "data_nota": "data dei primi articoli", "data_nota_en": "date of the first articles",
+   "comune": "Napoli", "prov": "NA", "eta": 14, "sesso": "M", "esito": "ferito",
+   "sintesi": "In piazza Mercato, durante uno scontro tra gruppi di ragazzi del Mercato e di Forcella: diverse coltellate alla schiena e alle braccia. Un coetaneo è stato fermato. Gli articoli non dicono in che giorno.",
+   "sintesi_en": "In Piazza Mercato, during a clash between groups of young people from the Mercato and Forcella neighbourhoods: stabbed several times in the back and arms. A boy his own age was detained. The articles do not say on which day.",
+   "fonti": [
+    {"testata": "Cronache della Campania", "titolo": "Napoli, in Piazza Mercato un 14enne accoltellato: fermato un coetaneo", "data": "2026-11-20", "url": "https://www.cronachedellacampania.it/2026/11/napoli-14enne-accoltellato-in-piazza-mercato-fermato-un-coetaneo/"},
+    {"testata": "Cronache di Napoli", "titolo": "Scontro tra gang di Forcella e del Mercato: accoltellato un 14enne", "data": "2026-11-20", "url": "https://cronachedi.it/scontro-tra-gang-di-forcella-e-del-mercato-accoltellato-un-14enne/"}
+   ]},
+  {"data": "2026-11-17", "comune": "Pordenone", "prov": "PN", "eta": 20, "sesso": "M", "esito": "ferito lieve",
+   "sintesi": "Verso le 21.30, in piazzetta Costantini, durante una lite forse per un debito di cento euro: una coltellata superficiale alla spalla. Dimesso con 30 giorni di prognosi; l’aggressore è fuggito.",
+   "sintesi_en": "Around 9.30 pm, in Piazzetta Costantini, during an argument possibly over a hundred-euro debt: a superficial stab wound to the shoulder. Discharged with 30 days to recover; the attacker ran off.",
+   "fonti": [
+    {"testata": "PordenoneToday", "titolo": "Accoltellato a una spalla in piazzetta Costantini, è caccia all’aggressore", "data": "2026-11-19", "url": "https://www.pordenonetoday.it/cronaca/accoltellato-piazzetta-costantini-afghano-carabinieri.html"},
+    {"testata": "Il Gazzettino", "titolo": "Accoltellato durante la lite, ancora violenza in piazzetta Costantini: paura nonostante l’ordinanza", "data": "2026-11-18", "url": "https://www.ilgazzettino.it/nordest/pordenone/accoltellato_lite_piazzetta_costantini_ferito-9898577.html"}
+   ]},
+  {"data": "2026-11-16", "comune": "Sperone", "prov": "AV", "eta": 19, "sesso": "M", "esito": "ferito grave",
+   "sintesi": "Lunedì sera, in una comunità per ragazzi: colpito al torace e a un braccio da un altro ospite, minorenne, che è stato arrestato per tentato omicidio. Il primo articolo parlava di due minorenni feriti, uno in gravi condizioni; quello sull’arresto, di un 19enne.",
+   "sintesi_en": "On Monday evening, in a residential home for young people: stabbed in the chest and arm by another resident, a minor, who was arrested for attempted murder. The first article spoke of two minors injured, one seriously; the one on the arrest, of a 19-year-old.",
+   "fonti": [
+    {"testata": "AvellinoToday", "titolo": "Sperone, convalidato l’arresto del minore per tentato omicidio: 19enne aggredito con un coltello", "data": "2026-11-21", "url": "https://www.avellinotoday.it/cronaca/tentato-omicidio-sperone.html"},
+    {"testata": "AvellinoToday", "titolo": "Sperone, due minorenni accoltellati in una comunità alloggio: uno è in codice rosso", "data": "2026-11-17", "url": "https://www.avellinotoday.it/cronaca/accoltellamento-sperone.html"}
+   ]},
+  {"data": "2026-11-14", "comune": "Nuoro", "prov": "NU", "eta": 18, "sesso": "M", "esito": "ferito lieve",
+   "sintesi": "Nella notte, in piazzetta Campo dei Fiori, durante una rissa tra ragazzi nei giorni delle Cortes di Autunno in Barbagia: una coltellata al fianco. La ferita è superficiale.",
+   "sintesi_en": "At night, in Piazzetta Campo dei Fiori, during a brawl between young people while the town was hosting the Autunno in Barbagia festival: a stab wound to the side. The wound is superficial.",
+   "fonti": [
+    {"testata": "Cagliaripad", "titolo": "Nuoro, ancora lame tra i giovani: 18enne accoltellato durante una rissa", "data": "2026-11-15", "url": "https://www.cagliaripad.it/681063/nuoro-ancora-lame-tra-i-giovani-18enne-accoltellato-durante-una-rissa/"}
+   ]},
+  {"data": "2026-11-14", "comune": "Viterbo", "prov": "VT", "eta": 26, "sesso": "M", "esito": "ferito",
+   "sintesi": "Verso le 15.40, alla Quercia, vicino a una fermata dell’autobus: rapinato da due uomini con un machete e due pitbull, colpito con due coltellate a un gluteo e al fianco. I due sono stati arrestati. Tusciaweb scrive 26 anni, ViterboToday parla di un ventenne.",
+   "sintesi_en": "Around 3.40 pm, in La Quercia, near a bus stop: robbed by two men with a machete and two pit bulls, stabbed twice in the buttock and side. Both men were arrested. Tusciaweb gives his age as 26, ViterboToday calls him a 20-year-old.",
+   "fonti": [
+    {"testata": "Tusciaweb", "titolo": "Tentato omicidio a scopo di rapina: aggredito con machete, coltello e due pitbull per mille euro", "data": "2026-11-21", "url": "https://www.tusciaweb.eu/2026/11/tentato-omicidio-scopo-rapina-aggredito-machete-coltello-due-pitbull-mille-euro/"},
+    {"testata": "ViterboToday", "titolo": "Ventenne accoltellato e attaccato da un cane alla Quercia", "data": "2026-11-15", "url": "https://www.viterbotoday.it/cronaca/giovane-accoltellato-la-quercia-viterbo-15-11-2026.html"}
+   ]},
+  {"data": "2026-11-12", "comune": "Fasano", "prov": "BR", "eta": 22, "sesso": "M", "esito": "ferito",
+   "sintesi": "Verso le 11, vicino alla villa comunale, al culmine di una lite tra due uomini: ferito a un braccio con un coltello. Non sarebbe grave. L’aggressore è fuggito.",
+   "sintesi_en": "Around 11 am, near the public gardens, at the height of an argument between two men: cut on the arm with a knife. He is reported not to be seriously hurt. The attacker ran off.",
+   "fonti": [
+    {"testata": "BrindisiReport", "titolo": "Accoltellamento al culmine di una lite: momenti di panico nella villa comunale", "data": "2026-11-12", "url": "https://www.brindisireport.it/cronaca/lite-accoltellamento-villa-comunale-ferito-fasano.html"},
+    {"testata": "Telenorba", "titolo": "Fasano, 22enne accoltellato dopo una lite: aggressore in fuga", "data": "2026-11-12", "url": "https://telenorba.it/2026/11/12/fasano-22enne-accoltellato-dopo-una-lite-aggressore-in-fuga/"}
+   ]}
+ ]
+}
