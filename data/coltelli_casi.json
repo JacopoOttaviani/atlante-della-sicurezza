@@ -2,14 +2,14 @@
  "meta": {
   "raccolti": "2026-12-11",
   "n": 30,
-  "dal": "2026-11-14",
+  "dal": "2026-11-16",
   "al": "2026-12-11",
   "criterio": "Giovani con meno di 30 anni (età scritta nell'articolo) accoltellati in Italia, morti o feriti: i casi più recenti trovati nei giornali, con una ricerca non completa.",
   "sources": [
    {
     "id": "data/coltelli_casi.json",
-    "label": "Articoli di cronaca citati caso per caso (il Resto del Carlino, RomaToday, Il Giorno, Cagliaripad e altre testate) sui giovani con meno di 30 anni accoltellati in Italia dal 14 novembre 2026 all’11 dicembre 2026, raccolti il 11 dicembre 2026; ogni caso al centro del suo comune (elenco dei comuni ISTAT)",
-    "en": "News articles cited case by case (il Resto del Carlino, RomaToday, Il Giorno, Cagliaripad and other outlets) on people under 30 stabbed in Italy from 14 November 2026 to 11 December 2026, collected on 11 December 2026; each case at the centre of its town (ISTAT list of municipalities)"
+    "label": "Articoli di cronaca citati caso per caso (il Resto del Carlino, Il Giorno, RomaToday, Il Post e altre testate) sui giovani con meno di 30 anni accoltellati in Italia dal 16 novembre 2026 all’11 dicembre 2026, raccolti il 11 dicembre 2026; ogni caso al centro del suo comune (elenco dei comuni ISTAT)",
+    "en": "News articles cited case by case (il Resto del Carlino, Il Giorno, RomaToday, Il Post and other outlets) on people under 30 stabbed in Italy from 16 November 2026 to 11 December 2026, collected on 11 December 2026; each case at the centre of its town (ISTAT list of municipalities)"
    }
   ]
  },
@@ -614,6 +614,33 @@
    ]
   },
   {
+   "id": "2026-11-21-saronno",
+   "data": "2026-11-21",
+   "comune": "Saronno",
+   "prov": "VA",
+   "lon": 9.04,
+   "lat": 45.63,
+   "eta": 28,
+   "sesso": "M",
+   "esito": "ferito",
+   "sintesi": "Sabato verso mezzanotte, in via Garibaldi, in pieno centro, durante una rissa tra più persone: colpito con un’arma da taglio. È stato ferito anche un uomo di 31 anni; tutti e due sono stati portati in ospedale. Nove persone sono state identificate.",
+   "sintesi_en": "On Saturday around midnight, on via Garibaldi in the town centre, during a brawl involving several people: wounded with a blade. A 31-year-old man was also hurt; both were taken to hospital. Nine people were identified.",
+   "fonti": [
+    {
+     "testata": "Il Giorno",
+     "titolo": "Saronno, rissa nella notte in pieno centro: due feriti a coltellate. Indagano i carabinieri",
+     "data": "2026-11-22",
+     "url": "https://www.ilgiorno.it/varese/cronaca/saronno-rissa-centro-notte-pv40dq5z"
+    },
+    {
+     "testata": "MilanoToday",
+     "titolo": "Maxi rissa in pieno centro: feriti due giovani di 28 e 31 anni, nove identificati",
+     "data": "2026-11-22",
+     "url": "https://www.milanotoday.it/cronaca/accoltellati-rissa-saronno.html"
+    }
+   ]
+  },
+  {
    "id": "2026-11-21-milano",
    "data": "2026-11-21",
    "comune": "Milano",
@@ -768,27 +795,6 @@
      "titolo": "Sperone, due minorenni accoltellati in una comunità alloggio: uno è in codice rosso",
      "data": "2026-11-17",
      "url": "https://www.avellinotoday.it/cronaca/accoltellamento-sperone.html"
-    }
-   ]
-  },
-  {
-   "id": "2026-11-14-nuoro",
-   "data": "2026-11-14",
-   "comune": "Nuoro",
-   "prov": "NU",
-   "lon": 9.3,
-   "lat": 40.34,
-   "eta": 18,
-   "sesso": "M",
-   "esito": "ferito lieve",
-   "sintesi": "Nella notte, in piazzetta Campo dei Fiori, durante una rissa tra ragazzi nei giorni delle Cortes di Autunno in Barbagia: una coltellata al fianco. La ferita è superficiale.",
-   "sintesi_en": "At night, in Piazzetta Campo dei Fiori, during a brawl between young people while the town was hosting the Autunno in Barbagia festival: a stab wound to the side. The wound is superficial.",
-   "fonti": [
-    {
-     "testata": "Cagliaripad",
-     "titolo": "Nuoro, ancora lame tra i giovani: 18enne accoltellato durante una rissa",
-     "data": "2026-11-15",
-     "url": "https://www.cagliaripad.it/681063/nuoro-ancora-lame-tra-i-giovani-18enne-accoltellato-durante-una-rissa/"
     }
    ]
   }

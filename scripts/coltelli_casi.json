@@ -160,6 +160,13 @@
     {"testata": "Cosenza Channel", "titolo": "Rende, accoltellato nella notte un 17enne. Indagano i carabinieri", "data": "2026-11-22", "url": "https://www.cosenzachannel.it/cronaca/rende-accoltellato-nella-notte-un-17enne-indagano-i-carabinieri-pv6levcu"},
     {"testata": "Gazzetta del Sud", "titolo": "Un 17enne accoltellato nella notte a Rende, nella zona industriale: aggredito da più persone", "data": "2026-11-22", "url": "https://cosenza.gazzettadelsud.it/articoli/cronaca/2026/11/22/un-17enne-accoltellato-nella-notte-a-rende-nella-zona-industriale-aggredito-da-piu-persone-5c5021f0-81ea-473a-894c-1370879f59f6/"}
    ]},
+  {"data": "2026-11-21", "comune": "Saronno", "prov": "VA", "eta": 28, "sesso": "M", "esito": "ferito",
+   "sintesi": "Sabato verso mezzanotte, in via Garibaldi, in pieno centro, durante una rissa tra più persone: colpito con un’arma da taglio. È stato ferito anche un uomo di 31 anni; tutti e due sono stati portati in ospedale. Nove persone sono state identificate.",
+   "sintesi_en": "On Saturday around midnight, on via Garibaldi in the town centre, during a brawl involving several people: wounded with a blade. A 31-year-old man was also hurt; both were taken to hospital. Nine people were identified.",
+   "fonti": [
+    {"testata": "Il Giorno", "titolo": "Saronno, rissa nella notte in pieno centro: due feriti a coltellate. Indagano i carabinieri", "data": "2026-11-22", "url": "https://www.ilgiorno.it/varese/cronaca/saronno-rissa-centro-notte-pv40dq5z"},
+    {"testata": "MilanoToday", "titolo": "Maxi rissa in pieno centro: feriti due giovani di 28 e 31 anni, nove identificati", "data": "2026-11-22", "url": "https://www.milanotoday.it/cronaca/accoltellati-rissa-saronno.html"}
+   ]},
   {"data": "2026-11-21", "comune": "Milano", "prov": "MI", "eta": 21, "sesso": "M", "esito": "ferito lieve",
    "sintesi": "Sabato sera, in viale Argonne, mentre tornava a casa: un ragazzo gli ha tagliato il collo ed è scappato. Ferita superficiale. Pochi minuti prima, poco lontano, era stato colpito un uomo di 56 anni, forse dalla stessa persona.",
    "sintesi_en": "On Saturday evening, on viale Argonne, on his way home: a young man cut his neck and ran off. The wound was superficial. A few minutes earlier, nearby, a 56-year-old man had been stabbed, possibly by the same person.",
@@ -201,12 +208,6 @@
    "fonti": [
     {"testata": "AvellinoToday", "titolo": "Sperone, convalidato l’arresto del minore per tentato omicidio: 19enne aggredito con un coltello", "data": "2026-11-21", "url": "https://www.avellinotoday.it/cronaca/tentato-omicidio-sperone.html"},
     {"testata": "AvellinoToday", "titolo": "Sperone, due minorenni accoltellati in una comunità alloggio: uno è in codice rosso", "data": "2026-11-17", "url": "https://www.avellinotoday.it/cronaca/accoltellamento-sperone.html"}
-   ]},
-  {"data": "2026-11-14", "comune": "Nuoro", "prov": "NU", "eta": 18, "sesso": "M", "esito": "ferito lieve",
-   "sintesi": "Nella notte, in piazzetta Campo dei Fiori, durante una rissa tra ragazzi nei giorni delle Cortes di Autunno in Barbagia: una coltellata al fianco. La ferita è superficiale.",
-   "sintesi_en": "At night, in Piazzetta Campo dei Fiori, during a brawl between young people while the town was hosting the Autunno in Barbagia festival: a stab wound to the side. The wound is superficial.",
-   "fonti": [
-    {"testata": "Cagliaripad", "titolo": "Nuoro, ancora lame tra i giovani: 18enne accoltellato durante una rissa", "data": "2026-11-15", "url": "https://www.cagliaripad.it/681063/nuoro-ancora-lame-tra-i-giovani-18enne-accoltellato-durante-una-rissa/"}
    ]}
  ]
 }
