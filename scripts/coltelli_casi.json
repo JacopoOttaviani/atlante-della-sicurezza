@@ -1,6 +1,6 @@
 {
- "raccolti": "2026-12-10",
- "nomi_vietati": ["Argint"],
+ "raccolti": "2026-12-11",
+ "nomi_vietati": ["Argint", "Piscitelli"],
  "casi": [
   {"data": "2026-12-09", "comune": "Cabras", "prov": "OR", "eta": 18, "sesso": "M", "esito": "ferito grave",
    "sintesi": "La sera, in un centro di accoglienza per minori, durante una lite tra ospiti: una coltellata al torace che gli ha perforato un polmone. È stato arrestato un altro ospite.",
@@ -63,6 +63,13 @@
    "fonti": [
     {"testata": "ArezzoNotizie", "titolo": "Lite finisce a coltellate, giovane ferito. Arrestato un 23enne", "data": "2026-12-03", "url": "https://www.arezzonotizie.it/cronaca/giovane-accoltellato-arrestato-aggressore.html"},
     {"testata": "ArezzoNotizie", "titolo": "Accoltellato nei pressi del distributore, dimesso dopo le cure. Indagini sul movente", "data": "2026-12-04", "url": "https://www.arezzonotizie.it/cronaca/dimesso-accoltellato-distributore.html"}
+   ]},
+  {"data": "2026-11-30", "comune": "Santa Maria a Vico", "prov": "CE", "eta": 18, "sesso": "M", "esito": "ferito",
+   "sintesi": "Nella notte, in via Tito Lucrezio Caro: diverse coltellate alla spalla e sotto il braccio, con un polmone perforato, operato d’urgenza. Le condizioni erano serie ma non sarebbe in pericolo di vita. Un uomo di 23 anni è stato fermato per tentato omicidio.",
+   "sintesi_en": "During the night, in via Tito Lucrezio Caro: several stab wounds to the shoulder and under the arm, with a punctured lung, operated on urgently. His condition was serious but he was reported not to be in danger. A 23-year-old man was detained for attempted murder.",
+   "fonti": [
+    {"testata": "CasertaCE", "titolo": "18enne accoltellato nella notte. Polmone perforato", "data": "2026-11-30", "url": "https://casertace.net/18enne-accoltellato-nella-notte/"},
+    {"testata": "Il Meridiano News", "titolo": "Santa Maria a Vico, accoltellamento nella notte: fermato un 23enne per tentato omicidio", "data": "2026-11-30", "url": "https://www.ilmeridianonews.it/2026/11/santa-maria-a-vico-accoltellamento-nella-notte-fermato-un-23enne-per-tentato-omicidio/"}
    ]},
   {"data": "2026-11-30", "data_nota": "data dei primi articoli", "data_nota_en": "date of the first articles",
    "comune": "Roma", "prov": "RM", "eta": 26, "sesso": "M", "esito": "ferito grave",
@@ -200,13 +207,6 @@
    "fonti": [
     {"testata": "Tusciaweb", "titolo": "Tentato omicidio a scopo di rapina: aggredito con machete, coltello e due pitbull per mille euro", "data": "2026-11-21", "url": "https://www.tusciaweb.eu/2026/11/tentato-omicidio-scopo-rapina-aggredito-machete-coltello-due-pitbull-mille-euro/"},
     {"testata": "ViterboToday", "titolo": "Ventenne accoltellato e attaccato da un cane alla Quercia", "data": "2026-11-15", "url": "https://www.viterbotoday.it/cronaca/giovane-accoltellato-la-quercia-viterbo-15-11-2026.html"}
-   ]},
-  {"data": "2026-11-12", "comune": "Fasano", "prov": "BR", "eta": 22, "sesso": "M", "esito": "ferito",
-   "sintesi": "Verso le 11, vicino alla villa comunale, al culmine di una lite tra due uomini: ferito a un braccio con un coltello. Non sarebbe grave. L’aggressore è fuggito.",
-   "sintesi_en": "Around 11 am, near the public gardens, at the height of an argument between two men: cut on the arm with a knife. He is reported not to be seriously hurt. The attacker ran off.",
-   "fonti": [
-    {"testata": "BrindisiReport", "titolo": "Accoltellamento al culmine di una lite: momenti di panico nella villa comunale", "data": "2026-11-12", "url": "https://www.brindisireport.it/cronaca/lite-accoltellamento-villa-comunale-ferito-fasano.html"},
-    {"testata": "Telenorba", "titolo": "Fasano, 22enne accoltellato dopo una lite: aggressore in fuga", "data": "2026-11-12", "url": "https://telenorba.it/2026/11/12/fasano-22enne-accoltellato-dopo-una-lite-aggressore-in-fuga/"}
    ]}
  ]
 }
