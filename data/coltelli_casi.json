@@ -1,15 +1,15 @@
 {
  "meta": {
-  "raccolti": "2026-12-10",
+  "raccolti": "2026-12-11",
   "n": 30,
-  "dal": "2026-11-12",
+  "dal": "2026-11-14",
   "al": "2026-12-09",
   "criterio": "Giovani con meno di 30 anni (età scritta nell'articolo) accoltellati in Italia, morti o feriti: i casi più recenti trovati nei giornali, con una ricerca non completa.",
   "sources": [
    {
     "id": "data/coltelli_casi.json",
-    "label": "Articoli di cronaca citati caso per caso (il Resto del Carlino, RomaToday, Il Giorno, Cagliaripad e altre testate) sui giovani con meno di 30 anni accoltellati in Italia dal 12 novembre 2026 al 9 dicembre 2026, raccolti il 10 dicembre 2026; ogni caso al centro del suo comune (elenco dei comuni ISTAT)",
-    "en": "News articles cited case by case (il Resto del Carlino, RomaToday, Il Giorno, Cagliaripad and other outlets) on people under 30 stabbed in Italy from 12 November 2026 to 9 December 2026, collected on 10 December 2026; each case at the centre of its town (ISTAT list of municipalities)"
+    "label": "Articoli di cronaca citati caso per caso (il Resto del Carlino, RomaToday, Il Giorno, Cagliaripad e altre testate) sui giovani con meno di 30 anni accoltellati in Italia dal 14 novembre 2026 al 9 dicembre 2026, raccolti il 11 dicembre 2026; ogni caso al centro del suo comune (elenco dei comuni ISTAT)",
+    "en": "News articles cited case by case (il Resto del Carlino, RomaToday, Il Giorno, Cagliaripad and other outlets) on people under 30 stabbed in Italy from 14 November 2026 to 9 December 2026, collected on 11 December 2026; each case at the centre of its town (ISTAT list of municipalities)"
    }
   ]
  },
@@ -248,6 +248,33 @@
      "titolo": "Accoltellato nei pressi del distributore, dimesso dopo le cure. Indagini sul movente",
      "data": "2026-12-04",
      "url": "https://www.arezzonotizie.it/cronaca/dimesso-accoltellato-distributore.html"
+    }
+   ]
+  },
+  {
+   "id": "2026-11-30-santa-maria-a-vico",
+   "data": "2026-11-30",
+   "comune": "Santa Maria a Vico",
+   "prov": "CE",
+   "lon": 14.47,
+   "lat": 41.03,
+   "eta": 18,
+   "sesso": "M",
+   "esito": "ferito",
+   "sintesi": "Nella notte, in via Tito Lucrezio Caro: diverse coltellate alla spalla e sotto il braccio, con un polmone perforato, operato d’urgenza. Le condizioni erano serie ma non sarebbe in pericolo di vita. Un uomo di 23 anni è stato fermato per tentato omicidio.",
+   "sintesi_en": "During the night, in via Tito Lucrezio Caro: several stab wounds to the shoulder and under the arm, with a punctured lung, operated on urgently. His condition was serious but he was reported not to be in danger. A 23-year-old man was detained for attempted murder.",
+   "fonti": [
+    {
+     "testata": "CasertaCE",
+     "titolo": "18enne accoltellato nella notte. Polmone perforato",
+     "data": "2026-11-30",
+     "url": "https://casertace.net/18enne-accoltellato-nella-notte/"
+    },
+    {
+     "testata": "Il Meridiano News",
+     "titolo": "Santa Maria a Vico, accoltellamento nella notte: fermato un 23enne per tentato omicidio",
+     "data": "2026-11-30",
+     "url": "https://www.ilmeridianonews.it/2026/11/santa-maria-a-vico-accoltellamento-nella-notte-fermato-un-23enne-per-tentato-omicidio/"
     }
    ]
   },
@@ -762,33 +789,6 @@
      "titolo": "Nuoro, ancora lame tra i giovani: 18enne accoltellato durante una rissa",
      "data": "2026-11-15",
      "url": "https://www.cagliaripad.it/681063/nuoro-ancora-lame-tra-i-giovani-18enne-accoltellato-durante-una-rissa/"
-    }
-   ]
-  },
-  {
-   "id": "2026-11-12-fasano",
-   "data": "2026-11-12",
-   "comune": "Fasano",
-   "prov": "BR",
-   "lon": 17.41,
-   "lat": 40.83,
-   "eta": 22,
-   "sesso": "M",
-   "esito": "ferito",
-   "sintesi": "Verso le 11, vicino alla villa comunale, al culmine di una lite tra due uomini: ferito a un braccio con un coltello. Non sarebbe grave. L’aggressore è fuggito.",
-   "sintesi_en": "Around 11 am, near the public gardens, at the height of an argument between two men: cut on the arm with a knife. He is reported not to be seriously hurt. The attacker ran off.",
-   "fonti": [
-    {
-     "testata": "BrindisiReport",
-     "titolo": "Accoltellamento al culmine di una lite: momenti di panico nella villa comunale",
-     "data": "2026-11-12",
-     "url": "https://www.brindisireport.it/cronaca/lite-accoltellamento-villa-comunale-ferito-fasano.html"
-    },
-    {
-     "testata": "Telenorba",
-     "titolo": "Fasano, 22enne accoltellato dopo una lite: aggressore in fuga",
-     "data": "2026-11-12",
-     "url": "https://telenorba.it/2026/11/12/fasano-22enne-accoltellato-dopo-una-lite-aggressore-in-fuga/"
     }
    ]
   }
