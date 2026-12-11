@@ -2,6 +2,13 @@
  "raccolti": "2026-12-11",
  "nomi_vietati": ["Argint", "Piscitelli"],
  "casi": [
+  {"data": "2026-12-11", "comune": "Urbania", "prov": "PU", "eta": 14, "sesso": "M", "esito": "ferito grave",
+   "sintesi": "Verso le 12.30, all’uscita dalle lezioni in un istituto superiore, durante una lite tra studenti: colpito con un coltello al collo e al volto da un ragazzo di 15 anni. Portato in elicottero all’ospedale di Ancona, descritto all’inizio come grave, è stato poi dichiarato fuori pericolo. È stata ferita anche un’insegnante che aveva provato a dividerli. L’aggressore è stato rintracciato dopo un paio d’ore. Qualche articolo dà al ferito 15 anni.",
+   "sintesi_en": "Around 12.30 pm, as lessons ended at a secondary school, during a fight between students: stabbed in the neck and face by a 15-year-old. Flown to hospital in Ancona, he was first described as seriously hurt and later said to be out of danger. A teacher who tried to separate them was also hurt. The attacker was found about two hours later. Some articles give the injured boy’s age as 15.",
+   "fonti": [
+    {"testata": "il Resto del Carlino", "titolo": "Accoltellamento a scuola a Urbania, a 15 anni ferisce compagno e insegnante. Valditara: «Siti estremisti dietro l’aggressione»", "data": "2026-12-11", "url": "https://www.ilrestodelcarlino.it/pesaro/cronaca/accoltellamento-scuola-studente-urbania-pc1n9anm"},
+    {"testata": "Il Messaggero", "titolo": "Studente di 15 anni accoltella un compagno di scuola a Urbania, è fuori pericolo. Ferita una prof. Valditara: «L’aggressore frequenta siti che incitano alla violenza»", "data": "2026-12-11", "url": "https://www.ilmessaggero.it/italia/studente_accoltella_compagno_urbania-9945344.html"}
+   ]},
   {"data": "2026-12-09", "comune": "Cabras", "prov": "OR", "eta": 18, "sesso": "M", "esito": "ferito grave",
    "sintesi": "La sera, in un centro di accoglienza per minori, durante una lite tra ospiti: una coltellata al torace che gli ha perforato un polmone. È stato arrestato un altro ospite.",
    "sintesi_en": "In the evening, at a reception centre for minors, during a fight between residents: a stab wound to the chest that punctured a lung. Another resident was arrested.",
@@ -200,13 +207,6 @@
    "sintesi_en": "At night, in Piazzetta Campo dei Fiori, during a brawl between young people while the town was hosting the Autunno in Barbagia festival: a stab wound to the side. The wound is superficial.",
    "fonti": [
     {"testata": "Cagliaripad", "titolo": "Nuoro, ancora lame tra i giovani: 18enne accoltellato durante una rissa", "data": "2026-11-15", "url": "https://www.cagliaripad.it/681063/nuoro-ancora-lame-tra-i-giovani-18enne-accoltellato-durante-una-rissa/"}
-   ]},
-  {"data": "2026-11-14", "comune": "Viterbo", "prov": "VT", "eta": 26, "sesso": "M", "esito": "ferito",
-   "sintesi": "Verso le 15.40, alla Quercia, vicino a una fermata dell’autobus: rapinato da due uomini con un machete e due pitbull, colpito con due coltellate a un gluteo e al fianco. I due sono stati arrestati. Tusciaweb scrive 26 anni, ViterboToday parla di un ventenne.",
-   "sintesi_en": "Around 3.40 pm, in La Quercia, near a bus stop: robbed by two men with a machete and two pit bulls, stabbed twice in the buttock and side. Both men were arrested. Tusciaweb gives his age as 26, ViterboToday calls him a 20-year-old.",
-   "fonti": [
-    {"testata": "Tusciaweb", "titolo": "Tentato omicidio a scopo di rapina: aggredito con machete, coltello e due pitbull per mille euro", "data": "2026-11-21", "url": "https://www.tusciaweb.eu/2026/11/tentato-omicidio-scopo-rapina-aggredito-machete-coltello-due-pitbull-mille-euro/"},
-    {"testata": "ViterboToday", "titolo": "Ventenne accoltellato e attaccato da un cane alla Quercia", "data": "2026-11-15", "url": "https://www.viterbotoday.it/cronaca/giovane-accoltellato-la-quercia-viterbo-15-11-2026.html"}
    ]}
  ]
 }
