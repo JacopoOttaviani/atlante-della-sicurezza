@@ -4,7 +4,7 @@
   "n": 30,
   "dal": "2026-11-16",
   "al": "2026-12-11",
-  "criterio": "Giovani con meno di 30 anni (età scritta nell'articolo) accoltellati in Italia, morti o feriti: i casi più recenti trovati nei giornali, con una ricerca non completa.",
+  "criterio": "Giovani con meno di 30 anni (età scritta nell'articolo) accoltellati in Italia, morti o feriti: gli ultimi casi trovati nei giornali, cercando giorno per giorno; un caso raccontato da pochi giornali può mancare.",
   "sources": [
    {
     "id": "data/coltelli_casi.json",

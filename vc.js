@@ -4109,13 +4109,13 @@
     const keep = (c) => f === "all" || (f === "minori" ? c.eta < 18 : c.esito === "morto");
     const dead = C.filter((c) => c.esito === "morto").length, minors = C.filter((c) => c.eta < 18).length;
     const d0 = isoDate(C[n - 1].data), d1 = isoDate(C[0].data);
-    $("#casi-title").textContent = EN ? `${n} young people stabbed in recent weeks, one by one` : `${n} giovani accoltellati nelle ultime settimane, uno per uno`;
+    $("#casi-title").textContent = EN ? `The last ${n} cases we found in the news, one by one` : `Gli ultimi ${n} casi trovati nei giornali, uno per uno`;
     // i numeri piccoli a parole, come in un articolo: «Uno è morto, tre avevano meno di 18 anni»
     const word = (k) => (k <= 10 ? (EN ? ["no one", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"] : ["nessuno", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci"])[k] : nf0.format(k));
     const cap = (t) => t[0].toUpperCase() + t.slice(1);
     $("#casi-sub").textContent = EN
-      ? `The most recent cases we found in the news, from ${d0.getFullYear() === d1.getFullYear() ? dayNoY(d0) : dayLong(d0)} to ${dayLong(d1)}: people under 30 stabbed in Italy, killed or injured. ${cap(word(dead))} ${dead <= 1 ? "was" : "were"} killed and ${word(minors)} ${minors <= 1 ? "was" : "were"} under 18.`
-      : `Sono i casi più recenti che abbiamo trovato nei giornali, ${artD("da", d0, d0.getFullYear() === d1.getFullYear())} ${artD("a", d1)}: giovani con meno di 30 anni accoltellati in Italia, morti o feriti. ${cap(word(dead))} ${dead <= 1 ? "è morto" : "sono morti"}, ${word(minors)} ${minors <= 1 ? "aveva" : "avevano"} meno di 18 anni.`;
+      ? `From ${d0.getFullYear() === d1.getFullYear() ? dayNoY(d0) : dayLong(d0)} to ${dayLong(d1)}: people under 30 stabbed in Italy, killed or injured. ${cap(word(dead))} ${dead <= 1 ? "was" : "were"} killed and ${word(minors)} ${minors <= 1 ? "was" : "were"} under 18.`
+      : `${cap(artD("da", d0, d0.getFullYear() === d1.getFullYear()))} ${artD("a", d1)}: giovani con meno di 30 anni accoltellati in Italia, morti o feriti. ${cap(word(dead))} ${dead <= 1 ? "è morto" : "sono morti"}, ${word(minors)} ${minors <= 1 ? "aveva" : "avevano"} meno di 18 anni.`;
 
     // la carta: l'Italia con i confini delle regioni, un punto per caso
     const el = $("#casi-map"), { obj, land } = provShapes();

@@ -114,7 +114,7 @@ def main():
     meta = {
         "raccolti": src["raccolti"],
         "n": len(out), "dal": out[-1]["data"], "al": out[0]["data"],
-        "criterio": "Giovani con meno di 30 anni (età scritta nell'articolo) accoltellati in Italia, morti o feriti: i casi più recenti trovati nei giornali, con una ricerca non completa.",
+        "criterio": "Giovani con meno di 30 anni (età scritta nell'articolo) accoltellati in Italia, morti o feriti: gli ultimi casi trovati nei giornali, cercando giorno per giorno; un caso raccontato da pochi giornali può mancare.",
         "sources": [{
             "id": "data/coltelli_casi.json",
             "label": f"Articoli di cronaca citati caso per caso ({', '.join(top)} e altre testate) sui giovani con meno di 30 anni accoltellati in Italia {art('da', out[-1]['data'])} {art('a', out[0]['data'])}, raccolti il {giorno(src['raccolti'])}; ogni caso al centro del suo comune (elenco dei comuni ISTAT)",
