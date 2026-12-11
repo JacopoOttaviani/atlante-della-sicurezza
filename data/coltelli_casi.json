@@ -3,17 +3,44 @@
   "raccolti": "2026-12-11",
   "n": 30,
   "dal": "2026-11-14",
-  "al": "2026-12-09",
+  "al": "2026-12-11",
   "criterio": "Giovani con meno di 30 anni (età scritta nell'articolo) accoltellati in Italia, morti o feriti: i casi più recenti trovati nei giornali, con una ricerca non completa.",
   "sources": [
    {
     "id": "data/coltelli_casi.json",
-    "label": "Articoli di cronaca citati caso per caso (il Resto del Carlino, RomaToday, Il Giorno, Cagliaripad e altre testate) sui giovani con meno di 30 anni accoltellati in Italia dal 14 novembre 2026 al 9 dicembre 2026, raccolti il 11 dicembre 2026; ogni caso al centro del suo comune (elenco dei comuni ISTAT)",
-    "en": "News articles cited case by case (il Resto del Carlino, RomaToday, Il Giorno, Cagliaripad and other outlets) on people under 30 stabbed in Italy from 14 November 2026 to 9 December 2026, collected on 11 December 2026; each case at the centre of its town (ISTAT list of municipalities)"
+    "label": "Articoli di cronaca citati caso per caso (il Resto del Carlino, RomaToday, Il Giorno, Cagliaripad e altre testate) sui giovani con meno di 30 anni accoltellati in Italia dal 14 novembre 2026 all’11 dicembre 2026, raccolti il 11 dicembre 2026; ogni caso al centro del suo comune (elenco dei comuni ISTAT)",
+    "en": "News articles cited case by case (il Resto del Carlino, RomaToday, Il Giorno, Cagliaripad and other outlets) on people under 30 stabbed in Italy from 14 November 2026 to 11 December 2026, collected on 11 December 2026; each case at the centre of its town (ISTAT list of municipalities)"
    }
   ]
  },
  "casi": [
+  {
+   "id": "2026-12-11-urbania",
+   "data": "2026-12-11",
+   "comune": "Urbania",
+   "prov": "PU",
+   "lon": 12.52,
+   "lat": 43.65,
+   "eta": 14,
+   "sesso": "M",
+   "esito": "ferito grave",
+   "sintesi": "Verso le 12.30, all’uscita dalle lezioni in un istituto superiore, durante una lite tra studenti: colpito con un coltello al collo e al volto da un ragazzo di 15 anni. Portato in elicottero all’ospedale di Ancona, descritto all’inizio come grave, è stato poi dichiarato fuori pericolo. È stata ferita anche un’insegnante che aveva provato a dividerli. L’aggressore è stato rintracciato dopo un paio d’ore. Qualche articolo dà al ferito 15 anni.",
+   "sintesi_en": "Around 12.30 pm, as lessons ended at a secondary school, during a fight between students: stabbed in the neck and face by a 15-year-old. Flown to hospital in Ancona, he was first described as seriously hurt and later said to be out of danger. A teacher who tried to separate them was also hurt. The attacker was found about two hours later. Some articles give the injured boy’s age as 15.",
+   "fonti": [
+    {
+     "testata": "il Resto del Carlino",
+     "titolo": "Accoltellamento a scuola a Urbania, a 15 anni ferisce compagno e insegnante. Valditara: «Siti estremisti dietro l’aggressione»",
+     "data": "2026-12-11",
+     "url": "https://www.ilrestodelcarlino.it/pesaro/cronaca/accoltellamento-scuola-studente-urbania-pc1n9anm"
+    },
+    {
+     "testata": "Il Messaggero",
+     "titolo": "Studente di 15 anni accoltella un compagno di scuola a Urbania, è fuori pericolo. Ferita una prof. Valditara: «L’aggressore frequenta siti che incitano alla violenza»",
+     "data": "2026-12-11",
+     "url": "https://www.ilmessaggero.it/italia/studente_accoltella_compagno_urbania-9945344.html"
+    }
+   ]
+  },
   {
    "id": "2026-12-09-salerno",
    "data": "2026-12-09",
@@ -741,33 +768,6 @@
      "titolo": "Sperone, due minorenni accoltellati in una comunità alloggio: uno è in codice rosso",
      "data": "2026-11-17",
      "url": "https://www.avellinotoday.it/cronaca/accoltellamento-sperone.html"
-    }
-   ]
-  },
-  {
-   "id": "2026-11-14-viterbo",
-   "data": "2026-11-14",
-   "comune": "Viterbo",
-   "prov": "VT",
-   "lon": 12.06,
-   "lat": 42.44,
-   "eta": 26,
-   "sesso": "M",
-   "esito": "ferito",
-   "sintesi": "Verso le 15.40, alla Quercia, vicino a una fermata dell’autobus: rapinato da due uomini con un machete e due pitbull, colpito con due coltellate a un gluteo e al fianco. I due sono stati arrestati. Tusciaweb scrive 26 anni, ViterboToday parla di un ventenne.",
-   "sintesi_en": "Around 3.40 pm, in La Quercia, near a bus stop: robbed by two men with a machete and two pit bulls, stabbed twice in the buttock and side. Both men were arrested. Tusciaweb gives his age as 26, ViterboToday calls him a 20-year-old.",
-   "fonti": [
-    {
-     "testata": "Tusciaweb",
-     "titolo": "Tentato omicidio a scopo di rapina: aggredito con machete, coltello e due pitbull per mille euro",
-     "data": "2026-11-21",
-     "url": "https://www.tusciaweb.eu/2026/11/tentato-omicidio-scopo-rapina-aggredito-machete-coltello-due-pitbull-mille-euro/"
-    },
-    {
-     "testata": "ViterboToday",
-     "titolo": "Ventenne accoltellato e attaccato da un cane alla Quercia",
-     "data": "2026-11-15",
-     "url": "https://www.viterbotoday.it/cronaca/giovane-accoltellato-la-quercia-viterbo-15-11-2026.html"
     }
    ]
   },
