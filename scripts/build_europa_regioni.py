@@ -158,8 +158,8 @@ def popolazione(D, g, y):
 
 def valori(D, g, y):
     """I cinque reati di una regione nell'anno y: tasso ogni 100.000 abitanti e conteggio; gli omicidi sommati sugli
-    anni y-2..y in cui la regione ha il dato (stessi codici)."""
-    v, k = [], []
+    anni y-2..y in cui la regione ha il dato (stessi codici), e quegli anni."""
+    v, k, anni = [], [], []
     for rid, iccs in REATI:
         if rid == "omicidi":
             num = den = 0.0
@@ -171,11 +171,12 @@ def valori(D, g, y):
                     used.append(yy)
             v.append(round(num / den * 1e5, 3) if used else None)
             k.append(int(num) if used else None)
+            anni = used
         else:
             r, n = D.get(("P_HTHAB", iccs, g), {}).get(y), D.get(("NR", iccs, g), {}).get(y)
             v.append(round(r, 2) if r is not None else None)
             k.append(int(n) if n is not None else None)
-    return v, k
+    return v, k, anni
 
 
 def anni_omicidi(D, ids, y):
@@ -269,9 +270,11 @@ def build():
 
     livelli, naz = {}, {}
     for c in PAESI:
-        y = scelta[c]["anno"]
-        v, _ = valori(D, c, y)
-        naz[c] = v
+        naz[c] = valori(D, c, scelta[c]["anno"])[0]
+    # gli anni degli omicidi di ogni paese: quelli in cui almeno metà delle sue province ha il dato. Una provincia che
+    # ne ha altri (un codice cambiato, un anno mancante) li porta con sé in "oy".
+    om = {c: anni_omicidi(D, [g for g, (_, _, cc) in f[3][scelta[c]["versione"]][0].items() if cc == c and g not in SARDEGNA],
+                          scelta[c]["anno"]) for c in PAESI}
     escluse = {}
     for lvl in (2, 3):
         regs, sel_by_v = {}, {}
@@ -284,15 +287,16 @@ def build():
                 if lvl == 3 and g in SARDEGNA:
                     regs[g] = {"v": [None] * len(REATI), "k": [None] * len(REATI), "x": "sard"}
                     continue
-                vals, cnt = valori(D, g, scelta[cc]["anno"])
+                vals, cnt, oy = valori(D, g, scelta[cc]["anno"])
                 regs[g] = {"v": vals, "k": cnt}
+                if oy and oy != om[cc]:
+                    regs[g]["oy"] = oy
         nodata = [g for g, r in regs.items() if all(x is None for x in r["v"])]
         escluse[str(lvl)] = len(nodata)
         log(f"  NUTS {lvl}: {len(regs)} regioni, {len(nodata)} senza nessun dato")
         livelli[str(lvl)] = regs
         topologia(sel_by_v, lvl)
 
-    om = {c: anni_omicidi(D, [g for g, r in livelli["3"].items() if g.startswith(c)], scelta[c]["anno"]) for c in PAESI}
     data = {
         "meta": {
             "built": date.today().isoformat(), "ue": EU27, "altri": ALTRI, "reati": [r for r, _ in REATI],
