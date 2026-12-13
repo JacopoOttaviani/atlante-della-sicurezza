@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Atlante della Sicurezza — tre caratteri per il titolo dell'apertura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Libre+Caslon+Condensed:wght@400..700&family=Bodoni+Moda:opsz,wght@6..96,400..900&display=swap">
+<link rel="stylesheet" href="vc.css?v=109">
+<style>
+/* ============================================================
+   IL TITOLO DELL'APERTURA, TRE CARATTERI
+   Pagina di prova (13 dicembre 2026, su richiesta di Jacopo): la
+   testata della home com'è oggi, con il film fermo sul fotogramma
+   di copertina e tutti i suoi veli (tinta, righe, grana, velo
+   scuro), quattro volte: il carattere di oggi e tre proposte.
+   Cambia solo il titolo; sotto ogni testata, la frase della home e
+   il primo titolo del carosello, per vedere come stanno insieme.
+   Il tasto in alto fa partire il film in tutte e quattro.
+   ============================================================ */
+body { padding-block: 40px 96px; }
+.intro { max-width: 70ch; margin: 0 auto 36px; padding-inline: 16px; }
+.intro h1 { font-family: var(--font-body); font-weight: 400; font-size: var(--step-3); line-height: 1.1; margin: 0 0 12px; }
+.intro p { color: var(--ink-2); font-family: var(--font-body); font-size: var(--step-1); margin: 0 0 10px; }
+.intro button { font: inherit; font-family: var(--font-display); font-weight: 700; font-size: var(--step--1); padding: 8px 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.opt { margin: 0 0 64px; }
+.opt > header { max-width: var(--wide); margin: 0 auto 14px; padding-inline: 16px; }
+.opt > header h2 { font-size: var(--step-2); font-weight: 800; font-stretch: 112%; letter-spacing: -0.01em; margin: 0 0 4px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.opt > header h2 b { font-weight: 800; color: var(--gold-ink); }
+.opt > header h2 small { font-size: var(--step--1); font-weight: 600; font-stretch: 100%; letter-spacing: 0; color: var(--muted); }
+.opt > header p { color: var(--ink-2); font-family: var(--font-body); font-size: var(--step-1); max-width: 70ch; margin: 0; }
+
+/* la testata: le regole vere di vc.css; qui non scivola sotto la barra e ha un'altezza fissa */
+.opt .vhead { margin-top: 0; height: min(80svh, 720px); min-height: 480px; }
+.opt .vh-media video { background: #0e1110; }
+
+/* sotto: la frase della home (Newsreader) e il primo titolo del carosello (Archivo) */
+.pair { background: var(--surface); border-bottom: 1px solid var(--rule); padding-block: 28px 30px; }
+.pair .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+.pair .hero-note { margin: 0; }
+.pair h3 { font-weight: 700; font-size: var(--step-2); line-height: 1.2; margin: 8px 0 0; text-wrap: balance; }
+@media (max-width: 860px) { .pair .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+
+/* «Oggi»: il titolo com'era fino al 13 dicembre 2026 (da allora vc.css ha la proposta A, scelta da Jacopo) */
+.opt.f-ora .vhead h2 {
+  max-width: 21ch;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: clamp(2.3rem, 5.2vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  word-spacing: 0;
+}
+.opt.f-ora .vhead h2 em { display: inline; }
+
+/* nelle proposte la seconda frase va sempre a capo, come oggi succede già sul desktop */
+.opt:not(.f-ora) .vhead h2 em { display: block; }
+
+/* ---- A · Archivo stretto e nero: lo stesso carattere dei grafici, largo 72 e peso 800 */
+.opt.f-a .vhead h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 72%;
+  font-size: clamp(2.6rem, 6.4vw, 5.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.004em;
+  word-spacing: 0.06em;
+  max-width: 13.5em;
+}
+
+/* ---- B · Libre Caslon Condensed: il Caslon dei quotidiani, stretto, semigrassetto */
+.opt.f-b .vhead h2 {
+  font-family: "Libre Caslon Condensed", "Newsreader", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(2.6rem, 6.2vw, 5.4rem);
+  line-height: 0.98;
+  letter-spacing: 0;
+  word-spacing: 0.04em;
+  max-width: 13.5em;
+}
+
+/* ---- C · Bodoni Moda: Bodoni, Parma; corpo ottico fermato a 28 perché i filetti reggano la grana */
+.opt.f-c .vhead h2 {
+  font-family: "Bodoni Moda", "Newsreader", Georgia, serif;
+  font-weight: 500;
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 28;
+  font-size: clamp(2.3rem, 5.2vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  max-width: 16em;
+}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>Il titolo dell'apertura, tre caratteri</h1>
+  <p>La testata della home com'è oggi, quattro volte. Cambia solo il carattere del titolo: prima quello di oggi, poi tre proposte, A, B e C. Sotto ogni testata ci sono la frase della home e il primo titolo del carosello, che restano come sono.</p>
+  <p>Il film è fermo sul fotogramma di copertina. <button type="button" id="play">Fai partire il film</button></p>
+</div>
+
+<!-- le quattro testate: stesso markup di index.html; il titolo cambia solo per la classe f-* -->
+<template id="tpl">
+  <section class="vhead">
+    <div class="vh-media" aria-hidden="true">
+      <video muted loop playsinline preload="none" tabindex="-1" poster="video/hero-roma-poster.jpg"></video>
+      <div class="vh-tone"></div>
+      <div class="vh-lines"></div>
+      <div class="vh-vig"></div>
+      <div class="vh-grain"></div>
+      <div class="vh-scrim"></div>
+      <div class="vh-hud">
+        <div class="wrap">
+          <p class="rec">Rec</p>
+          <p class="cam">Cam 03 · Roma<br><span>13/12/2026 21:47:06</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="wrap vh-copy">
+      <div>
+        <p class="vh-kicker">Dati ufficiali ISTAT · 108 comuni capoluogo · 2006–2025</p>
+        <h2>La cronaca racconta un reato alla volta. <em>Qui uniamo i punti.</em></h2>
+      </div>
+      <button type="button" class="vh-pause" aria-label="Ferma il video">
+        <svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="1.5" width="3" height="11" rx="0.5"/><rect x="8.5" y="1.5" width="3" height="11" rx="0.5"/></svg>
+        <svg class="i-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 1.8v10.4a.5.5 0 0 0 .76.43l8.4-5.2a.5.5 0 0 0 0-.86l-8.4-5.2a.5.5 0 0 0-.76.43z"/></svg>
+      </button>
+    </div>
+  </section>
+  <section class="pair">
+    <div class="wrap">
+      <p class="hero-note">L’Atlante della Sicurezza è uno strumento per leggere i dati ufficiali sui reati da vicino: città per città, reato per reato, anno per anno. Le fonti sono ufficiali: l’ISTAT per i reati denunciati dalle forze di polizia, e negli approfondimenti anche Eurostat, il Ministero della Giustizia e il Garante nazionale. Dove un conteggio non è ufficiale, lo diciamo.</p>
+      <div>
+        <div class="kicker">Non sempre · anno per anno</div>
+        <h3>Ogni anno, quale reato sale di più e quale scende di più?</h3>
+      </div>
+    </div>
+  </section>
+</template>
+
+<article class="opt f-ora" id="ora">
+  <header>
+    <h2><b>Oggi</b> Newsreader <small>serif, peso 400 · già sul sito</small></h2>
+    <p>Il carattere di oggi, lo stesso dei testi e dei titoli degli approfondimenti. Elegante, ma sottile sul film: sopra le righe e la grana i tratti fini si perdono un po'.</p>
+  </header>
+</article>
+
+<article class="opt f-a" id="a">
+  <header>
+    <h2><b>A</b> Archivo, stretto e nero <small>sans serif, larghezza 72, peso 800 · già sul sito, nessun font in più</small></h2>
+    <p>Il titolo da cronaca: stretto, nero, grande, come le aperture dei quotidiani. È lo stesso carattere dell'occhiello, dei grafici e delle etichette, quindi la home diventa più compatta; il serif resta per i testi.</p>
+  </header>
+</article>
+
+<article class="opt f-b" id="b">
+  <header>
+    <h2><b>B</b> Libre Caslon Condensed <small>serif stretto, peso 600 · un font in più</small></h2>
+    <p>Il Caslon (Londra, anni Venti del Settecento) tagliato stretto, come i titoli di prima pagina. Resta un serif, quindi vicino al tono di oggi, ma più scuro e più pieno: regge meglio il film.</p>
+  </header>
+</article>
+
+<article class="opt f-c" id="c">
+  <header>
+    <h2><b>C</b> Bodoni Moda <small>serif ad alto contrasto, peso 500 · un font in più</small></h2>
+    <p>Il Bodoni, il carattere che Giambattista Bodoni disegnò a Parma alla fine del Settecento: il più italiano dei tre. Contrasto forte tra tratti spessi e sottili; il corpo ottico è fermato su un taglio più robusto perché i filetti non spariscano nella grana.</p>
+  </header>
+</article>
+
+<script>
+(function () {
+  var tpl = document.getElementById("tpl");
+  document.querySelectorAll(".opt").forEach(function (o, i) {
+    var c = tpl.content.cloneNode(true);
+    c.querySelector(".vhead h2").id = "t-" + o.id;
+    c.querySelector(".vhead").setAttribute("aria-labelledby", "t-" + o.id);
+    o.appendChild(c);
+  });
+  var src = matchMedia("(max-width: 700px)").matches ? "video/hero-roma-640.mp4" : "video/hero-roma-1280.mp4";
+  var btn = document.getElementById("play"), on = false;
+  btn.addEventListener("click", function () {
+    on = !on;
+    document.querySelectorAll(".opt video").forEach(function (v) {
+      if (on) { if (!v.src) v.src = src; v.play().catch(function () {}); } else v.pause();
+    });
+    btn.textContent = on ? "Ferma il film" : "Fai partire il film";
+  });
+})();
+</script>
+</body>
+</html>
