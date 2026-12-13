@@ -914,7 +914,7 @@ Delitti denunciati ogni 100.000 residenti e posizione tra i capoluoghi: misurano
 - [data/bombe/episodi.json]({SITE}data/bombe/episodi.json): bombe carta e ordigni esplosi contro un bersaglio a Roma dal 2023, uno per episodio raccontato dalla stampa, con data, luogo, coordinate e loro precisione, bersaglio, ordigno, feriti e morti e gli articoli usati; [data/bombe/provincia.json]({SITE}data/bombe/provincia.json) per gli altri comuni della provincia di Roma. Anche in CSV e in inglese (episodes-en, provincia-en).
 - [data/esecuzione.json]({SITE}data/esecuzione.json): persone in misura alternativa alla detenzione, in messa alla prova e in altre misure seguite dagli uffici di esecuzione penale esterna (Italia e regioni, 2014-2025), ingressi in carcere dalla libertà (1991-2025), misure concesse e revocate dai tribunali di sorveglianza (2020-2025).
 - [data/coltelli.json]({SITE}data/coltelli.json): morti per aggressione in Italia dai certificati di morte, con un’arma da taglio, con un’arma da fuoco e con altri mezzi, per anno (2003-2023), sesso ed età; omicidi volontari contati dalla polizia (2002-2024) e quote per arma (2021-2024); minorenni denunciati o arrestati per porto di armi (2014, 2019, 2024, primo semestre 2025), per sesso e, nel primo semestre 2025, per regione; studenti tra 15 e 19 anni che dicono di aver usato un’arma per ottenere qualcosa (ESPAD Italia, 2018-2025); i confronti tra trienni con il loro test.
-- [data/europa.json]({SITE}data/europa.json): dati Eurostat per i 27 paesi dell’Unione europea, Norvegia, Svizzera e Islanda, 2008-2024: reati registrati dalla polizia per tipo ogni 100.000 abitanti (classificazione ICCS), donne uccise da partner o familiari, persone detenute ogni 100.000 abitanti e ogni 100 posti, stranieri tra le persone detenute, persone che segnalano criminalità nella zona; mediana e quartili dei paesi UE anno per anno; [data/europa.topo.json]({SITE}data/europa.topo.json) per la carta (GISCO).
+- [data/europa.json]({SITE}data/europa.json): dati Eurostat per i 27 paesi dell’Unione europea, Norvegia, Svizzera e Islanda, 2008-2024: reati registrati dalla polizia per tipo ogni 100.000 abitanti (classificazione ICCS), donne uccise da partner o familiari, persone detenute ogni 100.000 abitanti e ogni 100 posti, stranieri tra le persone detenute, persone che segnalano criminalità nella zona; mediana e quartili dei paesi UE anno per anno; attentati (riusciti, falliti o sventati) e persone arrestate per terrorismo che ogni paese dell’Unione ha segnalato a Europol, per tipo, 2023-2025 (rapporti EU TE-SAT, tabelle copiate a mano in scripts/tesat_tabelle.json); [data/europa.topo.json]({SITE}data/europa.topo.json) per la carta (GISCO).
 - [data/europa_regioni.json]({SITE}data/europa_regioni.json): reati registrati dalla polizia in 253 regioni (NUTS 2) e quasi 1.200 province (NUTS 3) dei 27 paesi dell’Unione europea, Norvegia, Svizzera e Islanda (Eurostat crim_gen_reg, un anno per paese, 2022-2024): omicidi, rapine, furti in abitazione, furti di veicoli a motore e altri furti, tasso e conteggio; [data/europa_nuts2.topo.json]({SITE}data/europa_nuts2.topo.json) e [data/europa_nuts3.topo.json]({SITE}data/europa_nuts3.topo.json) per la carta (GISCO).
 - [Codice e script dei dati su GitHub](https://github.com/JacopoOttaviani/atlante-della-sicurezza): chiunque può rifare i conti.
 
@@ -1103,6 +1103,18 @@ def europa_facts():
           "the EU median: thefts and robberies compare only with caution, because where people report more there seem to be more. "
           f"At the end of {A['y1']} Italian prisons held {en0(A['v']['IT'])} people per 100 official places (EU median {en0(A['med'])}), "
           f"but {en0(P['v']['IT'])} prisoners per 100,000 inhabitants, against an EU median of {en0(P['med'])}: what is missing is places. Eurostat data.")
+    # il terrorismo: attentati che i paesi segnalano a Europol (scripts/build_europa_tesat.py), senza tassi né mediane
+    T = E.get("terrorismo")
+    if T:
+        Y, s = T["anni"], lambda rows: [sum(c) for c in zip(*rows)]
+        A = {g: s(rs) for g, rs in T["attentati"].items()}
+        ue, ita = s(A.values()), A.get("IT", [0] * 5)
+        it += (f" Dal {Y[0]} al {Y[-1]} l’Italia ha segnalato a Europol {sum(ita)} attentati terroristici, tra riusciti, falliti e sventati: "
+               f"{ita[2]} anarchici o di sinistra, su {ue[2]} in tutta l’Unione, e {'nessuno' if not ita[0] else ita[0]} jihadist{'a' if not ita[0] else 'i'}. "
+               "Ma ogni paese chiama terrorismo quello che dice la sua legge.")
+        en += (f" From {Y[0]} to {Y[-1]} Italy reported {sum(ita)} terrorist attacks to Europol, counting completed, failed and foiled ones: "
+               f"{ita[2]} left-wing or anarchist, out of {ue[2]} in the whole EU, and {'none' if not ita[0] else ita[0]} jihadist. "
+               "But each country calls terrorism what its own law says.")
     return it, en
 
 
