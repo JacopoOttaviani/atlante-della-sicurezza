@@ -45,7 +45,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../../vc.css?v=111">
+<link rel="stylesheet" href="../../vc.css?v=112">
 <!-- Dati strutturati (schema.org) per i motori di ricerca e gli assistenti AI. -->
 <script type="application/ld+json">
 {
@@ -249,6 +249,45 @@
     </div>
   </section>
 
+  <section class="block" id="regioni" aria-labelledby="eu-reg-title">
+    <div class="wrap">
+      <header>
+        <div class="kicker">Province by province</div>
+        <h2 id="eu-reg-title">All of Europe, up close</h2>
+        <p class="dek">Crimes recorded by the police in almost 1,200 provinces and 253 regions of Europe. From one country to another the colours also reflect how much people report; within a country the rules are the same, and the comparison with the national figure shows where a crime is concentrated.</p>
+        <div class="map-picks eu-reg-picks">
+          <label class="control"><span class="label">Crime</span><select id="eu-reg-ind"></select></label>
+          <div class="control" role="group" aria-labelledby="eu-reg-lvl-l"><span class="label" id="eu-reg-lvl-l">Divide by</span>
+            <div class="seg" id="eu-reg-lvl"><button type="button" data-lvl="3" aria-pressed="true">Provinces</button><button type="button" data-lvl="2" aria-pressed="false">Regions</button></div>
+          </div>
+          <div class="control" role="group" aria-labelledby="eu-reg-cmp-l"><span class="label" id="eu-reg-cmp-l">Colours</span>
+            <div class="seg" id="eu-reg-cmp"><button type="button" data-cmp="eu" aria-pressed="true">Compared with Europe</button><button type="button" data-cmp="paese" aria-pressed="false">Compared with own country</button></div>
+          </div>
+        </div>
+      </header>
+      <div class="chart-head">
+        <div>
+          <p class="chart-title" id="eu-reg-ctitle"></p>
+          <p class="chart-sub" id="eu-reg-sub"></p>
+        </div>
+      </div>
+      <div class="eu-reg-zoom" id="eu-reg-zoom"></div>
+      <div class="eu-reg-map" id="eu-reg-map"></div>
+      <div class="legend" id="eu-reg-legend"></div>
+      <div class="eu-reg-ranks">
+        <div>
+          <p class="chart-title" id="eu-reg-top-t"></p>
+          <div class="rank regions eu-rank"><ol id="eu-reg-top"></ol></div>
+        </div>
+        <div>
+          <p class="chart-title" id="eu-reg-it-t"></p>
+          <div class="rank regions eu-rank"><ol id="eu-reg-it"></ol></div>
+        </div>
+      </div>
+      <p class="note" id="eu-reg-note"></p>
+    </div>
+  </section>
+
   <section class="block" id="omicidi" aria-labelledby="eu-hom-title">
     <div class="wrap">
       <header>
@@ -350,6 +389,8 @@
         <div class="method">
           <h3>Where they come from</h3>
           <p>Every year Eurostat collects, together with the United Nations Office on Drugs and Crime (UNODC), police, justice and prison data from European countries, with common definitions. For Italy the crimes come from the same police database as the ISTAT figures used in the rest of the atlas, and are counted at the same moment, when the police report them to the judicial authority; but they are grouped by the International Classification of Crime (ICCS). This is why some items do not match: vehicle thefts include motorbikes, mopeds and vehicle parts (about a third more than ISTAT’s car thefts), thefts leave out burglaries, fraud is about half as much again. Homicides, robberies and burglaries match the ISTAT figures within a few percentage points, and the script that builds the data checks this. The Eurostat data go up to 2024; the rest of the atlas to 2025.</p>
+          <h3>The map of provinces and regions</h3>
+          <p>It comes from another Eurostat table, with the crimes recorded by the police by region (NUTS 2) and by province (NUTS 3: provinces in Italy, districts in Germany, départements in France). Each country has a single year, the same in all its provinces: the latest in which at least 85% of them have data. For almost all it is 2024; for Italy and the Netherlands 2023 (in 2024 Italy has data for half of its provinces), for Cyprus and Luxembourg 2022. Homicides are the sum of the last three years with data, divided by the sum of the populations, and only areas with at least 10 cases enter the rankings. The boundaries are NUTS 2024, NUTS 2021 for the Netherlands. For Italy, robberies and burglaries in each province match the ISTAT figures within 3%, and the script that builds the data checks this; the national total of this table is the sum of the provinces, and for robberies and other thefts it is about 2% below the one in the country map, because crimes that cannot be placed in a province are left out. Sardinia’s provinces are missing, because Eurostat counts them within the boundaries of the four historical provinces but divides them by the population of the new ones, and so are those of Attica, in Greece. Vehicle thefts here are motor vehicles, without parts; but not all countries leave the parts out in the same way: in Austria, Finland or Romania they are less than half of the figure in the country map, in Italy the same number.</p>
           <h3>The median, not the average</h3>
           <p>For crimes and prisons Eurostat publishes no EU figure: Italy is compared with the median of the EU countries that have the data, the value that leaves half of the countries above and half below, and each chart says how many countries it is calculated on. The grey band in the charts is the middle half of the countries, from the first to the third quartile. Norway, Switzerland and Iceland are on the map and in the rankings but not in the median. The United Kingdom is missing: it is no longer in the EU and Eurostat publishes its data split between England and Wales, Scotland and Northern Ireland.</p>
           <h3>Three years for homicides</h3>
@@ -510,6 +551,6 @@
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
-<script src="../../vc.js?v=111"></script>
+<script src="../../vc.js?v=112"></script>
 </body>
 </html>

@@ -45,7 +45,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../vc.css?v=111">
+<link rel="stylesheet" href="../vc.css?v=112">
 <!-- Dati strutturati (schema.org) per i motori di ricerca e gli assistenti AI. -->
 <script type="application/ld+json">
 {
@@ -249,6 +249,45 @@
     </div>
   </section>
 
+  <section class="block" id="regioni" aria-labelledby="eu-reg-title">
+    <div class="wrap">
+      <header>
+        <div class="kicker">Provincia per provincia</div>
+        <h2 id="eu-reg-title">Tutta Europa, da vicino</h2>
+        <p class="dek">I reati registrati dalla polizia in quasi 1.200 province e 253 regioni d’Europa. Tra un paese e l’altro i colori dicono anche quanto si denuncia; dentro un paese le regole sono le stesse, e il confronto con il dato nazionale mostra dove un reato si concentra.</p>
+        <div class="map-picks eu-reg-picks">
+          <label class="control"><span class="label">Reato</span><select id="eu-reg-ind"></select></label>
+          <div class="control" role="group" aria-labelledby="eu-reg-lvl-l"><span class="label" id="eu-reg-lvl-l">Dividi per</span>
+            <div class="seg" id="eu-reg-lvl"><button type="button" data-lvl="3" aria-pressed="true">Province</button><button type="button" data-lvl="2" aria-pressed="false">Regioni</button></div>
+          </div>
+          <div class="control" role="group" aria-labelledby="eu-reg-cmp-l"><span class="label" id="eu-reg-cmp-l">Colori</span>
+            <div class="seg" id="eu-reg-cmp"><button type="button" data-cmp="eu" aria-pressed="true">Rispetto all’Europa</button><button type="button" data-cmp="paese" aria-pressed="false">Rispetto al proprio paese</button></div>
+          </div>
+        </div>
+      </header>
+      <div class="chart-head">
+        <div>
+          <p class="chart-title" id="eu-reg-ctitle"></p>
+          <p class="chart-sub" id="eu-reg-sub"></p>
+        </div>
+      </div>
+      <div class="eu-reg-zoom" id="eu-reg-zoom"></div>
+      <div class="eu-reg-map" id="eu-reg-map"></div>
+      <div class="legend" id="eu-reg-legend"></div>
+      <div class="eu-reg-ranks">
+        <div>
+          <p class="chart-title" id="eu-reg-top-t"></p>
+          <div class="rank regions eu-rank"><ol id="eu-reg-top"></ol></div>
+        </div>
+        <div>
+          <p class="chart-title" id="eu-reg-it-t"></p>
+          <div class="rank regions eu-rank"><ol id="eu-reg-it"></ol></div>
+        </div>
+      </div>
+      <p class="note" id="eu-reg-note"></p>
+    </div>
+  </section>
+
   <section class="block" id="omicidi" aria-labelledby="eu-hom-title">
     <div class="wrap">
       <header>
@@ -350,6 +389,8 @@
         <div class="method">
           <h3>Da dove vengono</h3>
           <p>Ogni anno Eurostat raccoglie, insieme all’Ufficio delle Nazioni Unite contro la droga e il crimine (UNODC), i dati di polizia, giustizia e carceri dei paesi europei, con definizioni comuni. Per l’Italia i reati vengono dalla stessa banca dati delle forze di polizia dei numeri ISTAT usati nel resto dell’atlante, e sono contati nello stesso momento, quando la polizia li comunica all’autorità giudiziaria; ma sono raggruppati secondo la classificazione internazionale dei reati (ICCS). Per questo alcune voci non coincidono: i furti di veicoli comprendono moto, motorini e parti di veicoli (circa un terzo in più dei furti d’auto ISTAT), i furti non comprendono quelli in casa, le truffe sono circa la metà in più. Omicidi, rapine e furti in casa tornano con i numeri ISTAT entro pochi punti percentuali, e lo script che costruisce i dati lo controlla. I dati Eurostat arrivano al 2024; il resto dell’atlante al 2025.</p>
+          <h3>La carta delle province e delle regioni</h3>
+          <p>Viene da un’altra tabella Eurostat, con i reati registrati dalla polizia per regione (NUTS 2) e per provincia (NUTS 3: in Italia le province, in Germania i circondari, in Francia i dipartimenti). Ogni paese ha un anno solo, lo stesso in tutte le sue province: l’ultimo in cui almeno l’85% di loro ha il dato. Per quasi tutti è il 2024; per l’Italia e i Paesi Bassi il 2023 (nel 2024 l’Italia ha il dato per metà delle province), per Cipro e il Lussemburgo il 2022. Gli omicidi sono la somma degli ultimi tre anni con il dato, divisa per la somma delle popolazioni, e nelle classifiche entrano solo le aree con almeno 10 casi. I confini sono quelli NUTS 2024, quelli del 2021 per i Paesi Bassi. Per l’Italia le rapine e i furti in casa di ogni provincia tornano con i numeri ISTAT entro il 3%, e lo script che costruisce i dati lo controlla; il totale nazionale di questa tabella è la somma delle province, e per le rapine e gli altri furti è circa il 2% sotto quello della carta dei paesi, perché restano fuori i reati che non si attribuiscono a una provincia. Mancano le province della Sardegna, che Eurostat conta con i confini delle quattro province storiche ma divide per la popolazione delle nuove, e quelle dell’Attica, in Grecia. I furti di veicoli qui sono quelli di veicoli a motore, senza le parti; ma non tutti i paesi le tengono fuori allo stesso modo: in Austria, Finlandia o Romania sono meno della metà della voce della carta dei paesi, in Italia lo stesso numero.</p>
           <h3>La mediana, non la media</h3>
           <p>Per reati e carceri Eurostat non pubblica un valore dell’Unione: l’Italia si confronta con la mediana dei paesi UE che hanno il dato, il valore che lascia metà dei paesi sopra e metà sotto, e ogni grafico dice su quanti paesi è calcolata. La fascia grigia nei grafici è la metà centrale dei paesi, dal primo al terzo quartile. Norvegia, Svizzera e Islanda sono sulla carta e nelle classifiche ma non entrano nella mediana. Il Regno Unito non c’è: non è più nell’Unione ed Eurostat pubblica i suoi dati divisi tra Inghilterra e Galles, Scozia e Irlanda del Nord.</p>
           <h3>Tre anni per gli omicidi</h3>
@@ -510,6 +551,6 @@
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
-<script src="../vc.js?v=111"></script>
+<script src="../vc.js?v=112"></script>
 </body>
 </html>

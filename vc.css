@@ -1866,3 +1866,33 @@ details.dd-notes .method { padding: 10px 0 6px; }
 @media (max-width: 920px) {
   .eu-mapgrid .eu-rank ol { columns: 1; }
 }
+
+/* ---------------------------------------------------------------- la carta grande delle province e delle regioni (europa/#regioni)
+   Tutta la larghezza della colonna. Si sposta trascinando e si ingrandisce con i pulsanti o con Ctrl + rotella; il tocco con
+   un dito resta allo scorrimento della pagina. I tratti non si ingrossano quando la carta si ingrandisce (non-scaling-stroke). */
+.eu-reg-picks { margin-top: 18px; }
+.eu-reg-map { margin-top: 8px; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; background: var(--surface); min-height: 320px; transition: opacity 0.2s; }
+.eu-reg-map.is-loading { opacity: 0.45; }
+.eu-reg-map svg { display: block; width: 100%; height: auto; cursor: grab; }
+.eu-reg-map svg:active { cursor: grabbing; }
+.eu-reg-map .eu-sea { fill: none; pointer-events: all; }
+.eu-reg-map .eu-o { fill: var(--land); fill-opacity: 0.5; stroke: var(--rule); stroke-width: 0.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.eu-reg-map .eu-r { stroke: var(--surface); stroke-width: 0.35px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.eu-reg-map .eu-r.hot { stroke: var(--ink); stroke-width: 1.6px; }
+.eu-reg-map :is(.eu-rb, .eu-ri) { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.eu-reg-map .eu-rb { stroke: var(--ink-2); stroke-width: 0.7px; }
+.eu-reg-map .eu-ri { stroke: var(--ink); stroke-width: 1.6px; }
+.eu-reg-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.eu-reg-zoom button { font: inherit; font-size: var(--step--1); line-height: 1; min-height: 32px; min-width: 32px; padding: 4px 10px; border: 1px solid var(--rule); border-radius: 2px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.eu-reg-zoom button:hover { background: var(--hi, var(--land)); }
+.eu-reg-zoom .small { color: var(--muted); font-size: 12px; margin-left: 6px; }
+#eu-reg-legend .eu-lg i.na { opacity: 1; background: repeating-linear-gradient(45deg, var(--land) 0 3px, color-mix(in srgb, var(--rule) 60%, var(--land)) 3px 4px); }
+.eu-reg-ranks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; margin-top: 28px; }
+.eu-reg-ranks .chart-title { margin: 0 0 8px; }
+@media (max-width: 760px) {
+  .eu-reg-ranks { grid-template-columns: minmax(0, 1fr); }
+  .eu-reg-zoom .small { flex-basis: 100%; margin-left: 0; }
+}
+.eu-reg-map .eu-inset > rect { fill: var(--surface); stroke: var(--rule); stroke-width: 1px; }
+.eu-reg-map .eu-inset text { font-size: 10px; fill: var(--muted); }
+.eu-reg-map .eu-inset > rect.eu-strip-bg { stroke: none; }

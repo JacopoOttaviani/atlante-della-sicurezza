@@ -310,6 +310,10 @@ def build():
                  "en": "Eurostat, Population reporting occurrence of crime, violence or vandalism in their area (EU-SILC survey)"},
                 {"id": "CNTR_RG_20M_2020", "label": "Commissione europea, GISCO: confini dei paesi, scala 1:20 milioni (© EuroGeographics per i confini amministrativi)",
                  "en": "European Commission, GISCO: country boundaries, 1:20 million scale (© EuroGeographics for the administrative boundaries)"},
+                {"id": "crim_gen_reg", "label": "Eurostat, Reati registrati dalla polizia per regione NUTS 3 (per la carta delle regioni e delle province)",
+                 "en": "Eurostat, Police-recorded offences by NUTS 3 region (for the map of regions and provinces)"},
+                {"id": "NUTS_RG_10M", "label": "Commissione europea, GISCO: confini delle regioni NUTS 2021 e 2024, scala 1:10 milioni (© EuroGeographics per i confini amministrativi)",
+                 "en": "European Commission, GISCO: NUTS 2021 and 2024 region boundaries, 1:10 million scale (© EuroGeographics for the administrative boundaries)"},
             ],
         },
         "paesi": paesi,
@@ -324,3 +328,5 @@ def build():
 
 if __name__ == "__main__":
     build()
+    import build_europa_regioni  # la carta delle regioni e delle province
+    build_europa_regioni.build()
