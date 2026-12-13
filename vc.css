@@ -1832,3 +1832,37 @@ details.dd-notes .method { padding: 10px 0 6px; }
     .masthead.menu-open .menu { background: var(--paper); }
   }
 }
+
+/* ---------------------------------------------------------------- l'Italia in Europa (europa/)
+   La carta d'Europa con la classifica accanto (le stesse colonne di .autori-provgrid), le legende dei grafici
+   Italia contro mediana UE, il grafico delle distanze tra paesi e quello a punti delle carceri. L'Italia è sempre blu
+   (--fall), gli altri paesi grigi, la mediana UE tratteggiata. */
+.eu-map svg { display: block; width: 100%; height: auto; }
+.eu-map .eu-o { fill: var(--land); fill-opacity: 0.5; stroke: var(--rule); stroke-width: 0.5px; stroke-linejoin: round; }
+.eu-map .eu-c { stroke: var(--surface); stroke-width: 0.6px; stroke-linejoin: round; --stag: 8ms; }
+.eu-map .eu-c.it { stroke: var(--ink); stroke-width: 1.6px; }
+.eu-map .eu-c.hot { stroke: var(--ink); stroke-width: 1.8px; }
+.eu-map .eu-dot { stroke: var(--ink-2); stroke-width: 1px; }
+.eu-map .eu-itl { pointer-events: none; }
+.eu-lg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.eu-lg i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.eu-lg i.na { background: var(--land); opacity: 0.6; box-shadow: inset 0 0 0 1px var(--rule); }
+.rank.regions.eu-rank .bar i { background: var(--fall-soft); }
+.rank.regions.eu-rank li.is-it .bar i { background: var(--fall); }
+.rank.regions.eu-rank li { padding-block: 2px; }
+.eu-rank li.is-it :is(.name, .val) { color: var(--ink); font-weight: 750; }
+.eu-rank li.hot { background: var(--hi, var(--surface)); box-shadow: 0 0 0 4px var(--hi, var(--surface)); border-radius: 3px; }
+.eu-rank-foot { margin: 10px 0 0; color: var(--ink-2); }
+.eu-key { margin: 2px 0 8px; }
+.eu-key .k-eu-it { width: 18px; height: 0; border-top: 2.5px solid var(--fall); }
+.eu-key :is(.k-eu-med, .k-eu-agg) { width: 18px; height: 0; border-top: 2px dashed var(--ink-2); }
+.eu-key .k-eu-band { width: 18px; height: 10px; background: color-mix(in srgb, var(--muted) 24%, transparent); }
+.eu-key .k-eu-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mid); }
+.eu-key .k-eu-itdot { width: 10px; height: 10px; border-radius: 50%; background: var(--fall); }
+.eu-key .k-eu-tick { width: 2px; height: 14px; background: var(--ink); }
+.eu-key b { font-weight: 700; color: var(--ink); }
+.eu-strip svg, .eu-scatter svg { display: block; max-width: 100%; }
+.eu-sm { --sm-min: 200px; }
+@media (max-width: 920px) {
+  .eu-mapgrid .eu-rank ol { columns: 1; }
+}
