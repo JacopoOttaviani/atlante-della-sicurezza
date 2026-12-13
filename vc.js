@@ -5791,6 +5791,7 @@
     renderEuStrip();
     renderEuCarceri();
     renderEuZona();
+    if (EUR && EURT[eurState.lvl]) renderEuReg(); else euRegLazy();
   }
 
   function renderEuFacts() {
@@ -6092,6 +6093,222 @@
       ? `It is a perception, not a count of crimes, and Eurostat stops at ${Yr[iL]}.${up ? ` For Italy ISTAT already has ${yl}, and counts households rather than people: ${nf1.format(ITALY.silc[yl])}%, up from ${nf1.format(ITALY.silc[Yr[iL]])}% in ${Yr[iL]}; more in ${more}.` : ` More in ${more}.`}`
       : `È una percezione, non un conteggio di reati, ed Eurostat si ferma al ${Yr[iL]}.${up ? ` Per l’Italia l’ISTAT ha già il ${yl}, e conta le famiglie invece delle persone: il ${nf1.format(ITALY.silc[yl])}%, dal ${nf1.format(ITALY.silc[Yr[iL]])}% del ${Yr[iL]}; di più in ${more}.` : ` Di più in ${more}.`}`;
   }
+
+  // ------------------------------------------------------------------ la carta grande: regioni (NUTS 2) e province (NUTS 3)
+
+  // data/europa_regioni.json e data/europa_nuts2/3.topo.json (scripts/build_europa_regioni.py): i reati registrati dalla
+  // polizia per regione e per provincia, un anno per paese (meta.anni), e il valore nazionale della stessa tabella (naz).
+  // Si caricano solo quando la sezione si avvicina allo schermo, e la carta delle province solo quando serve.
+  let EUR = null;
+  const EURT = {};
+  const eurState = { lvl: "3", ind: "rapine", cmp: "eu" };
+  const EUR_IND = {
+    omicidi: { it: "Omicidi volontari", en: "Intentional homicides", u: ["ogni 100.000 abitanti all’anno", "per 100,000 inhabitants a year"], fmt: (v) => nf2.format(v) },
+    rapine: { it: "Rapine", en: "Robberies", u: ["ogni 100.000 abitanti", "per 100,000 inhabitants"], fmt: euRate },
+    furti_casa: { it: "Furti in abitazione", en: "Home burglaries", u: ["ogni 100.000 abitanti", "per 100,000 inhabitants"], fmt: euRate },
+    veicoli: { it: "Furti di veicoli a motore", en: "Motor vehicle thefts", u: ["ogni 100.000 abitanti", "per 100,000 inhabitants"], fmt: euRate },
+    furti: { it: "Furti, esclusi quelli in casa", en: "Thefts, excluding burglaries", u: ["ogni 100.000 abitanti", "per 100,000 inhabitants"], fmt: euRate },
+  };
+  // rispetto al proprio paese: sette classi simmetriche (metà e doppio, tre quarti e quattro terzi, ±10%)
+  const EUR_RB = [0.5, 0.75, 0.9, 1 / 0.9, 4 / 3, 2];
+  const eurX = (r) => (EN ? `${nf1.format(r)}×` : `${nf1.format(r)} volte`);
+
+  function euRegLazy() {
+    const el = $("#eu-reg-map");
+    if (!el || el._lazy) return;
+    el._lazy = true;
+    if (!("IntersectionObserver" in window)) return loadEuReg();
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); loadEuReg(); } }, { rootMargin: "900px 0px" });
+    io.observe(el);
+  }
+
+  async function loadEuReg() {
+    const el = $("#eu-reg-map"), lvl = eurState.lvl;
+    const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    try {
+      const jobs = [];
+      if (!EUR) jobs.push(get(ROOT + "data/europa_regioni.json").then((d) => { EUR = d; }));
+      if (!EURT[lvl]) jobs.push(get(ROOT + `data/europa_nuts${lvl}.topo.json`).then((t) => { EURT[lvl] = t; }));
+      if (jobs.length) { el.classList.add("is-loading"); await Promise.all(jobs); el.classList.remove("is-loading"); }
+      wireEuReg();
+      if (eurState.lvl === lvl) renderEuReg();
+    } catch (e) {
+      el.innerHTML = `<p class="note">${L("La carta delle regioni non si è caricata", "The regional map did not load")} (${esc(e.message)}).</p>`;
+      console.error(e);
+    }
+  }
+
+  function wireEuReg() {
+    const sel = $("#eu-reg-ind");
+    if (!sel || sel.options.length) return;
+    sel.innerHTML = Object.entries(EUR_IND).map(([k, m]) => `<option value="${k}"${k === eurState.ind ? " selected" : ""}>${esc(EN ? m.en : m.it)}</option>`).join("");
+    sel.addEventListener("change", () => { eurState.ind = sel.value; renderEuReg(); });
+    const seg = (id, key, fn) => $(id).querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      $(id).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      fn(b.dataset[key]);
+    }));
+    seg("#eu-reg-lvl", "lvl", (v) => { eurState.lvl = v; if (EURT[v]) renderEuReg(); else loadEuReg(); });
+    seg("#eu-reg-cmp", "cmp", (v) => { eurState.cmp = v; renderEuReg(); });
+  }
+
+  function renderEuReg() {
+    const el = $("#eu-reg-map"), lvl = eurState.lvl, topo = EURT[lvl];
+    if (!el || !EUR || !topo || !EU) return;
+    const k = eurState.ind, ki = EUR.meta.reati.indexOf(k), R = EUR.lv[lvl], M = EUR_IND[k], cmp = eurState.cmp, prov = lvl === "3";
+    const feats = topojson.feature(topo, topo.objects.r).features;
+    const cc = (f) => f.properties.c;
+    const val = (g) => (R[g] ? R[g].v[ki] : null);
+    const nat = (c) => (EUR.naz[c] ? EUR.naz[c][ki] : null);
+    const ratio = (f) => { const v = val(f.id), n = nat(cc(f)); return v != null && n ? v / n : null; };
+    const yr = (c) => (k === "omicidi" && EUR.meta.anni_omicidi[c].length ? `${EUR.meta.anni_omicidi[c][0]}–${EUR.meta.anni_omicidi[c].slice(-1)[0]}` : `${EUR.meta.anni[c]}`);
+    const withV = feats.filter((f) => val(f.id) != null).sort((a, b) => val(b.id) - val(a.id));
+    const rank = new Map(withV.map((f, i) => [f.id, i + 1]));
+    const unitW = prov ? L("province", "provinces") : L("regioni", "regions");
+    // i colori: rispetto all'Europa, sette classi con lo stesso numero di regioni UE; rispetto al paese, sette classi
+    // del rapporto con il valore nazionale, dal blu (sotto) al rosso (sopra)
+    const euVals = withV.filter((f) => EU.meta.ue.includes(cc(f))).map((f) => val(f.id));
+    const cols = d3.quantize(d3.interpolateLab(css("--land"), css("--fall")), 9).slice(2);
+    const qs = d3.scaleQuantile(euVals, cols);
+    const mid = d3.interpolateLab(css("--land"), css("--surface"))(0.4);
+    // il blu si ferma a due terzi: nella maggior parte delle province i reati sono sotto il dato nazionale, perché si
+    // concentrano nelle città, e un blu pieno coprirebbe la carta; il rosso, dove un reato si concentra, resta pieno
+    const lo = d3.interpolateLab(mid, css("--fall"))(0.66);
+    const dcols = [...d3.quantize(d3.interpolateLab(lo, mid), 4).slice(0, 3), mid, ...d3.quantize(d3.interpolateLab(mid, css("--rise")), 4).slice(1)];
+    const dsc = d3.scaleThreshold(EUR_RB, dcols);
+    const fill = (f) => { const v = val(f.id); if (v == null) return "url(#eu-na)"; if (cmp === "eu") return qs(v); const r = ratio(f); return r == null ? "url(#eu-na)" : dsc(r); };
+
+    $("#eu-reg-ctitle").textContent = `${EN ? M.en : M.it}, ${prov ? L("provincia per provincia", "province by province") : L("regione per regione", "region by region")}`;
+    // i paesi senza il dato di questo reato per regione (gli omicidi in Svezia e nei Paesi Bassi) non hanno un anno
+    const noData = EU.paesi.map((p) => p.id).filter((c) => !feats.some((f) => cc(f) === c && val(f.id) != null));
+    const byYear = d3.groups(EU.paesi.map((p) => p.id).filter((c) => !noData.includes(c)), (c) => yr(c)).sort((a, b) => b[1].length - a[1].length);
+    const names = (cs) => (EN ? andList(cs.map((c) => (c === "NL" ? "the Netherlands" : euName(c)))) : eList(cs.map(euName)));
+    const yearsTxt = byYear.map(([y, cs], i) => (i === 0 ? y : `${names(cs)} ${y}`)).join("; ") +
+      (noData.length ? `; ${names(noData)}: ${L("nessun dato", "no data")}` : "");
+    $("#eu-reg-sub").textContent = `${euUnit0(M)}${k === "omicidi" ? L(", somma degli ultimi tre anni con il dato", ", the last three years with data pooled") : ""}. ${nf0.format(withV.length)} ${unitW} ${L("con il dato", "with data")}. ${L("Anni", "Years")}: ${yearsTxt}.`;
+
+    const w = Math.max(300, el.clientWidth), phone = w < 640;
+    const h = Math.round(phone ? w * 1.3 : Math.min(w * 0.78, Math.max(600, innerHeight * 0.92)));
+    const frame = { type: "MultiPoint", coordinates: [[-24.5, 63.3], [-24.5, 66.6], [-9.6, 36.9], [-9.3, 43.2], [14.3, 35.8], [34.6, 34.6], [34.6, 35.7], [31.5, 70.5], [26, 71.2], [8, 63]] };
+    const proj = d3.geoAzimuthalEqualArea().rotate([-10, -52]).fitExtent([[6, 6], [w - 6, h - 6]], frame);
+    const path = d3.geoPath(proj);
+    // sul telefono le isole lontane vanno in una fascia sotto la carta: in basso a sinistra coprirebbero la Spagna
+    const strip = phone ? Math.round(w * 0.22) : 0;
+    const svg = d3.select(el).selectAll("svg").data([0]).join("svg").attr("viewBox", `0 0 ${w} ${h + strip}`).attr("width", w).attr("height", h + strip)
+      .attr("role", "img").attr("aria-label", EN ? `Map of Europe by ${prov ? "province" : "region"}: ${M.en.toLowerCase()}` : `Carta d’Europa per ${prov ? "provincia" : "regione"}: ${M.it.toLowerCase()}`);
+    svg.selectAll("*").remove();
+    svg.append("defs").html(`<pattern id="eu-na" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${css("--land")}"/><line x1="0" y1="0" x2="0" y2="6" stroke="${css("--rule")}" stroke-width="1.2" stroke-opacity="0.45"/></pattern>`);
+    svg.append("rect").attr("class", "eu-sea").attr("width", w).attr("height", h);
+    const g = svg.append("g");
+    const known = new Set(EU.paesi.map((p) => p.id));
+    if (EUTOPO) g.append("g").selectAll("path").data(topojson.feature(EUTOPO, EUTOPO.objects.paesi).features.filter((f) => !known.has(f.id))).join("path").attr("class", "eu-o").attr("d", path);
+    const tip = (f) => {
+      const v = val(f.id), c = cc(f), r = ratio(f), x = R[f.id] || {};
+      let s = `<b>${esc(f.properties.n)}</b> · ${esc(euName(c))}, ${yr(c)}`;
+      if (x.x === "sard") return s + `<br>${L("Eurostat conta le province storiche della Sardegna con i confini di quelle nuove: qui non si confrontano", "Eurostat counts Sardinia’s historical provinces within the new boundaries: not compared here")}`;
+      if (v == null) return s + `<br>${L("nessun dato", "no data")}`;
+      s += `<br>${M.fmt(v)} ${esc(euUnit0(M).toLowerCase())}`;
+      if (x.k && x.k[ki] != null) s += ` (${nf0.format(x.k[ki])} ${L("casi", "cases")})`;
+      s += EN ? `<br>${ordinal(rank.get(f.id))} of ${nf0.format(withV.length)} ${unitW}, from the highest` : `<br>${rank.get(f.id)}ª su ${nf0.format(withV.length)} ${unitW}, dal valore più alto`;
+      if (r != null) s += EN ? `<br>National figure (${esc(euName(c))}): ${M.fmt(nat(c))} · here ${nf1.format(r)} times as much` : `<br>Dato nazionale (${esc(euName(c))}): ${M.fmt(nat(c))} · qui ${nf1.format(r)} volte tanto`;
+      return s;
+    };
+    const hover = (sel) => sel.on("mouseenter", function () { d3.select(this).classed("hot", true).raise(); })
+      .on("mousemove", (ev, d) => showTip(tip(d), ev))
+      .on("mouseleave", function () { d3.select(this).classed("hot", false); hideTip(); });
+    // le Canarie, Madeira e le Azzorre stanno in un riquadro in basso a sinistra, fuori dall'ingrandimento
+    const far = (f) => /^(ES70|PT20|PT30)/.test(f.id);
+    const regs = g.append("g").selectAll("path").data(feats.filter((f) => !far(f))).join("path")
+      .attr("class", "eu-r").attr("d", path).style("fill", fill).call(hover);
+    // i confini tra paesi e le coste, poi l'Italia
+    g.append("path").attr("class", "eu-rb").attr("d", path(topojson.mesh(topo, topo.objects.r, (a, b) => a === b || a.properties.c !== b.properties.c)));
+    const itGeoms = topo.objects.r.geometries.filter((x) => x.properties.c === "IT");
+    const itShape = topojson.merge(topo, itGeoms);
+    g.append("path").attr("class", "eu-ri").attr("d", path(itShape));
+    // tre riquadri, uno per arcipelago: insieme sarebbero puntini, tanto è largo l'oceano tra l'uno e l'altro
+    const iw = Math.round(Math.min(200, Math.max(140, w * 0.2))), ih = Math.round(iw * 0.42), half = (iw - 6) / 2, third = (w - 24) / 3;
+    const boxes = phone
+      ? [["PT20", L("Azzorre", "Azores"), [6, h + 2, third, strip - 8]], ["PT30", "Madeira", [12 + third, h + 2, third, strip - 8]], ["ES70", L("Canarie", "Canary Islands"), [18 + 2 * third, h + 2, third, strip - 8]]]
+      : [["ES70", L("Canarie", "Canary Islands"), [8, h - ih - 8, iw, ih]], ["PT20", L("Azzorre", "Azores"), [8, h - 2 * ih - 14, half, ih]], ["PT30", "Madeira", [14 + half, h - 2 * ih - 14, half, ih]]];
+    const ins = svg.append("g").attr("class", "eu-inset");
+    if (strip) ins.append("rect").attr("class", "eu-strip-bg").attr("x", 0).attr("y", h).attr("width", w).attr("height", strip);
+    boxes.forEach(([pre, name, [x, y, bw, bh]]) => {
+      const fs = feats.filter((f) => f.id.startsWith(pre));
+      if (!fs.length) return;
+      const fc = { type: "FeatureCollection", features: fs }, [cx, cy] = d3.geoCentroid(fc);
+      const ip = d3.geoAzimuthalEqualArea().rotate([-cx, -cy]).fitExtent([[x + 6, y + 16], [x + bw - 6, y + bh - 5]], fc);
+      ins.append("rect").attr("x", x).attr("y", y).attr("width", bw).attr("height", bh);
+      ins.append("text").attr("x", x + 6).attr("y", y + 12).text(name);
+      ins.append("g").selectAll("path").data(fs).join("path").attr("class", "eu-r").attr("d", d3.geoPath(ip)).style("fill", fill).call(hover);
+    });
+    svg.selectAll("path.eu-r").style("opacity", el._shown ? null : 0).transition().duration(el._shown ? 0 : 600).style("opacity", null);
+    el._shown = true;
+
+    // ingrandire: trascinando e con Ctrl + rotella (o pizzicando il trackpad) sul computer, con i pulsanti ovunque.
+    // Sul telefono, con la carta intera il dito fa scorrere la pagina; solo quando è ingrandita la sposta.
+    const zoomed = () => d3.zoomTransform(svg.node()).k > 1.01;
+    const zoom = d3.zoom().scaleExtent([1, 16]).extent([[0, 0], [w, h]]).translateExtent([[0, 0], [w, h]])
+      .filter((ev) => (ev.type === "wheel" ? ev.ctrlKey || ev.metaKey : ev.type.startsWith("touch") ? zoomed() : !ev.button))
+      .on("zoom", (ev) => { g.attr("transform", ev.transform); el._zt = { t: ev.transform, w }; svg.style("touch-action", ev.transform.k > 1.01 ? "none" : null); });
+    svg.call(zoom);
+    if (el._zt && el._zt.w === w) svg.call(zoom.transform, el._zt.t);
+    const zb = $("#eu-reg-zoom");
+    const [[ix0, iy0], [ix1, iy1]] = path.bounds(itShape);
+    const toItaly = () => { const s = Math.min(16, 0.9 / Math.max((ix1 - ix0) / w, (iy1 - iy0) / h)); return d3.zoomIdentity.translate(w / 2, h / 2).scale(s).translate(-(ix0 + ix1) / 2, -(iy0 + iy1) / 2); };
+    zb.innerHTML = `<button type="button" data-z="in" aria-label="${L("Ingrandisci", "Zoom in")}">+</button><button type="button" data-z="out" aria-label="${L("Rimpicciolisci", "Zoom out")}">−</button>` +
+      `<button type="button" data-z="it">${L("Italia", "Italy")}</button><button type="button" data-z="eu">${L("Tutta Europa", "All of Europe")}</button>` +
+      `<span class="small">${matchMedia("(pointer: coarse)").matches ? L("I pulsanti ingrandiscono la carta; poi la si sposta con un dito.", "Use the buttons to zoom, then drag with one finger.") : L("Trascina per spostarti; Ctrl + rotella, o due dita sul trackpad, per ingrandire.", "Drag to move; Ctrl + wheel, or pinch on the trackpad, to zoom.")}</span>`;
+    zb.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      const t = svg.transition().duration(stillMotion.matches ? 0 : 650);
+      ({ in: () => zoom.scaleBy(t, 2), out: () => zoom.scaleBy(t, 0.5), it: () => zoom.transform(t, toItaly()), eu: () => zoom.transform(t, d3.zoomIdentity) })[b.dataset.z]();
+    }));
+
+    // la legenda
+    const na = `<span><i class="na"></i>${L("nessun dato", "no data")}</span>`;
+    if (cmp === "eu") {
+      const edges = [d3.min(euVals), ...qs.quantiles(), d3.max(euVals)];
+      $("#eu-reg-legend").innerHTML = `<div class="lg"><div class="lg-t">${esc(euUnit0(M).toLowerCase())}${L(`, sette gruppi con lo stesso numero di ${unitW} dell’Unione`, `, seven groups with the same number of EU ${unitW}`)}</div>` +
+        `<div class="eu-lg">${cols.map((c, i) => `<span><i style="background:${c}"></i>${M.fmt(edges[i])}–${M.fmt(edges[i + 1])}</span>`).join("")}${na}</div></div>`;
+    } else {
+      const lab = EN ? ["under half", "½–¾", "¾ to −10%", "within 10%", "+10% to 4/3", "4/3 to double", "over double"] : ["meno della metà", "da metà a tre quarti", "da tre quarti a −10%", "entro il 10%", "da +10% a quattro terzi", "da quattro terzi al doppio", "più del doppio"];
+      $("#eu-reg-legend").innerHTML = `<div class="lg"><div class="lg-t">${L(`rispetto al dato del proprio paese, nella stessa tabella`, `compared with the figure for the ${prov ? "province" : "region"}’s own country, in the same table`)}</div>` +
+        `<div class="eu-lg">${dcols.map((c, i) => `<span><i style="background:${c}"></i>${lab[i]}</span>`).join("")}${na}</div></div>`;
+    }
+
+    // due classifiche sotto la carta: le prime dieci d'Europa e le italiane
+    const key = cmp === "eu" ? (f) => val(f.id) : ratio;
+    const fmtK = cmp === "eu" ? M.fmt : (r) => eurX(r);
+    // nelle classifiche solo le aree con almeno 10 casi: con meno, un caso in più o in meno sposta molto il tasso
+    const enough = (f) => { const n = R[f.id] && R[f.id].k[ki]; return n == null || n >= 10; };
+    const ranked = feats.filter((f) => key(f) != null && enough(f)).sort((a, b) => key(b) - key(a));
+    const top = ranked.slice(0, 10), its = ranked.filter((f) => cc(f) === "IT");
+    const itTop = its.slice(0, prov ? 10 : 8);
+    const mx = d3.max([...top, ...itTop], key) * 1.02;
+    const row = (f) => ({ id: f.id, name: cc(f) === "IT" ? f.properties.n : `${f.properties.n} (${euName(cc(f))})`, v: key(f), cls: cc(f) === "IT" ? "is-it" : "",
+      title: tip(f).replace(/<br>/g, " · ").replace(/<[^>]+>/g, "") });
+    $("#eu-reg-top-t").textContent = cmp === "eu" ? L(`Le dieci ${unitW} più in alto in Europa`, `The ten highest ${unitW} in Europe`) : L(`Le dieci ${unitW} più sopra il dato del loro paese`, `The ten ${unitW} furthest above their country’s figure`);
+    $("#eu-reg-it-t").textContent = cmp === "eu" ? L(`Le ${unitW} italiane più in alto, e il loro posto in Europa`, `The highest Italian ${unitW}, and their place in Europe`) : L(`Le ${unitW} italiane più sopra il dato dell’Italia`, `The Italian ${unitW} furthest above Italy’s figure`);
+    barList($("#eu-reg-top"), top.map(row), { max: mx, fmt: fmtK, ref: cmp === "eu" ? null : 1 });
+    barList($("#eu-reg-it"), itTop.map((f) => ({ ...row(f), name: cmp === "eu" ? `${f.properties.n} · ${rank.get(f.id)}ª` : f.properties.n })), { max: mx, fmt: fmtK, ref: cmp === "eu" ? null : 1 });
+    if (EN) $("#eu-reg-it").querySelectorAll("li .name").forEach((n, i) => { if (cmp === "eu") n.textContent = `${itTop[i].properties.n} · ${ordinal(rank.get(itTop[i].id))}`; });
+
+    // la nota: chi manca e perché
+    const notes = [];
+    if (k === "omicidi") notes.push(L("Gli omicidi sono la somma degli ultimi tre anni con il dato, divisa per la somma delle popolazioni: in una provincia sono pochi, e un anno solo direbbe poco. Anche così, in una provincia piccola un caso in più cambia molto il colore. Svezia e Paesi Bassi non li pubblicano per regione.", "Homicides are the sum of the last three years with data, divided by the sum of the populations: a province has few, and one year alone would say little. Even so, in a small province one more case changes the colour a lot. Sweden and the Netherlands do not publish them by region."));
+    notes.push(L("Nelle classifiche solo le aree con almeno 10 casi.", "Only areas with at least 10 cases enter the rankings."));
+    if (prov) notes.push(L("Le province della Sardegna non ci sono: Eurostat conta i casi delle quattro province storiche ma li divide per la popolazione delle cinque nuove (Cagliari risulterebbe tre quarti sopra il dato ISTAT). Mancano anche le province dell’Attica, in Grecia.", "Sardinia’s provinces are missing: Eurostat counts the cases of the four historical provinces but divides them by the population of the five new ones (Cagliari would come out three quarters above the ISTAT figure). The provinces of Attica, in Greece, are missing too."));
+    if (k === "veicoli") notes.push(L("Qui contano i veicoli a motore: non tutti i paesi tengono fuori allo stesso modo i furti di parti dei veicoli, e tra paesi questo reato si confronta ancora meno degli altri.", "Motor vehicles are counted here: not all countries leave out thefts of vehicle parts in the same way, and across countries this crime compares even less well than the others."));
+    if (cmp === "eu") notes.push(L("Tra paesi diversi i colori dicono anche quanto si denuncia e come la polizia conta i reati: per questo la carta si può colorare rispetto al proprio paese, dove le regole sono le stesse.", "Across countries the colours also reflect how much people report and how the police count crimes: this is why the map can be coloured against each country’s own figure, where the rules are the same."));
+    else {
+      notes.push(L("Il dato nazionale è quello della stessa tabella, la somma delle province.", "The national figure is the one in the same table, the sum of the provinces."));
+      // per l'Italia la tabella regionale lascia fuori i reati che non si attribuiscono a una provincia
+      const I = EU.ind[k], yi = EUR.meta.anni.IT, a = k !== "omicidi" && I && I.v.IT ? I.v.IT[I.years.indexOf(yi)] : null, b = nat("IT");
+      if (a && b && Math.abs(b / a - 1) > 0.005) notes.push(EN
+        ? `For Italy it is ${M.fmt(b)}, against ${M.fmt(a)} in the country map, in ${yi}: crimes that cannot be placed in a province are left out.`
+        : `Per l’Italia è ${M.fmt(b)}, invece di ${M.fmt(a)} nella carta dei paesi, nel ${yi}: restano fuori i reati che non si attribuiscono a una provincia.`);
+    }
+    $("#eu-reg-note").textContent = notes.join(" ");
+  }
+  const euUnit0 = (M) => { const u = L(...M.u); return u[0].toUpperCase() + u.slice(1); };
 
   function wireHome() {
     // il menu dei reati, uguale nella mappa e nella griglia delle città: ognuno cambia solo la sua sezione
