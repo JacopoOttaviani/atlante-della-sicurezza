@@ -1907,7 +1907,17 @@ details.dd-notes .method { padding: 10px 0 6px; }
 .eu-map .eu-c.it { stroke: var(--ink); stroke-width: 1.6px; }
 .eu-map .eu-c.hot { stroke: var(--ink); stroke-width: 1.8px; }
 .eu-map .eu-dot { stroke: var(--ink-2); stroke-width: 1px; }
+.eu-map .eu-dot.hot { stroke: var(--ink); stroke-width: 2.2px; }
 .eu-map .eu-itl { pointer-events: none; }
+/* il contorno del paese sotto il mouse, sopra tutti gli altri (vc.js renderEuMap) */
+.eu-map :is(.eu-hl, .eu-hl-halo) { fill: none; pointer-events: none; stroke-linejoin: round; }
+.eu-map .eu-hl-halo { stroke: var(--surface); stroke-width: 5px; }
+.eu-map .eu-hl { stroke: var(--ink); stroke-width: 2.2px; }
+/* il riquadro della carta: il numero in grande */
+.tip .tt-n { display: block; font-family: var(--font-display); font-size: 13px; font-weight: 700; }
+.tip .tt-v { display: block; margin-top: 3px; font-family: var(--font-display); font-size: 28px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.tip .tt-u { display: block; font-size: 11.5px; opacity: 0.78; }
+.tip .tt-x { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.16); font-size: 11.5px; opacity: 0.88; }
 .eu-lg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .eu-lg i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
 .eu-lg i.na { background: var(--land); opacity: 0.6; box-shadow: inset 0 0 0 1px var(--rule); }
@@ -1916,6 +1926,16 @@ details.dd-notes .method { padding: 10px 0 6px; }
 .rank.regions.eu-rank li { padding-block: 2px; }
 .eu-rank li.is-it :is(.name, .val) { color: var(--ink); font-weight: 750; }
 .eu-rank li.hot { background: var(--hi, var(--surface)); box-shadow: 0 0 0 4px var(--hi, var(--surface)); border-radius: 3px; }
+/* la classifica accanto alla carta: il paese sotto il mouse ha la barra scura e il nome in neretto, gli altri si
+   spengono tranne l'Italia, che resta per confronto. Solo con il mouse: sul telefono la classifica sta sotto la carta e,
+   spenta dopo un tocco, sembrerebbe disattivata */
+@media (hover: hover) {
+  .eu-mapgrid .eu-rank li { transition: opacity 0.12s; }
+  .eu-mapgrid .eu-rank ol.has-hot li:not(.hot):not(.is-it) { opacity: 0.3; }
+}
+.eu-mapgrid .rank.eu-rank li.hot { --hl: color-mix(in srgb, var(--ink) 9%, transparent); background: var(--hl); box-shadow: 0 0 0 4px var(--hl); }
+.eu-mapgrid .rank.eu-rank li.hot :is(.name, .val) { color: var(--ink); font-weight: 750; }
+.eu-mapgrid .rank.regions.eu-rank li.hot .bar i { background: var(--ink); }
 .eu-rank-foot { margin: 10px 0 0; color: var(--ink-2); }
 .eu-key { margin: 2px 0 8px; }
 .eu-key .k-eu-it { width: 18px; height: 0; border-top: 2.5px solid var(--fall); }
