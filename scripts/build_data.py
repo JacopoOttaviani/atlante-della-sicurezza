@@ -3,6 +3,8 @@
 
 Scarica i dati ufficiali ISTAT (API SDMX di esploradati.istat.it) e i confini
 amministrativi (openpolis/geojson-italy, derivati da ISTAT), e scrive:
+(per gli anni e i capoluoghi che l'ISTAT sbaglia, in UCS_FIX, i delitti vengono
+dal file INT 00062 del Ministero dell'Interno, in scripts/.cache/viminale)
 
   data/vc.json                    serie per comune capoluogo, Italia, percezione
   data/italia.topo.json           confini provinciali per la mappa
@@ -18,9 +20,14 @@ import io
 import json
 import math
 import os
+import re
 import sys
 import time
+import unicodedata
+import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
+import zipfile
 from collections import defaultdict
 from datetime import date
 
@@ -106,6 +113,49 @@ NOTES = {
     },
 }
 
+# Anni e capoluoghi in cui l'ISTAT pubblica numeri sbagliati e il Ministero dell'Interno quelli giusti. Per il 2025 la
+# tabella DCCV_DELITTIPS_1 ripete, per i primi nove capoluoghi in ordine alfabetico, i numeri del 2024 di ogni reato
+# (trovato il 13 dicembre 2026). Il file INT 00062 dell'Ufficio centrale di statistica del Ministero (ucs.interno.gov.it,
+# licenza CC BY 4.0) viene dalla stessa banca dati delle forze di polizia (SDI/SSD) e per gli altri capoluoghi che conta
+# uno per uno coincide con l'ISTAT all'unità, reato per reato: per queste città i conteggi di quell'anno vengono da lì,
+# con una nota nella scheda. A ogni costruzione lo script controlla che per gli altri capoluoghi i due coincidano ancora e che l'ISTAT
+# ripeta ancora l'anno prima: quando l'ISTAT corregge, si ferma e basta togliere la voce. Jacopo ha scelto questa strada
+# il 13 dicembre 2026, invece di lasciare vuoto il 2025 come per Barletta 2023.
+UCS_FIX = {
+    2025: {
+        "file": "2026-10/INT00062 Delitti denunciati 2025 ITA-REG-PROV-CP.xlsx",
+        "cities": {"084001": "Agrigento", "006003": "Alessandria", "042002": "Ancona", "007003": "Aosta", "051002": "Arezzo",
+                   "044007": "Ascoli Piceno", "005005": "Asti", "064008": "Avellino", "072006": "Bari"},
+        # la nota della scheda: {name} il capoluogo, {ucs} e {istat} tutti i delitti secondo il Ministero e secondo l'ISTAT
+        "it": "Per il 2025 l’ISTAT ripete per {name} i numeri del 2024, reato per reato: un errore che riguarda i primi "
+              "nove capoluoghi in ordine alfabetico, da Agrigento a Bari. Il Ministero dell’Interno, che fornisce all’ISTAT "
+              "i dati delle forze di polizia, pubblica per il 2025 numeri diversi, e per gli altri capoluoghi che conta uno "
+              "per uno i due coincidono all’unità. Qui il 2025 di {name} viene quindi dal Ministero (file INT 00062): "
+              "{ucs} delitti in tutto, non {istat}.",
+        "en": "For 2025 ISTAT repeats the 2024 figures for {name}, crime by crime: an error that affects the first nine "
+              "provincial capitals in alphabetical order, from Agrigento to Bari. The Ministry of the Interior, which "
+              "supplies ISTAT with the police data, publishes different figures for 2025, and for the other capitals it "
+              "counts one by one the two match exactly. So here the 2025 figures for {name} come from the Ministry "
+              "(file INT 00062): {ucs} crimes in all, not {istat}.",
+    },
+}
+UCS = "https://ucs.interno.gov.it/sites/default/files/"
+UCS_SHEET = "CAPOLUOGHI PROV ELENCO"
+# Per ogni reato dell'atlante, la riga del Ministero: il numero con cui comincia il nome del delitto, o il totale.
+UCS_TYPES = {
+    "TOT": "TOTALE DELITTI", "THEFT": "15.0", "BAGTHEF": "15.a", "PICKTHEF": "15.b", "BURGTHEF": "15.d", "SHOPTHEF": "15.e",
+    "VEHITHEF": "15.f", "CARTHEF": "15.k", "ROBBER": "17.0", "HOUSEROB": "17.a", "SHOPROB": "17.d", "STREETROB": "17.h",
+    "INTENHOM": "03.0", "ATTEMPHOM": "05.0", "CULPINJU": "08.0", "BLOWS": "09.0", "MENACE": "10.0", "RAPE": "12.0",
+    "SWINCYB": "24.0", "CYBERCRIM": "31.0", "EXTORT": "18.0", "USURY": "19.0", "RECEIV": "16.0", "DAMAGE": "26.0",
+    "DRUG": "29.0",
+}
+# Nel file del Ministero alcuni capoluoghi hanno il nome della provincia. Andria, Barletta e Trani stanno in una riga sola,
+# «Barletta-Andria-Trani», che non è la somma esatta delle tre città (nel 2025 lesioni 234, contro 85 + 85 + 72 per
+# l'ISTAT): restano fuori dal controllo.
+UCS_NAMES = {"Forlì": "Forlì - Cesena", "Pesaro": "Pesaro - Urbino", "Massa": "Massa Carrara",
+             "Monza": "Monza e della Brianza", "Verbania": "Verbano-Cusio-Ossola"}
+UCS_SKIP = {"Andria", "Barletta", "Trani"}
+
 
 def log(*a):
     print(*a, file=sys.stderr, flush=True)
@@ -187,6 +237,131 @@ def load_crimes():
         if r["REF_AREA"] == "IT" and r["TYPE_CRIME"] in TYPE_IDS and r["OBS_VALUE"]:
             it_rate[r["TYPE_CRIME"]][int(r["TIME_PERIOD"])] = float(r["OBS_VALUE"])
     return counts, it_rate
+
+
+# ---------------------------------------------------------------- Ministero dell'Interno (UCS_FIX)
+
+XNS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+RID = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+
+
+def xlsx_sheet(path, sheet):
+    """Le righe di un foglio di un .xlsx, ognuna una lista di valori (None per le celle vuote). Solo libreria standard."""
+    z = zipfile.ZipFile(path)
+    shared = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        shared = ["".join(t.text or "" for t in si.iter(XNS + "t"))
+                  for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall(XNS + "si")]
+    rid = next((s.get(RID) for s in ET.fromstring(z.read("xl/workbook.xml")).iter(XNS + "sheet")
+                if s.get("name").strip() == sheet), None)
+    if rid is None:
+        raise SystemExit(f"{os.path.basename(path)}: manca il foglio «{sheet}»")
+    target = {r.get("Id"): r.get("Target") for r in ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))}[rid].lstrip("/")
+    target = target if target.startswith("xl/") else "xl/" + target
+    rows = []
+    for row in ET.fromstring(z.read(target)).iter(XNS + "row"):
+        vals = {}
+        for c in row.findall(XNS + "c"):
+            t, v = c.get("t"), c.find(XNS + "v")
+            if t == "s" and v is not None:
+                x = shared[int(v.text)]
+            elif t == "inlineStr":
+                x = "".join(e.text or "" for e in c.iter(XNS + "t"))
+            elif v is None or v.text is None:
+                x = None
+            elif t in ("str", "e", "b"):
+                x = v.text
+            else:
+                x = float(v.text)
+                x = int(x) if x.is_integer() else x
+            col = 0
+            for ch in re.match(r"[A-Z]+", c.get("r")).group(0):
+                col = col * 26 + ord(ch) - 64
+            vals[col - 1] = (x.strip() or None) if isinstance(x, str) else x
+        if any(v is not None for v in vals.values()):
+            rows.append([vals.get(i) for i in range(max(vals) + 1)])
+    return rows
+
+
+def ucs_key(name):
+    """Il nome di un capoluogo senza accenti, maiuscole e segni, per confrontare i nomi del Ministero con quelli ISTAT."""
+    s = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z]+", " ", s).strip()
+
+
+def ucs_counts(year):
+    """I delitti denunciati per capoluogo nel file INT 00062 del Ministero di quell'anno: {nome (ucs_key): {tipo: n}}."""
+    rel = UCS_FIX[year]["file"]
+    vcache = os.path.join(CACHE, "viminale")  # la stessa cartella e lo stesso nome di file di build_droga.py
+    os.makedirs(vcache, exist_ok=True)
+    path = os.path.join(vcache, os.path.basename(rel))
+    if not os.path.exists(path) or os.path.getsize(path) < 20_000:
+        log(f"Ministero dell'Interno: scarico {os.path.basename(rel)}")
+        req = urllib.request.Request(UCS + urllib.parse.quote(rel), headers={"User-Agent": "Mozilla/5.0 (Atlante della Sicurezza)"})
+        with urllib.request.urlopen(req, timeout=180) as r:
+            body = r.read()
+        with open(path, "wb") as f:
+            f.write(body)
+    rows = xlsx_sheet(path, UCS_SHEET)
+    head = next((i for i, r in enumerate(rows[:12]) if r[:4] == ["ANNO", "REGIONE", "CAPOLUOGO DI PROVINCIA", "DELITTO"]), None)
+    if head is None or not str(rows[head][4]).upper().startswith("TOTALE"):
+        raise SystemExit(f"{os.path.basename(path)}: il foglio «{UCS_SHEET}» non ha la forma attesa")
+    raw = defaultdict(dict)
+    for r in rows[head + 1:]:
+        if len(r) < 5 or not isinstance(r[2], str) or not isinstance(r[3], str):
+            continue
+        if r[0] != year or not isinstance(r[4], int):
+            raise SystemExit(f"{os.path.basename(path)}: riga inattesa {r[:5]}")
+        code = "TOTALE DELITTI" if r[3].upper().startswith("TOTALE") else r[3].split()[0]
+        if code in raw[ucs_key(r[2])]:
+            raise SystemExit(f"{os.path.basename(path)}: due righe per {r[2]}, {r[3]}")
+        raw[ucs_key(r[2])][code] = r[4]
+    out = {}
+    for place, d in raw.items():
+        missing = [t for t, code in UCS_TYPES.items() if code not in d]
+        if missing:
+            raise SystemExit(f"{os.path.basename(path)}: per {place} mancano i reati {missing}")
+        out[place] = {t: d[UCS_TYPES[t]] for t in TYPE_IDS}
+    log(f"Ministero dell'Interno, INT 00062 {year}: {len(out)} capoluoghi")
+    return out
+
+
+def ucs_note(year, name, n_ucs, n_istat):
+    """La nota per la scheda di una città il cui anno viene dal Ministero (il testo è in UCS_FIX)."""
+    fix = UCS_FIX[year]
+    return {
+        "it": fix["it"].format(name=name, ucs=f"{n_ucs:,}".replace(",", "."), istat=f"{n_istat:,}".replace(",", ".")),
+        "en": fix["en"].format(name=name, ucs=f"{n_ucs:,}", istat=f"{n_istat:,}"),
+    }
+
+
+def check_ucs(cities, counts, ucs):
+    """Per ogni anno di UCS_FIX: in tutti gli altri capoluoghi il Ministero deve coincidere con l'ISTAT, reato per reato;
+    nelle città corrette l'ISTAT deve ripetere ancora l'anno prima, se no l'ha corretto (o cambiato) e la voce va tolta."""
+    for y, fix in UCS_FIX.items():
+        m, i = ucs[y], YEARS.index(y)
+        bad = []
+        for code, name in fix["cities"].items():
+            if ucs_key(name) not in m:
+                raise SystemExit(f"INT 00062 {y}: manca {name}")
+            same = [t for t in TYPE_IDS if counts[code].get(t, {}).get(y) == counts[code].get(t, {}).get(y - 1)]
+            if len(same) < len(TYPE_IDS):
+                raise SystemExit(f"UCS_FIX {y}: per {name} l'ISTAT non ripete più il {y - 1} "
+                                 f"({len(TYPE_IDS) - len(same)} reati diversi). Controllare e togliere la voce da UCS_FIX.")
+        others = [c for c in cities if c["id"] not in fix["cities"] and c["name"] not in UCS_SKIP]
+        unknown = [c["name"] for c in others if ucs_key(UCS_NAMES.get(c["name"], c["name"])) not in m]
+        if unknown:
+            raise SystemExit(f"INT 00062 {y}: non trovo {unknown} (aggiungere il nome del Ministero a UCS_NAMES)")
+        for c in others:
+            row = m[ucs_key(UCS_NAMES.get(c["name"], c["name"]))]
+            for t in TYPE_IDS:
+                if counts[c["id"]].get(t, {}).get(y) != row[t]:
+                    bad.append(f"{c['name']} {t}: ISTAT {counts[c['id']].get(t, {}).get(y)}, Ministero {row[t]}")
+        if bad:
+            raise SystemExit(f"INT 00062 {y} e ISTAT non coincidono più (la correzione di UCS_FIX non regge):\n  "
+                             + "\n  ".join(bad))
+        log(f"controllo Ministero {y}: {len(others)} capoluoghi uguali all'ISTAT su {len(TYPE_IDS)} reati; "
+            f"{len(fix['cities'])} presi dal Ministero")
 
 
 def area_names():
@@ -339,6 +514,8 @@ def rate(c, p):
 
 def build():
     counts, it_rate = load_crimes()
+    ucs = {y: ucs_counts(y) for y in UCS_FIX}
+    notes = dict(NOTES)
     names = area_names()
     city_codes = sorted(a for a in counts if a.isdigit())
     log(f"{len(city_codes)} comuni capoluogo")
@@ -372,6 +549,15 @@ def build():
         for t in TYPE_IDS:
             d = counts[code].get(t, {})
             series[t] = [d.get(y) for y in YEARS]
+        # gli anni che l'ISTAT sbaglia e il Ministero no (UCS_FIX): tutti i reati dal file INT 00062, con la nota
+        for y, fix in UCS_FIX.items():
+            if code in fix["cities"]:
+                m = ucs[y][ucs_key(fix["cities"][code])]
+                for t in TYPE_IDS:
+                    series[t][YEARS.index(y)] = m[t]
+                if code in notes:
+                    raise SystemExit(f"{name}: ha già una nota in NOTES, da unire a mano con quella di UCS_FIX {y}")
+                notes[code] = ucs_note(y, name, m["TOT"], counts[code]["TOT"][y])
         for y, types in NOTES.get(code, {}).get("null", {}).items():
             for t in types:
                 series[t][YEARS.index(y)] = None
@@ -387,6 +573,7 @@ def build():
         })
 
     check_tree(cities)
+    check_ucs(cities, counts, ucs)
     italy = {
         "rate": italy_rates(counts["IT"], it_rate),
         "n": {t: [counts["IT"][t].get(y) for y in YEARS] for t in TYPE_IDS},
@@ -400,7 +587,7 @@ def build():
             "years": YEARS,
             "built": date.today().isoformat(),
             "note": {code: dict(note, null={str(y): t for y, t in note["null"].items()}) if "null" in note else note
-                     for code, note in NOTES.items()},
+                     for code, note in notes.items()},
             "sources": [
                 {"id": "73_67_DF_DCCV_DELITTIPS_1", "label": "ISTAT, Delitti denunciati dalle forze di polizia all'autorità giudiziaria — per tipo di delitto (fonte: Ministero dell'Interno, banca dati SDI/SSD)"},
                 {"id": "73_67_DF_DCCV_DELITTIPS_9", "label": "ISTAT, Delitti denunciati — tasso di delittuosità (Italia)"},
@@ -409,7 +596,15 @@ def build():
                 {"id": "DF_DCSS_BEST_PPC_1_GC", "label": "ISTAT, Famiglie per percezione del rischio di criminalità nella zona in cui abitano — province e grandi comuni"},
                 {"id": "33_291", "label": "ISTAT, Inquinamento, criminalità e rumore nella zona in cui si vive (EU-SILC)"},
                 {"id": "openpolis/geojson-italy", "label": "Confini amministrativi ISTAT, rielaborati da openpolis (CC BY 4.0)"},
-            ],
+            ] + ([{
+                "id": "INT 00062",
+                "label": "Ministero dell’Interno, Ufficio centrale di statistica: delitti denunciati per comune capoluogo, "
+                         "per i capoluoghi in cui l’ISTAT ripete i numeri dell’anno prima (" + ", ".join(
+                             f"{', '.join(f['cities'].values())} nel {y}" for y, f in UCS_FIX.items()) + "). Licenza CC BY 4.0",
+                "en": "Ministry of the Interior, Central Statistics Office: crimes reported by provincial capital, for the "
+                      "capitals for which ISTAT repeats the previous year’s figures (" + ", ".join(
+                          f"{', '.join(f['cities'].values())} in {y}" for y, f in UCS_FIX.items()) + "). CC BY 4.0 licence",
+            }] if UCS_FIX else []),
         },
         "types": [{"id": t, "label": l, "group": g, "rare": r} for t, l, g, r in TYPES],
         "italy": italy,
@@ -478,6 +673,9 @@ def check(data):
     worst = 0
     for c in data["cities"]:
         for i, y in enumerate(YEARS):
+            # i conteggi presi dal Ministero (UCS_FIX) non tornano, per forza, con il tasso ISTAT costruito sull'errore
+            if c["id"] in UCS_FIX.get(y, {}).get("cities", {}):
+                continue
             o = official.get((c["id"], y))
             mine = rate(c["n"]["TOT"][i], c["pop"][i])
             if o and mine:
