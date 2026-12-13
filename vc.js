@@ -6160,9 +6160,17 @@
     const val = (g) => (R[g] ? R[g].v[ki] : null);
     const nat = (c) => (EUR.naz[c] ? EUR.naz[c][ki] : null);
     const ratio = (f) => { const v = val(f.id), n = nat(cc(f)); return v != null && n ? v / n : null; };
-    const yr = (c) => (k === "omicidi" && EUR.meta.anni_omicidi[c].length ? `${EUR.meta.anni_omicidi[c][0]}–${EUR.meta.anni_omicidi[c].slice(-1)[0]}` : `${EUR.meta.anni[c]}`);
+    // gli anni: «2024», «2022–2024», o «2022 e 2024» quando ne manca uno in mezzo; per gli omicidi una provincia può
+    // averne di suoi (oy), quando un codice è cambiato o un anno manca
+    const span = (ys) => (ys.length === 1 ? `${ys[0]}` : ys[ys.length - 1] - ys[0] === ys.length - 1 ? `${ys[0]}–${ys[ys.length - 1]}` : andList(ys.map(String)));
+    const yr = (c) => (k === "omicidi" && EUR.meta.anni_omicidi[c].length ? span(EUR.meta.anni_omicidi[c]) : `${EUR.meta.anni[c]}`);
+    const yrF = (f) => (k === "omicidi" && R[f.id] && R[f.id].oy ? span(R[f.id].oy) : yr(cc(f)));
     const withV = feats.filter((f) => val(f.id) != null).sort((a, b) => val(b.id) - val(a.id));
-    const rank = new Map(withV.map((f, i) => [f.id, i + 1]));
+    // nelle classifiche, e nella posizione della scheda, solo le aree con almeno 10 casi: con meno, un caso in più o in
+    // meno sposta molto il tasso
+    const enough = (f) => { const n = R[f.id] && R[f.id].k[ki]; return n == null || n >= 10; };
+    const withR = withV.filter(enough);
+    const rank = new Map(withR.map((f, i) => [f.id, i + 1]));
     const unitW = prov ? L("province", "provinces") : L("regioni", "regions");
     // i colori: rispetto all'Europa, sette classi con lo stesso numero di regioni UE; rispetto al paese, sette classi
     // del rapporto con il valore nazionale, dal blu (sotto) al rosso (sopra)
@@ -6203,12 +6211,13 @@
     if (EUTOPO) g.append("g").selectAll("path").data(topojson.feature(EUTOPO, EUTOPO.objects.paesi).features.filter((f) => !known.has(f.id))).join("path").attr("class", "eu-o").attr("d", path);
     const tip = (f) => {
       const v = val(f.id), c = cc(f), r = ratio(f), x = R[f.id] || {};
-      let s = `<b>${esc(f.properties.n)}</b> · ${esc(euName(c))}, ${yr(c)}`;
+      let s = `<b>${esc(f.properties.n)}</b> · ${esc(euName(c))}, ${yrF(f)}`;
       if (x.x === "sard") return s + `<br>${L("Eurostat conta le province storiche della Sardegna con i confini di quelle nuove: qui non si confrontano", "Eurostat counts Sardinia’s historical provinces within the new boundaries: not compared here")}`;
       if (v == null) return s + `<br>${L("nessun dato", "no data")}`;
       s += `<br>${M.fmt(v)} ${esc(euUnit0(M).toLowerCase())}`;
       if (x.k && x.k[ki] != null) s += ` (${nf0.format(x.k[ki])} ${L("casi", "cases")})`;
-      s += EN ? `<br>${ordinal(rank.get(f.id))} of ${nf0.format(withV.length)} ${unitW}, from the highest` : `<br>${rank.get(f.id)}ª su ${nf0.format(withV.length)} ${unitW}, dal valore più alto`;
+      if (!rank.has(f.id)) s += `<br>${L("Meno di 10 casi: fuori dalla classifica", "Fewer than 10 cases: not ranked")}`;
+      else s += EN ? `<br>${ordinal(rank.get(f.id))} of ${nf0.format(withR.length)} ${unitW} with at least 10 cases, from the highest` : `<br>${rank.get(f.id)}ª su ${nf0.format(withR.length)} ${unitW} con almeno 10 casi, dal valore più alto`;
       if (r != null) s += EN ? `<br>National figure (${esc(euName(c))}): ${M.fmt(nat(c))} · here ${nf1.format(r)} times as much` : `<br>Dato nazionale (${esc(euName(c))}): ${M.fmt(nat(c))} · qui ${nf1.format(r)} volte tanto`;
       return s;
     };
@@ -6250,7 +6259,10 @@
       .filter((ev) => (ev.type === "wheel" ? ev.ctrlKey || ev.metaKey : ev.type.startsWith("touch") ? zoomed() : !ev.button))
       .on("zoom", (ev) => { g.attr("transform", ev.transform); el._zt = { t: ev.transform, w }; svg.style("touch-action", ev.transform.k > 1.01 ? "none" : null); });
     svg.call(zoom);
+    // lo stesso ingrandimento dopo un cambio di reato o di colori; dopo un cambio di larghezza la carta torna intera
+    // (il nodo svg è lo stesso, e d3 ricorderebbe un ingrandimento che il nuovo disegno non ha)
     if (el._zt && el._zt.w === w) svg.call(zoom.transform, el._zt.t);
+    else svg.call(zoom.transform, d3.zoomIdentity);
     const zb = $("#eu-reg-zoom");
     const [[ix0, iy0], [ix1, iy1]] = path.bounds(itShape);
     const toItaly = () => { const s = Math.min(16, 0.9 / Math.max((ix1 - ix0) / w, (iy1 - iy0) / h)); return d3.zoomIdentity.translate(w / 2, h / 2).scale(s).translate(-(ix0 + ix1) / 2, -(iy0 + iy1) / 2); };
@@ -6277,8 +6289,6 @@
     // due classifiche sotto la carta: le prime dieci d'Europa e le italiane
     const key = cmp === "eu" ? (f) => val(f.id) : ratio;
     const fmtK = cmp === "eu" ? M.fmt : (r) => eurX(r);
-    // nelle classifiche solo le aree con almeno 10 casi: con meno, un caso in più o in meno sposta molto il tasso
-    const enough = (f) => { const n = R[f.id] && R[f.id].k[ki]; return n == null || n >= 10; };
     const ranked = feats.filter((f) => key(f) != null && enough(f)).sort((a, b) => key(b) - key(a));
     const top = ranked.slice(0, 10), its = ranked.filter((f) => cc(f) === "IT");
     const itTop = its.slice(0, prov ? 10 : 8);
@@ -6293,18 +6303,19 @@
 
     // la nota: chi manca e perché
     const notes = [];
-    if (k === "omicidi") notes.push(L("Gli omicidi sono la somma degli ultimi tre anni con il dato, divisa per la somma delle popolazioni: in una provincia sono pochi, e un anno solo direbbe poco. Anche così, in una provincia piccola un caso in più cambia molto il colore. Svezia e Paesi Bassi non li pubblicano per regione.", "Homicides are the sum of the last three years with data, divided by the sum of the populations: a province has few, and one year alone would say little. Even so, in a small province one more case changes the colour a lot. Sweden and the Netherlands do not publish them by region."));
+    if (k === "omicidi") notes.push(L("Gli omicidi sono la somma degli ultimi tre anni con il dato, divisa per la somma delle popolazioni: in una provincia sono pochi, e un anno solo direbbe poco. Anche così, in una provincia piccola un caso in più cambia molto il colore. In alcune province manca un anno: gli anni di ciascuna sono nella scheda che compare passandoci sopra. Svezia e Paesi Bassi non li pubblicano per regione.", "Homicides are the sum of the last three years with data, divided by the sum of the populations: a province has few, and one year alone would say little. Even so, in a small province one more case changes the colour a lot. Some provinces lack a year: each one’s years are in the box that appears on hover. Sweden and the Netherlands do not publish them by region."));
     notes.push(L("Nelle classifiche solo le aree con almeno 10 casi.", "Only areas with at least 10 cases enter the rankings."));
     if (prov) notes.push(L("Le province della Sardegna non ci sono: Eurostat conta i casi delle quattro province storiche ma li divide per la popolazione delle cinque nuove (Cagliari risulterebbe tre quarti sopra il dato ISTAT). Mancano anche le province dell’Attica, in Grecia.", "Sardinia’s provinces are missing: Eurostat counts the cases of the four historical provinces but divides them by the population of the five new ones (Cagliari would come out three quarters above the ISTAT figure). The provinces of Attica, in Greece, are missing too."));
     if (k === "veicoli") notes.push(L("Qui contano i veicoli a motore: non tutti i paesi tengono fuori allo stesso modo i furti di parti dei veicoli, e tra paesi questo reato si confronta ancora meno degli altri.", "Motor vehicles are counted here: not all countries leave out thefts of vehicle parts in the same way, and across countries this crime compares even less well than the others."));
     if (cmp === "eu") notes.push(L("Tra paesi diversi i colori dicono anche quanto si denuncia e come la polizia conta i reati: per questo la carta si può colorare rispetto al proprio paese, dove le regole sono le stesse.", "Across countries the colours also reflect how much people report and how the police count crimes: this is why the map can be coloured against each country’s own figure, where the rules are the same."));
     else {
       notes.push(L("Il dato nazionale è quello della stessa tabella, la somma delle province.", "The national figure is the one in the same table, the sum of the provinces."));
-      // per l'Italia la tabella regionale lascia fuori i reati che non si attribuiscono a una provincia
+      // per l'Italia la tabella nazionale di Eurostat (crim_off_cat, la carta dei paesi) conta un po' di rapine e di
+      // furti in più della somma delle province, che per le rapine è uguale al totale ISTAT
       const I = EU.ind[k], yi = EUR.meta.anni.IT, a = k !== "omicidi" && I && I.v.IT ? I.v.IT[I.years.indexOf(yi)] : null, b = nat("IT");
       if (a && b && Math.abs(b / a - 1) > 0.005) notes.push(EN
-        ? `For Italy it is ${M.fmt(b)}, against ${M.fmt(a)} in the country map, in ${yi}: crimes that cannot be placed in a province are left out.`
-        : `Per l’Italia è ${M.fmt(b)}, invece di ${M.fmt(a)} nella carta dei paesi, nel ${yi}: restano fuori i reati che non si attribuiscono a una provincia.`);
+        ? `For Italy it is ${M.fmt(b)} in ${yi}; Eurostat’s national table, used in the country map, counts slightly more: ${M.fmt(a)}.`
+        : `Per l’Italia è ${M.fmt(b)} nel ${yi}; la tabella nazionale di Eurostat, quella della carta dei paesi, ne conta un po’ di più: ${M.fmt(a)}.`);
     }
     $("#eu-reg-note").textContent = notes.join(" ");
   }
