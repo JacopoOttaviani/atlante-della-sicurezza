@@ -179,6 +179,14 @@ button, select, input { font: inherit; color: inherit; }
 @media (max-width: 920px) {
   .menu a { padding: 0 10px; }
 }
+/* Con sette voci (dal 13 dicembre 2026 c'è «In Europa») le voci italiane non starebbero da 1024 a 1119px, dove torna il
+   nome intero, e appena sopra i 720px, dove il menu non è ancora il pulsante a tre linee: lì si stringono ancora. */
+@media (min-width: 1024px) and (max-width: 1119px) {
+  .menu a { padding: 0 10px; }
+}
+@media (min-width: 720px) and (max-width: 759px) {
+  .menu a { padding: 0 9px; }
+}
 
 /* ---------------------------------------------------------------- apertura con video (solo la home) */
 /* Il film a tutta larghezza in cima alla home, con il titolo della pagina: quattro inquadrature di Roma (Colosseo,
@@ -1388,6 +1396,63 @@ main > .dd-head.dd-hero {
   main > .dd-head.dd-hero { display: block; min-height: 0; padding-block: 58vw 26px; }
   .dd-hero .vh-media { bottom: auto; height: 66.7vw; }
   .dd-hero .vh-scrim { background: linear-gradient(to top, #0e1110 0, rgba(14, 17, 16, 0) 38%); }
+}
+/* La testata con il film (.dd-film, per ora solo «L’Italia in Europa»): al posto della foto il film di Berlino
+   (video/hero-berlino-*, scripts/make_hero_berlino.sh), come il film di Roma della home: scivola sotto la barra, che ci passa
+   sopra trasparente (on-film nel markup), righe e grana si muovono, REC e l’orologio in alto, il tasto per fermarlo in
+   basso a destra (vc.js, «Apertura con video»). Il titolo è quello della home, Archivo stretto e nero, con la seconda
+   parte in oro; sotto, sommario e firma. Jacopo, 13 dicembre 2026: un’apertura forte, perché la sezione è importante. */
+main > .dd-head.dd-film {
+  margin-top: calc(-1 * var(--bar-h));
+  min-height: min(88svh, 920px);
+  padding-block: calc(var(--bar-h) + 120px) clamp(32px, 6vh, 60px);
+}
+.dd-film .vh-media video { display: block; object-fit: cover; object-position: 50% 50%; filter: grayscale(1) contrast(1.5) brightness(1.06) blur(0.3px); }
+.dd-film .vh-lines { animation: vh-roll 6s linear infinite; }
+.dd-film .vh-grain { animation: vh-grain 0.6s steps(5) infinite; }
+.dd-film .vh-scrim {
+  background:
+    linear-gradient(to bottom, rgba(8, 10, 9, 0.62) 0, rgba(8, 10, 9, 0) 150px),
+    linear-gradient(to top, rgba(8, 10, 9, 0.88) 0%, rgba(8, 10, 9, 0.5) 42%, rgba(8, 10, 9, 0) 72%),
+    linear-gradient(to right, rgba(8, 10, 9, 0.6) 0%, rgba(8, 10, 9, 0) 62%);
+}
+.dd-film .vh-copy { padding-bottom: 0; }
+.dd-film .dd-crumb {
+  margin-bottom: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.dd-film h1 {
+  margin: 0;
+  max-width: 15em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 72%;
+  font-size: clamp(2.5rem, 5.6vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.004em;
+  word-spacing: 0.06em;
+  text-shadow: none;
+}
+.dd-film h1 em { display: block; font-style: normal; color: #e3b23c; }
+.dd-film .dek { margin-top: 22px; max-width: 40em; }
+/* telefono: il film fa da fascia in alto, sotto la barra, e il titolo scende sotto, sul fondo scuro in cui il film sfuma
+   (come la foto dei coltelli); il tasto sale in alto a destra, sulla riga di REC, come nella home */
+@media (max-width: 640px) {
+  main > .dd-head.dd-film { min-height: 0; padding-block: calc(var(--bar-h) + 52vw) 30px; }
+  .dd-film .vh-media { height: calc(var(--bar-h) + 64vw); }
+  .dd-film .vh-scrim {
+    background:
+      linear-gradient(to bottom, rgba(8, 10, 9, 0.62) 0, rgba(8, 10, 9, 0) 110px),
+      linear-gradient(to top, #0e1110 0, #0e1110 6%, rgba(14, 17, 16, 0.75) 22%, rgba(14, 17, 16, 0) 52%);
+  }
+  .dd-film .vh-copy { grid-template-columns: minmax(0, 1fr); }
+  .dd-film .vh-pause { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(var(--bar-h) + 10px); }
+  .dd-film .dd-crumb { font-size: 11px; margin-bottom: 12px; }
+  .dd-film .vh-hud .cam { display: none; }
 }
 /* In fondo a ogni approfondimento la fascia «Metodo e fonti» si apre a richiesta, con un «+» accanto al titolo: dentro,
    «che cosa non sappiamo» (o come leggere i numeri), poi il metodo per esteso e le fonti. Jacopo, 10 dicembre 2026:

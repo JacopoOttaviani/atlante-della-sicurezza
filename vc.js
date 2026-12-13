@@ -6771,21 +6771,22 @@
   if (a) a.addEventListener("click", () => { a.href = a.href.split("#")[0] + location.hash; });
 })();
 
-/* Apertura con video (solo la home, vc.css "apertura con video"). Non aspetta i dati: parte appena la pagina c'è.
+/* Apertura con video: la home (.vhead, Roma) e «L'Italia in Europa» (.dd-film, Berlino); il nome del film sta nel
+   data-film del <video> (senza, Roma). Non aspetta i dati: parte appena la pagina c'è.
    Il film è il 1280 sugli schermi larghi e il 640 fino a 900px; con prefers-reduced-motion resta la locandina e parte
    solo dal tasto. Si ferma quando l'apertura esce dallo schermo. Gli iPhone in risparmio energetico rifiutano di
    avviare anche un film muto ma lo lasciano partire a un tocco: ogni tocco o tasto riprova finché non parte.
    La barra è trasparente finché il film le passa sotto (.on-film), smerigliata appena il film sale (.drift). */
 (function () {
   "use strict";
-  const head = document.querySelector(".vhead"), v = document.getElementById("vh-video");
-  if (!head || !v) return;
+  const v = document.getElementById("vh-video"), head = v && v.closest(".vhead, .dd-film");
+  if (!head) return;
   const mast = document.querySelector(".masthead"), btn = document.getElementById("vh-pause"), clock = document.getElementById("vh-clock");
   let inView = true, held = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const EN = /^en\b/i.test(document.documentElement.lang);
 
   // il film sta accanto a vc.js, non accanto alla pagina (la home inglese è in en/)
-  v.src = new URL(`video/hero-roma-${matchMedia("(max-width: 900px)").matches ? 640 : 1280}.mp4`, document.currentScript.src).href;
+  v.src = new URL(`video/${v.dataset.film || "hero-roma"}-${matchMedia("(max-width: 900px)").matches ? 640 : 1280}.mp4`, document.currentScript.src).href;
   const play = () => {
     if (!inView || held) return;
     const p = v.play();
