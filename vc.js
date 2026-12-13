@@ -494,7 +494,7 @@
       .attr("role", "img").attr("aria-label", o.label || "");
     svg.selectAll("*").remove();
     const x = d3.scaleLinear([yrs[0], yrs[L]], [m.l, w - m.r]);
-    const all = o.series.flatMap((s) => s.values).filter((v) => v != null);
+    const all = o.series.flatMap((s) => s.values).concat(o.band ? o.band.hi : []).filter((v) => v != null);
     const y = d3.scaleLinear([o.yMin ?? 0, o.yMax ?? d3.max(all) * 1.12], [h - m.b, m.t]).nice(4);
     const step = x(yrs[1]) - x(yrs[0]);
     if (o.covid && yrs.includes(2020) && yrs.includes(2021)) {
@@ -515,6 +515,12 @@
       svg.append("path").attr("class", "area rv-fade")
         .attr("d", d3.area().defined((_, i) => a.values[i] != null && b.values[i] != null).x((_, i) => x(yrs[i])).y0((_, i) => y(b.values[i])).y1((_, i) => y(a.values[i]))(yrs))
         .style("fill", "var(--muted)").style("fill-opacity", 0.1);
+    }
+    // con band: una fascia grigia tra due serie che non si disegnano (la metà centrale dei paesi UE, in Europa)
+    if (o.band) {
+      svg.append("path").attr("class", "area rv-fade")
+        .attr("d", d3.area().defined((_, i) => o.band.lo[i] != null && o.band.hi[i] != null).x((_, i) => x(yrs[i])).y0((_, i) => y(o.band.lo[i])).y1((_, i) => y(o.band.hi[i]))(yrs))
+        .style("fill", "var(--muted)").style("fill-opacity", 0.14);
     }
     // con area: sotto ogni linea continua la sua area, sfumata come nella home (lineChart), fino all'asse; le serie non
     // si impilano ma si sovrappongono, così ognuna si legge contro lo zero e le due si confrontano
@@ -3021,6 +3027,7 @@
     if (ESEC && has("es-facts")) renderEsecuzione();
     if (COLT && has("col-facts")) renderColtelli();
     if (CASI && has("casi-map")) renderCasi();
+    if (EU && has("eu-facts")) renderEuropa();
     renderDeepCards();
     if (state.city) renderCity();
     if (state.place) renderProv();
@@ -3669,7 +3676,7 @@
   // Una classifica a barre, come quella delle regioni nelle carceri: rows = [{ name, v, few, title }], ref = la linea dell'Italia.
   function barList(ol, rows, o) {
     const max = o.max || d3.max(rows, (r) => r.v) || 1, fmt = o.fmt || ((v) => nf1.format(v) + "%");
-    ol.innerHTML = rows.map((r) => `<li${r.title ? ` title="${esc(r.title)}"` : ""}><span class="name" title="${esc(r.name)}">${esc(r.name)}</span><span class="bar" aria-hidden="true"><i class="rv-grow" style="width:${(100 * r.v) / max}%"></i>${o.ref != null ? `<b class="rv-fade" style="left:${(100 * o.ref) / max}%"></b>` : ""}</span><span class="val">${r.v == null ? "–" : fmt(r.v)}${r.few ? '<span class="few"> *</span>' : ""}</span></li>`).join("");
+    ol.innerHTML = rows.map((r) => `<li${r.title ? ` title="${esc(r.title)}"` : ""}${r.cls ? ` class="${r.cls}"` : ""}${r.id ? ` data-id="${r.id}"` : ""}><span class="name" title="${esc(r.name)}">${esc(r.name)}</span><span class="bar" aria-hidden="true"><i class="rv-grow" style="width:${(100 * r.v) / max}%"></i>${o.ref != null ? `<b class="rv-fade" style="left:${(100 * o.ref) / max}%"></b>` : ""}</span><span class="val">${r.v == null ? "–" : fmt(r.v)}${r.few ? '<span class="few"> *</span>' : ""}</span></li>`).join("");
     reveal(ol, ol.querySelectorAll("li"));
   }
 
@@ -5685,6 +5692,407 @@
       : `La serie del Ministero (eventi critici, ${yE[0]}–${yE[iE]}) dà suicidi e morti per cause naturali, con i tassi sulle persone presenti in media (la media dei conteggi di fine mese). Il Garante pubblica le morti per causa e per istituto, lette negli applicativi dell’amministrazione penitenziaria: per il ${yG} la tabella per istituto somma ${a25} morti con la causa da accertare e ${n25} naturali, come il testo del report, mentre la sua riga del totale stampa ${a25 + 1} e ${n25 - 1}; per il 2024 le cause della tabella riassuntiva sommano 243, il totale stampato è 246. I suicidi per istituto del 2024 vengono dal focus del Garante aggiornato al 20 dicembre 2024. Il dossier di Ristretti Orizzonti, aggiornato ${dayArt(isoDate(R.aggiornamento)).replace(/^il /, "al ").replace(/^l’/, "all’")}, rimanda ai report del Garante e non dice da dove vengano i suoi numeri dal 2015; il suo ${R.anni[R.anni.length - 1]} è parziale.`;
   }
 
+  // ------------------------------------------------------------------ l'Italia in Europa (europa/)
+
+  // data/europa.json (scripts/build_europa.py): i dati Eurostat dei 27 paesi dell'Unione più Norvegia, Svizzera e Islanda,
+  // con mediana e quartili dei soli paesi UE già calcolati, anno per anno, e per ogni indicatore il valore della carta
+  // (ind.last: l'ultimo anno, o la media degli ultimi tre per gli omicidi). data/europa.topo.json: la carta GISCO.
+  let EU = null, EUTOPO = null;
+  const euState = { ind: "omicidi" };
+  // Gli indicatori della carta, nell'ordine del menu: gruppo, nome, unità, formato e la nota sotto la classifica.
+  // Aggressioni, violenze sessuali, droga, truffe e corruzione non ci sono: tra paesi non si confrontano (euStrip).
+  const EU_GROUPS = [["Reati che si confrontano", "Crimes that can be compared"], ["Reati da confrontare con cautela", "Crimes to compare with caution"], ["Carceri", "Prisons"], ["Percezione", "Perception"]];
+  const euRate = (v) => (v >= 100 ? nf0.format(v) : v >= 10 ? nf1.format(v) : nf2.format(v));
+  const EU_IND = {
+    omicidi: { g: 0, it: "Omicidi volontari", en: "Intentional homicides", u: ["ogni 100.000 abitanti all’anno", "per 100,000 inhabitants a year"], fmt: (v) => nf2.format(v),
+      note: ["Il reato che si confronta meglio tra paesi: un omicidio si registra quasi ovunque allo stesso modo. È la media di tre anni, perché nei paesi piccoli pochi casi spostano molto il tasso.",
+        "The crime that compares best across countries: a homicide is recorded in much the same way almost everywhere. It is a three-year average, because in small countries a few cases move the rate a lot."] },
+    donne: { g: 0, it: "Donne uccise da partner o familiari", en: "Women killed by a partner or relative", u: ["ogni 100.000 donne all’anno", "per 100,000 women a year"], fmt: (v) => nf2.format(v),
+      note: ["Donne vittime di omicidio volontario uccise dal partner o ex partner o da un familiare, media di tre anni. Solo i paesi che pubblicano il dato per tutti e tre gli anni.",
+        "Women victims of intentional homicide killed by a current or former partner or by a relative, three-year average. Only the countries that publish the figure for all three years."] },
+    rapine: { g: 1, it: "Rapine", en: "Robberies", u: ["ogni 100.000 abitanti", "per 100,000 inhabitants"], fmt: euRate,
+      note: ["Prendere qualcosa a qualcuno con la violenza o la minaccia. Sono i casi registrati dalla polizia: dove si denuncia di più, sembrano di più.",
+        "Taking something from someone with violence or threats. These are the cases recorded by the police: where more people report, there seem to be more."] },
+    furti_casa: { g: 1, it: "Furti in abitazione", en: "Home burglaries", u: ["ogni 100.000 abitanti", "per 100,000 inhabitants"], fmt: euRate,
+      note: ["Furti dentro una casa, anche quando non c’è nessuno. Sono i casi registrati dalla polizia: dove si denuncia di più, sembrano di più.",
+        "Thefts inside a home, even when nobody is in. These are the cases recorded by the police: where more people report, there seem to be more."] },
+    veicoli: { g: 1, it: "Furti di veicoli", en: "Vehicle thefts", u: ["ogni 100.000 abitanti", "per 100,000 inhabitants"], fmt: euRate,
+      note: ["Furti di auto, moto e motorini e di loro parti: per l’Italia circa un terzo in più dei soli furti d’auto contati dall’ISTAT nel resto dell’atlante.",
+        "Thefts of cars, motorbikes and mopeds and of their parts: for Italy about a third more than the car thefts alone counted by ISTAT in the rest of the atlas."] },
+    furti: { g: 1, it: "Furti, esclusi quelli in casa", en: "Thefts, excluding burglaries", u: ["ogni 100.000 abitanti", "per 100,000 inhabitants"], fmt: euRate,
+      note: ["Tutti i furti senza violenza sulle persone tranne quelli in casa: borseggi, furti nei negozi, di veicoli, di biciclette. Dove si denuncia di più, sembrano di più.",
+        "All thefts without violence against people except burglaries: pickpocketing, shoplifting, thefts of vehicles and bicycles. Where more people report, there seem to be more."] },
+    affollamento: { g: 2, it: "Persone detenute ogni 100 posti", en: "People held per 100 prison places", u: ["ogni 100 posti ufficiali", "per 100 official places"], fmt: (v) => nf0.format(v),
+      note: ["Sopra 100 le persone detenute sono più dei posti. I posti sono quelli ufficiali di ogni paese, che li calcola con le sue regole.",
+        "Above 100 there are more people held than places. Places are each country’s official capacity, calculated by its own rules."] },
+    detenuti: { g: 2, it: "Persone detenute ogni 100.000 abitanti", en: "Prisoners per 100,000 inhabitants", u: ["ogni 100.000 abitanti", "per 100,000 inhabitants"], fmt: (v) => nf0.format(v),
+      note: ["Tutte le persone in carcere, con o senza una condanna definitiva.", "Everyone in prison, with or without a final conviction."] },
+    stranieri: { g: 2, it: "Stranieri tra le persone detenute", en: "Foreign nationals among prisoners", u: ["% delle persone detenute", "% of prisoners"], fmt: (v) => nf1.format(v) + "%",
+      note: ["La quota dipende anche da quanti stranieri vivono in ogni paese: in Lussemburgo sono quasi metà dei residenti.",
+        "The share also depends on how many foreign nationals live in each country: in Luxembourg they are almost half of residents."] },
+    zona: { g: 3, it: "Persone che vedono criminalità nella zona", en: "People who see crime in their area", u: ["% delle persone", "% of people"], fmt: (v) => nf1.format(v) + "%",
+      note: ["Persone che vivono in una famiglia che dice di avere problemi di criminalità, violenza o vandalismo nella zona. È una percezione, non un conteggio di reati.",
+        "People living in a household that reports problems of crime, violence or vandalism in its area. It is a perception, not a count of crimes."] },
+  };
+  // I reati del grafico delle distanze: quelli della carta e quelli che non si confrontano, con un nome breve.
+  const EU_STRIP = { omicidi: ["Omicidi volontari", "Intentional homicides"], rapine: ["Rapine", "Robberies"], furti_casa: ["Furti in abitazione", "Home burglaries"],
+    veicoli: ["Furti di veicoli", "Vehicle thefts"], furti: ["Altri furti", "Other thefts"], aggressioni: ["Aggressioni gravi", "Serious assaults"],
+    violenza_sessuale: ["Violenze sessuali", "Sexual violence"], droga: ["Reati di droga", "Drug offences"], truffe: ["Truffe", "Fraud"], corruzione: ["Corruzione", "Corruption"] };
+  const ORD_IT = ["prima", "seconda", "terza", "quarta", "quinta", "sesta", "settima", "ottava", "nona", "decima"];
+  const ORD_EN = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
+  const euName = (g) => { const p = EU.paesi.find((x) => x.id === g); return p ? (EN ? p.en : p.it) : g; };
+  const euUE = (g) => EU.meta.ue.includes(g);
+  const euUnit = (k) => L(...EU_IND[k].u);
+  const euSpan = (d) => (d.y0 === d.y1 ? `${d.y1}` : `${d.y0}–${d.y1}`);
+  // i paesi UE prima dell'Italia in un indicatore, dal valore più alto: «terza nell'Unione, dopo Lussemburgo e Svezia»
+  function euAbove(k) {
+    const v = EU.ind[k].last.v;
+    return EU.meta.ue.filter((g) => v[g] != null && v[g] > v.IT).sort((a, b) => v[b] - v[a]).map(euName);
+  }
+  function euPlace(k) {
+    const r = EU.ind[k].last.rank, above = euAbove(k);
+    if (r === 1) return L("prima nell’Unione", "first in the EU");
+    return EN ? `${ORD_EN[r - 1] || ordinal(r)} in the EU${above.length <= 4 ? `, after ${andList(above)}` : ""}` : `${ORD_IT[r - 1] || r + "ª"} nell’Unione${above.length <= 4 ? `, dopo ${eList(above)}` : ""}`;
+  }
+  const euX = (a, b) => (EN ? `${nf1.format(a / b)} times` : `${nf1.format(a / b)} volte`);
+
+  // la Svizzera, la Norvegia, l'Islanda: i tre paesi fuori dall'Unione, con l'articolo
+  const EU_ART = { CH: "la Svizzera", NO: "la Norvegia", IS: "l’Islanda" };
+  const euIs = (k) => (EN ? `Italy is ${euPlace(k)}` : `l’Italia è ${euPlace(k)}`);
+  // «vicino alla mediana» entro un quinto; sopra o sotto altrimenti
+  const euNear = (v, med) => (Math.abs(v / med - 1) <= 0.2 ? L("vicino alla", "close to the") : v > med ? L("sopra la", "above the") : L("sotto la", "below the"));
+
+  async function loadEuropa() {
+    const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    try {
+      const [d, t] = await Promise.all([get(ROOT + "data/europa.json"), has("eu-map") ? get(ROOT + "data/europa.topo.json") : null]);
+      EU = d; EUTOPO = t;
+      addSources(EU.meta.sources, "europa");
+      if (has("eu-facts")) { wireEuropa(); renderEuropa(); }
+    } catch (e) {
+      if (has("eu-facts")) $("#eu-facts").innerHTML = `<p class="note">${L("I dati europei non si sono caricati", "The European data did not load")} (${esc(e.message)}).</p>`;
+      console.error(e);
+    }
+  }
+
+  function wireEuropa() {
+    const sel = $("#eu-ind");
+    if (!sel || sel.options.length) return;
+    sel.innerHTML = EU_GROUPS.map((gr, i) => `<optgroup label="${esc(L(...gr))}">` +
+      Object.entries(EU_IND).filter(([, m]) => m.g === i).map(([k, m]) => `<option value="${k}"${k === euState.ind ? " selected" : ""}>${esc(EN ? m.en : m.it)}</option>`).join("") + "</optgroup>").join("");
+    sel.addEventListener("change", () => { euState.ind = sel.value; renderEuMap(); });
+  }
+
+  function renderEuropa() {
+    renderEuFacts();
+    renderEuMap();
+    renderEuHom();
+    renderEuFurti();
+    renderEuStrip();
+    renderEuCarceri();
+    renderEuZona();
+  }
+
+  function renderEuFacts() {
+    const H = EU.ind.omicidi.last, V = EU.ind.veicoli.last, A = EU.ind.affollamento.last, Dt = EU.ind.detenuti.last, Z = EU.ind.zona, ZL = Z.last;
+    const zi = Z.years.indexOf(ZL.y1), zeu = Z.agg[zi];
+    // l'ISTAT pubblica la percezione italiana prima di Eurostat: se ha un anno più recente, lo dice subito
+    const sy = ITALY && ITALY.silc ? Object.keys(ITALY.silc).map(Number).sort((a, b) => a - b) : [], yl = sy[sy.length - 1];
+    const istat = yl > ZL.y1 ? L(` Per l’ISTAT, nel ${yl} la quota è risalita al ${nf1.format(ITALY.silc[yl])}% delle famiglie.`, ` According to ISTAT, by ${yl} the share had risen again to ${nf1.format(ITALY.silc[yl])}% of households.`) : "";
+    const lowest = H.rank === H.n, lower = Object.keys(H.v).filter((g) => H.v[g] < H.v.IT);
+    const homTxt = EN
+      ? `intentional homicides per 100,000 inhabitants a year in Italy in ${euSpan(H)}: ${lowest ? `the lowest of the ${H.n} EU countries` : `${ordinal(H.n - H.rank + 1)} lowest of ${H.n} EU countries`} (median ${nf2.format(H.med)}).${lower.length === 1 && !euUE(lower[0]) ? ` Only ${euName(lower[0])}, outside the EU, has fewer.` : ""}`
+      : `omicidi volontari ogni 100.000 abitanti all’anno in Italia nel ${euSpan(H)}: ${lowest ? `il valore più basso dei ${H.n} paesi dell’Unione` : `${H.n - H.rank + 1}° valore più basso su ${H.n} paesi dell’Unione`} (mediana ${nf2.format(H.med)}).${lower.length === 1 && !euUE(lower[0]) ? ` Ne conta meno solo ${EU_ART[lower[0]] || euName(lower[0])}, fuori dall’Unione.` : ""}`;
+    const facts = [
+      [nf2.format(H.v.IT), homTxt],
+      [EN ? `${nf1.format(V.v.IT / V.med)} times` : `${nf1.format(V.v.IT / V.med)} volte`, EN
+        ? `the EU median: vehicle thefts per 100,000 inhabitants in Italy in ${V.y1} (${euRate(V.v.IT)} against ${euRate(V.med)}). ${euIs("veicoli")}. Robberies and burglaries are above the median too.`
+        : `la mediana UE: i furti di veicoli ogni 100.000 abitanti in Italia nel ${V.y1} (${euRate(V.v.IT)} contro ${euRate(V.med)}). ${euIs("veicoli").replace(/^l/, "L")}. Sopra la mediana anche rapine e furti in casa.`],
+      [`${nf0.format(A.v.IT)}<small>${L(" ogni 100 posti", " per 100 places")}</small>`, EN
+        ? `people held for every 100 official places in Italian prisons at the end of ${A.y1}: ${euIs("affollamento")}. Per inhabitant, though, Italy has ${nf0.format(Dt.v.IT)} prisoners per 100,000, against an EU median of ${nf0.format(Dt.med)}.`
+        : `persone detenute ogni 100 posti ufficiali nelle carceri italiane a fine ${A.y1}: ${euIs("affollamento")}. Per abitante, però, l’Italia ha ${nf0.format(Dt.v.IT)} detenuti ogni 100.000, contro una mediana UE di ${nf0.format(Dt.med)}.`],
+      [`${nf1.format(ZL.v.IT)}%`, EN
+        ? `of people in Italy live in a household that reports crime, violence or vandalism in its area (${ZL.y1}); in the EU as a whole, ${nf1.format(zeu)}%.${istat}`
+        : `delle persone in Italia vive in una famiglia che segnala criminalità, violenza o vandalismo nella zona (${ZL.y1}); nell’insieme dell’Unione, il ${nf1.format(zeu)}%.${istat}`],
+    ];
+    $("#eu-facts").innerHTML = facts.map(([v, l]) => `<div class="fact"><div class="fv">${v}</div><div class="fl">${l}</div></div>`).join("");
+  }
+
+  // La carta d'Europa: proiezione azimutale equivalente centrata come quelle di Eurostat, inquadrata su una cornice
+  // fissa (dall'Islanda a Cipro, dal Portogallo a Capo Nord), non sui paesi: la Francia d'oltremare resta fuori.
+  // Cinque classi di colore con lo stesso numero di paesi, così un valore che stacca (Cipro per le carceri, il
+  // Lussemburgo per i furti) non schiaccia gli altri. I paesi senza dato e quelli fuori dal confronto sono grigi.
+  function renderEuMap() {
+    const k = euState.ind, D = EU.ind[k], M = EU_IND[k], last = D.last, vals = last.v, el = $("#eu-map");
+    $("#eu-map-ctitle").textContent = `${EN ? M.en : M.it}, ${euSpan(last)}`;
+    const nIn = Object.keys(vals).length, missing = EU.meta.ue.filter((g) => vals[g] == null).map(euName);
+    $("#eu-map-sub").textContent = EN
+      ? `${euUnit(k)[0].toUpperCase() + euUnit(k).slice(1)}${D.win > 1 ? `, average of ${euSpan(last)}` : ""}. ${nIn} countries; EU median ${M.fmt(last.med)} (${last.n} countries).${missing.length ? ` No data: ${andList(missing)}.` : ""}`
+      : `${euUnit(k)[0].toUpperCase() + euUnit(k).slice(1)}${D.win > 1 ? `, media ${euSpan(last)}` : ""}. ${nIn} paesi; mediana UE ${M.fmt(last.med)} (${last.n} paesi).${missing.length ? ` Senza dato: ${eList(missing)}.` : ""}`;
+    $("#eu-map-note").textContent = L(...M.note);
+
+    const w = Math.max(280, el.clientWidth), h = Math.round(Math.min(w * (w < 480 ? 1.08 : 0.95), 640));
+    const frame = { type: "MultiPoint", coordinates: [[-24.5, 63.3], [-24.5, 66.6], [-9.6, 36.9], [-9.3, 43.2], [14.3, 35.8], [34.6, 34.6], [34.6, 35.7], [31.5, 70.5], [26, 71.2], [8, 63]] };
+    const proj = d3.geoAzimuthalEqualArea().rotate([-10, -52]).fitExtent([[8, 8], [w - 8, h - 8]], frame).clipExtent([[0, 0], [w, h]]);
+    const path = d3.geoPath(proj);
+    const svg = d3.select(el).selectAll("svg").data([0]).join("svg").attr("viewBox", `0 0 ${w} ${h}`).attr("width", w).attr("height", h)
+      .attr("role", "img").attr("aria-label", EN ? `Map of Europe: ${M.en.toLowerCase()}, ${euSpan(last)}; Italy ${M.fmt(vals.IT)}, EU median ${M.fmt(last.med)}` : `Carta d’Europa: ${M.it.toLowerCase()}, ${euSpan(last)}; Italia ${M.fmt(vals.IT)}, mediana UE ${M.fmt(last.med)}`);
+    svg.selectAll("*").remove();
+    const vs = Object.values(vals);
+    const cols = d3.quantize(d3.interpolateLab(css("--land"), css("--fall")), 7).slice(2);
+    const col = d3.scaleQuantile(vs, cols);
+    const feats = topojson.feature(EUTOPO, EUTOPO.objects.paesi).features;
+    const tip = (g) => {
+      const v = vals[g];
+      if (v == null) return `<b>${esc(euName(g))}</b><br>${L("nessun dato", "no data")}`;
+      const r = euUE(g) ? EU.meta.ue.filter((x) => vals[x] != null).sort((a, b) => vals[b] - vals[a]).indexOf(g) + 1 : null;
+      return `<b>${esc(euName(g))}</b> · ${euSpan(last)}<br>${M.fmt(v)} ${esc(euUnit(k))}` +
+        (r ? (EN ? `<br>${ordinal(r)} of ${last.n} EU countries, from the highest` : `<br>${r}° su ${last.n} paesi UE, dal più alto`) : `<br>${L("fuori dall’Unione: non entra nella mediana", "outside the EU: not in the median")}`) +
+        (D.iccs && D.n && D.n[g] && D.win === 1 && D.n[g][D.years.indexOf(last.y1)] != null ? `<br>${nf0.format(D.n[g][D.years.indexOf(last.y1)])} ${L("casi registrati", "recorded cases")}` : "");
+    };
+    const hot = (g, on) => {
+      svg.selectAll(".eu-c").filter((d) => d.id === g).classed("hot", on).each(function () { if (on) this.parentNode.appendChild(this); });
+      $("#eu-rank").querySelectorAll(`li[data-id="${g}"]`).forEach((li) => li.classList.toggle("hot", on));
+      if (!on) svg.select(".eu-c.it").raise();
+    };
+    const known = new Set(EU.paesi.map((p) => p.id));
+    svg.append("g").selectAll("path").data(feats.filter((f) => !known.has(f.id))).join("path").attr("class", "eu-o").attr("d", path);
+    svg.append("g").selectAll("path").data(feats.filter((f) => known.has(f.id))).join("path")
+      .attr("class", (d) => `eu-c rv-fade${d.id === "IT" ? " it" : ""}`).style("--i", (_, i) => i).attr("d", path)
+      .style("fill", (d) => (vals[d.id] == null ? "var(--land)" : col(vals[d.id])))
+      .on("mouseenter", (ev, d) => hot(d.id, true)).on("mousemove", (ev, d) => showTip(tip(d.id), ev)).on("mouseleave", (ev, d) => { hot(d.id, false); hideTip(); });
+    svg.select(".eu-c.it").raise();
+    // Malta e Lussemburgo sono troppo piccoli per vedersi: un cerchio con il loro colore
+    ["MT", "LU"].forEach((g) => {
+      const f = feats.find((x) => x.id === g);
+      if (!f) return;
+      const [cx, cy] = path.centroid(f);
+      svg.append("circle").attr("class", "eu-dot").attr("cx", cx).attr("cy", cy).attr("r", w < 480 ? 3.5 : 4.5)
+        .style("fill", vals[g] == null ? "var(--land)" : col(vals[g]))
+        .on("mouseenter", () => hot(g, true)).on("mousemove", (ev) => showTip(tip(g), ev)).on("mouseleave", () => { hot(g, false); hideTip(); });
+    });
+    const it = feats.find((x) => x.id === "IT");
+    if (it) {
+      const [cx, cy] = proj([12.6, 42.4]);
+      svg.append("text").attr("class", "lbl-strong halo eu-itl").attr("x", cx + (w < 480 ? 10 : 16)).attr("y", cy - 4).text(`${L("Italia", "Italy")} ${M.fmt(vals.IT)}`);
+    }
+    reveal(el);
+    const br = col.quantiles(), edges = [d3.min(vs), ...br, d3.max(vs)];
+    $("#eu-legend").innerHTML = `<div class="lg"><div class="lg-t">${esc(euUnit(k))}${L(", cinque gruppi con lo stesso numero di paesi", ", five groups with the same number of countries")}</div>` +
+      `<div class="eu-lg">${cols.map((c, i) => `<span><i style="background:${c}"></i>${M.fmt(edges[i])}–${M.fmt(edges[i + 1])}</span>`).join("")}<span><i class="na"></i>${L("nessun dato o fuori dal confronto", "no data or not compared")}</span></div></div>`;
+
+    // la classifica accanto alla carta: tutti i paesi con il dato, l'Italia in evidenza, la mediana UE come linea
+    const rows = Object.keys(vals).sort((a, b) => vals[b] - vals[a]).map((g) => ({ id: g, name: euName(g), v: vals[g], few: !euUE(g), cls: g === "IT" ? "is-it" : "", title: tip(g).replace(/<br>/g, " · ").replace(/<[^>]+>/g, "") }));
+    barList($("#eu-rank"), rows, { max: d3.max(vs) * 1.02, ref: last.med, fmt: M.fmt });
+    $("#eu-rank").querySelectorAll("li").forEach((li) => {
+      li.addEventListener("mouseenter", () => hot(li.dataset.id, true));
+      li.addEventListener("mouseleave", () => hot(li.dataset.id, false));
+    });
+    const foot = $("#eu-rank").parentNode.querySelector(".eu-rank-foot") || $("#eu-rank").parentNode.appendChild(document.createElement("p"));
+    foot.className = "small eu-rank-foot";
+    foot.textContent = L("La linea verticale è la mediana dei paesi UE. * Fuori dall’Unione: non entra nella mediana.", "The vertical line is the median of EU countries. * Outside the EU: not in the median.");
+  }
+
+  // Italia, mediana UE e la metà centrale dei paesi UE (dal primo al terzo quartile) nel tempo
+  function euTrend(el, k, o = {}) {
+    const D = EU.ind[k], Y0 = o.from || D.years[0], i0 = D.years.indexOf(Y0), yrs = D.years.slice(i0), cut = (a) => a.slice(i0);
+    const it = cut(D.v.IT), med = cut(D.eu.med);
+    const series = [{ name: L("Italia", "Italy"), values: it, color: "var(--fall)", width: 2.5 }];
+    if (o.agg) series.push({ name: L("UE", "EU"), values: cut(D.agg), color: "var(--ink-2)", dash: "5 4", width: 1.75 });
+    else series.push({ name: L("mediana UE", "EU median"), values: med, color: "var(--ink-2)", dash: "5 4", width: 1.75, label: false });
+    const chart = seriesChart(el, {
+      years: yrs, series, fmt: o.fmt || ((v) => nf2.format(v)), yFmt: o.yFmt, ref: o.ref, yMin: o.yMin, yMax: o.yMax, height: o.height,
+      band: o.agg ? null : { lo: cut(D.eu.q1), hi: cut(D.eu.q3) },
+      label: o.label,
+      tip: (i) => `<b>${yrs[i]}</b><br>${L("Italia", "Italy")}: ${it[i] == null ? "–" : (o.fmt || nf2.format)(it[i])}` +
+        (o.agg ? `<br>${L("Unione europea", "European Union")}: ${D.agg[i0 + i] == null ? "–" : (o.fmt || nf2.format)(D.agg[i0 + i])}`
+          : `<br>${L("mediana UE", "EU median")}: ${med[i] == null ? "–" : (o.fmt || nf2.format)(med[i])} (${D.eu.n[i0 + i]} ${L("paesi", "countries")})` +
+            (D.eu.q1[i0 + i] != null ? `<br>${L("metà centrale", "middle half")}: ${(o.fmt || nf2.format)(D.eu.q1[i0 + i])}–${(o.fmt || nf2.format)(D.eu.q3[i0 + i])}` : "")),
+    });
+    // gli anni che Eurostat non ha pubblicato (la percezione nel 2021 e nel 2022): un tratteggio leggero li scavalca
+    series.forEach((s) => {
+      s.values.forEach((v, i) => {
+        if (v == null || i === 0 || s.values[i - 1] != null) return;
+        let j = i - 1;
+        while (j >= 0 && s.values[j] == null) j--;
+        if (j < 0) return;
+        chart.svg.insert("line", "rect:last-of-type").attr("x1", chart.x(yrs[j])).attr("x2", chart.x(yrs[i])).attr("y1", chart.y(s.values[j])).attr("y2", chart.y(v))
+          .style("stroke", s.color).style("stroke-width", 1.25).style("stroke-dasharray", "1 4").style("stroke-linecap", "round");
+      });
+    });
+    return chart;
+  }
+
+  function renderEuHom() {
+    const D = EU.ind.omicidi, Yr = D.years, L1 = Yr.length - 1, it = D.v.IT, med = D.eu.med;
+    $("#eu-hom-dek").textContent = EN
+      ? `Between ${Yr[0]} and ${Yr[L1]} intentional homicides in Italy went from ${nf2.format(it[0])} to ${nf2.format(it[L1])} per 100,000 inhabitants (${fmtPct(it[L1] / it[0] - 1)}); in the median EU country, from ${nf2.format(med[0])} to ${nf2.format(med[L1])} (${fmtPct(med[L1] / med[0] - 1)}). Italy has fewer homicides per inhabitant than the other large EU countries.`
+      : `Tra il ${Yr[0]} e il ${Yr[L1]} gli omicidi volontari in Italia sono passati da ${nf2.format(it[0])} a ${nf2.format(it[L1])} ogni 100.000 abitanti (${fmtPct(it[L1] / it[0] - 1)}); nel paese mediano dell’Unione da ${nf2.format(med[0])} a ${nf2.format(med[L1])} (${fmtPct(med[L1] / med[0] - 1)}). L’Italia ne conta meno, per abitante, degli altri grandi paesi dell’Unione.`;
+    $("#eu-hom-sub").textContent = EN ? `${Yr[0]}–${Yr[L1]}. The EU median is calculated on ${d3.min(D.eu.n)}–${d3.max(D.eu.n)} countries a year.` : `${Yr[0]}–${Yr[L1]}. La mediana UE è calcolata su ${d3.min(D.eu.n)}–${d3.max(D.eu.n)} paesi l’anno.`;
+    euTrend($("#eu-hom-trend"), "omicidi", { yFmt: (v) => nf1.format(v), label: EN ? `Intentional homicides per 100,000 inhabitants, Italy and EU median, ${Yr[0]}–${Yr[L1]}` : `Omicidi volontari ogni 100.000 abitanti, Italia e mediana UE, ${Yr[0]}–${Yr[L1]}` });
+    // i cinque paesi più popolosi dell'Unione: la media dei primi tre anni e quella degli ultimi tre, dal più alto
+    const avg = (g, a, b) => { const s = D.v[g].slice(a, b + 1); return s.every((v) => v != null) ? d3.mean(s) : null; };
+    const big = ["DE", "FR", "IT", "ES", "PL"].map((g) => ({ g, a: avg(g, 0, 2), b: avg(g, L1 - 2, L1) })).sort((p, q) => q.b - p.b);
+    const k0 = `${Yr[0]}–${Yr[2]}`, k1 = `${Yr[L1 - 2]}–${Yr[L1]}`;
+    $("#eu-att-sub").textContent = EN ? `The five most populous EU countries: average of ${k0} and of ${k1}.` : `I cinque paesi più popolosi dell’Unione: media ${k0} e media ${k1}.`;
+    dumbbell($("#eu-att-trend"), big.map((p) => ({ name: euName(p.g), a: p.a, b: p.b, strong: p.g === "IT",
+      tip: `<b>${esc(euName(p.g))}</b><br>${k0}: ${nf2.format(p.a)}<br>${k1}: ${nf2.format(p.b)} (${fmtPct(p.b / p.a - 1)})` })),
+    { label: EN ? `Intentional homicides per 100,000 inhabitants in the five most populous EU countries, ${k0} and ${k1}` : `Omicidi volontari ogni 100.000 abitanti nei cinque paesi più popolosi dell’Unione, ${k0} e ${k1}`,
+      unit: L("ogni 100.000 abitanti", "per 100,000 inhabitants"), keys: [k0, k1], fmt: (v) => nf2.format(v), tickFmt: (v) => nf1.format(v), max: Math.ceil(d3.max(big, (p) => Math.max(p.a, p.b)) * 5) / 5 });
+    const W = EU.ind.donne.last;
+    $("#eu-donne-note").innerHTML = EN
+      ? `Women killed by a partner or relative are another story: in Italy ${nf2.format(W.v.IT)} per 100,000 women a year in ${euSpan(W)}, ${euNear(W.v.IT, W.med)} median of the ${W.n} EU countries that publish the figure (${nf2.format(W.med)}). On the map, under «Women killed by a partner or relative».`
+      : `Per le donne uccise da partner o familiari il quadro è diverso: in Italia ${nf2.format(W.v.IT)} ogni 100.000 donne all’anno nel ${euSpan(W)}, ${euNear(W.v.IT, W.med)} mediana dei ${W.n} paesi UE che pubblicano il dato (${nf2.format(W.med)}). Sulla carta, alla voce «Donne uccise da partner o familiari».`;
+  }
+
+  function renderEuFurti() {
+    const ks = ["veicoli", "furti_casa", "rapine", "furti"], D0 = EU.ind.veicoli, Yr = D0.years, L1 = Yr.length - 1;
+    // con l'articolo, per le frasi: «i furti di veicoli», «le rapine», «gli altri furti»
+    const ART = { veicoli: ["i furti di veicoli", "vehicle thefts"], furti_casa: ["i furti in casa", "burglaries"], rapine: ["le rapine", "robberies"], furti: ["gli altri furti", "other thefts"] };
+    const above = ks.filter((k) => EU.ind[k].last.v.IT > EU.ind[k].last.med);
+    const times = ks.map((k, i) => `${L(...ART[k])} ${EN ? `${nf1.format(EU.ind[k].last.v.IT / EU.ind[k].last.med)} times${i ? "" : " as many"}` : `${nf1.format(EU.ind[k].last.v.IT / EU.ind[k].last.med)} volte${i ? "" : " tanti"}`}`);
+    const ch = (k) => { const s = EU.ind[k].v.IT, i0 = s.findIndex((v) => v != null); return { y: Yr[i0], p: s[L1] / s[i0] - 1 }; };
+    const c = ks.map((k) => ({ k, ...ch(k) })), f = (k) => (k === "rapine" ? "e" : "i");
+    const lead = above.length === ks.length
+      ? L(`Nel ${Yr[L1]} l’Italia ha registrato, per abitante, più furti e rapine del paese mediano dell’Unione: `, `In ${Yr[L1]} Italy recorded more thefts and robberies per inhabitant than the median EU country: `)
+      : L(`Nel ${Yr[L1]}, per abitante, rispetto al paese mediano dell’Unione: `, `In ${Yr[L1]}, per inhabitant, compared with the median EU country: `);
+    $("#eu-furti-dek").textContent = lead + (EN ? andList(times) : eList(times)) + ". " + (EN
+      ? `Since ${c[0].y}, in Italy, ${andList(c.map((d) => `${ART[d.k][1]} have ${moved(d.p, "risen", "fallen")}`))}.`
+      : `Dal ${c[0].y}, in Italia, ${eList(c.map((d) => `${ART[d.k][0]} sono ${d.p >= 0.005 ? "cresciut" + f(d.k) : d.p <= -0.005 ? "calat" + f(d.k) : "rimast" + f(d.k) + " uguali"} ${Math.abs(d.p) >= 0.005 ? delPct(d.p) : ""}`.trim()))}.`);
+    sparkGrid($("#eu-sm"), ks, {
+      years: Yr,
+      head: (k) => `<span class="n">${esc(L(...EU_STRIP[k]))}</span>`,
+      foot: (k) => { const l = EU.ind[k].last; return `<span>${L("Italia", "Italy")} ${euRate(l.v.IT)}</span><span class="small">${L("mediana", "median")} ${euRate(l.med)}</span>`; },
+      lines: (k) => [{ values: EU.ind[k].v.IT, color: "var(--fall)", width: 2 }, { values: EU.ind[k].eu.med, color: "var(--ink-2)", width: 1.25 }],
+      tip: (k, i) => `<b>${esc(L(...EU_STRIP[k]))}</b> · ${Yr[i]}<br>${L("Italia", "Italy")}: ${EU.ind[k].v.IT[i] == null ? "–" : euRate(EU.ind[k].v.IT[i])}<br>${L("mediana UE", "EU median")}: ${EU.ind[k].eu.med[i] == null ? "–" : euRate(EU.ind[k].eu.med[i])} (${EU.ind[k].eu.n[i]} ${L("paesi", "countries")})`,
+    });
+    $("#eu-furti-note").textContent = EN
+      ? `Per 100,000 inhabitants; each panel has its own scale. These are crimes recorded by the police: where people report more, for example because insurance asks for it, there seem to be more. Eurostat’s vehicle thefts include motorbikes, mopeds and vehicle parts; other thefts leave out burglaries.`
+      : `Ogni 100.000 abitanti; ogni riquadro ha la sua scala. Sono reati registrati dalla polizia: dove si denuncia di più, per esempio perché serve all’assicurazione, sembrano di più. I furti di veicoli di Eurostat comprendono moto, motorini e parti di veicoli; gli altri furti non comprendono quelli in casa.`;
+  }
+
+  // Quanto sono lontani i paesi, reato per reato: un punto per paese UE su una scala logaritmica, l'Italia in blu,
+  // la mediana come una tacca, e a destra quante volte il paese più alto supera quello più basso.
+  function renderEuStrip() {
+    const el = $("#eu-strip"), ks = Object.keys(EU_STRIP);
+    const y = d3.max(ks, (k) => EU.ind[k].last.y1);
+    const rows = ks.map((k) => {
+      const D = EU.ind[k], i = D.years.indexOf(y);
+      const vals = EU.meta.ue.map((g) => ({ g, v: D.v[g] ? D.v[g][i] : null })).filter((d) => d.v != null && d.v > 0);
+      const lo = d3.min(vals, (d) => d.v), hi = d3.max(vals, (d) => d.v);
+      return { k, name: L(...EU_STRIP[k]), vals, it: D.v.IT[i], med: d3.median(vals, (d) => d.v), x: hi / lo, conf: D.conf, lo: vals.find((d) => d.v === lo), hi: vals.find((d) => d.v === hi) };
+    }).sort((a, b) => a.x - b.x);
+    $("#eu-strip-sub").textContent = EN
+      ? `Crimes recorded by the police per 100,000 inhabitants in ${y}, EU countries, on a logarithmic scale: each step is ten times the one before. On the right, how many times the highest country exceeds the lowest.`
+      : `Reati registrati dalla polizia ogni 100.000 abitanti nel ${y}, paesi dell’Unione, su scala logaritmica: ogni tacca vale dieci volte la precedente. A destra, quante volte il paese più alto supera il più basso.`;
+    const w = Math.max(300, el.clientWidth), narrow = w < 560, rowH = 30, m = { t: 44, r: narrow ? 52 : 92, b: 6, l: narrow ? 96 : 170 };
+    const h = m.t + rows.length * rowH + m.b;
+    const svg = d3.select(el).selectAll("svg").data([0]).join("svg").attr("viewBox", `0 0 ${w} ${h}`).attr("width", w).attr("height", h)
+      .attr("role", "img").attr("aria-label", EN ? `How far apart EU countries are, crime by crime, in ${y}` : `Quanto sono lontani i paesi dell’Unione, reato per reato, nel ${y}`);
+    svg.selectAll("*").remove();
+    const all = rows.flatMap((r) => r.vals.map((d) => d.v));
+    const x = d3.scaleLog([10 ** Math.floor(Math.log10(d3.min(all))), 10 ** Math.ceil(Math.log10(d3.max(all)))], [m.l, w - m.r]);
+    const ticks = d3.range(Math.log10(x.domain()[0]), Math.log10(x.domain()[1]) + 1).map((e) => 10 ** e);
+    const xa = svg.append("g").attr("class", "axis").attr("transform", `translate(0,${m.t - 8})`)
+      .call(d3.axisTop(x).tickValues(ticks).tickSize(-(h - m.t - m.b + 8)).tickFormat((v) => (v < 1 ? String(+v.toPrecision(1)).replace(".", EN ? "." : ",") : nf0.format(v))));
+    xa.select(".domain").remove();
+    xa.selectAll(".tick line").style("stroke", "var(--grid)");
+    svg.append("text").attr("class", "lbl").attr("x", w - 4).attr("y", 10).attr("text-anchor", "end").text(L("più alto / più basso", "highest / lowest"));
+    rows.forEach((r, i) => {
+      const yy = m.t + i * rowH + rowH / 2;
+      rowLabel(svg, r.name, m.l - 10, yy, Math.floor((m.l - 20) / 6.2), r.conf === false ? "lbl" : "lbl-strong");
+      svg.append("line").attr("x1", x(r.lo.v)).attr("x2", x(r.hi.v)).attr("y1", yy).attr("y2", yy).style("stroke", "var(--rule)").style("stroke-width", 2);
+      svg.append("g").selectAll("circle").data(r.vals.filter((d) => d.g !== "IT")).join("circle").attr("class", "rv-pop").style("--i", i)
+        .attr("cx", (d) => x(d.v)).attr("cy", yy).attr("r", 3.5).style("fill", "var(--mid)").style("fill-opacity", 0.85).style("stroke", "var(--surface)").style("stroke-width", 0.75)
+        .on("mousemove", (ev, d) => showTip(`<b>${esc(euName(d.g))}</b> · ${esc(r.name)}, ${y}<br>${euRate(d.v)} ${L("ogni 100.000 abitanti", "per 100,000 inhabitants")}`, ev)).on("mouseleave", hideTip);
+      svg.append("line").attr("x1", x(r.med)).attr("x2", x(r.med)).attr("y1", yy - 8).attr("y2", yy + 8).style("stroke", "var(--ink)").style("stroke-width", 1.5);
+      if (r.it != null && r.it > 0) {
+        svg.append("circle").attr("class", "rv-pop").style("--i", i).style("--t0", "0.4s").attr("cx", x(r.it)).attr("cy", yy).attr("r", 5.5)
+          .style("fill", "var(--fall)").style("stroke", "var(--surface)").style("stroke-width", 1.5)
+          .on("mousemove", (ev) => showTip(`<b>${L("Italia", "Italy")}</b> · ${esc(r.name)}, ${y}<br>${euRate(r.it)} ${L("ogni 100.000 abitanti", "per 100,000 inhabitants")}<br>${L("mediana UE", "EU median")}: ${euRate(r.med)}`, ev)).on("mouseleave", hideTip);
+      }
+      svg.append("text").attr("class", "lbl-strong").attr("x", w - 4).attr("y", yy + 4).attr("text-anchor", "end").text(`× ${nf0.format(r.x)}`)
+        .append("title").text(`${euName(r.hi.g)} ${euRate(r.hi.v)}, ${euName(r.lo.g)} ${euRate(r.lo.v)}`);
+    });
+    reveal(el);
+    if (!el.previousElementSibling.classList.contains("eu-strip-key")) el.insertAdjacentHTML("beforebegin", `<div class="key eu-key eu-strip-key" aria-hidden="true"><span><i class="k-eu-dot"></i>${L("un paese dell’Unione", "an EU country")}</span><span><i class="k-eu-itdot"></i>${L("Italia", "Italy")}</span><span><i class="k-eu-tick"></i>${L("mediana UE", "EU median")}</span><span><b>${L("In grassetto", "In bold")}</b>${L(": sulla carta", ": on the map")}</span></div>`);
+    const A = rows.find((r) => r.k === "aggressioni"), Dg = EU.ind.aggressioni, i = Dg.years.indexOf(y), fr = Dg.v.FR ? Dg.v.FR[i] : null;
+    const S = EU.ind.violenza_sessuale.last.v, sRank = EU.meta.ue.filter((g) => S[g] != null).sort((a, b) => S[b] - S[a]).indexOf("SE") + 1;
+    $("#eu-strip-note").textContent = EN
+      ? `An example: in ${y} the Italian police recorded ${euRate(A ? Dg.v.IT[i] : 0)} serious assaults per 100,000 inhabitants${fr ? `, the French police ${euRate(fr)}` : ""}. In Sweden a crime is recorded as soon as it is reported, and each episode counts on its own even when the violence is repeated against the same person: that is one reason why Sweden records ${sRank === 1 ? "more sexual violence than any other EU country" : "more sexual violence than almost every other EU country"}.`
+      : `Un esempio: nel ${y} la polizia italiana ha registrato ${euRate(A ? Dg.v.IT[i] : 0)} aggressioni gravi ogni 100.000 abitanti${fr ? `, quella francese ${euRate(fr)}` : ""}. In Svezia un reato si registra appena viene denunciato e ogni episodio conta da solo, anche quando le violenze si ripetono sulla stessa persona: anche per questo il paese registra ${sRank === 1 ? "più violenze sessuali di ogni altro paese dell’Unione" : "più violenze sessuali di quasi tutti gli altri paesi dell’Unione"}.`;
+  }
+
+  // Detenuti per abitante (orizzontale) e per posto (verticale): un paese può avere carceri piene con pochi detenuti,
+  // se ha pochi posti. Le linee tratteggiate sono le mediane UE; l'Italia in blu, gli altri in grigio, nomi al passaggio.
+  function renderEuCarceri() {
+    const A = EU.ind.affollamento.last, P = EU.ind.detenuti.last, S = EU.ind.stranieri.last, y = A.y1;
+    const pts = Object.keys(A.v).filter((g) => P.v[g] != null).map((g) => ({ g, x: P.v[g], y: A.v[g], cap: (100 * P.v[g]) / A.v[g] }));
+    const caps = pts.filter((d) => euUE(d.g)).sort((a, b) => a.cap - b.cap), capIt = pts.find((d) => d.g === "IT").cap, capRank = caps.findIndex((d) => d.g === "IT") + 1;
+    const capMed = d3.median(caps, (d) => d.cap);
+    $("#eu-car-dek").textContent = EN
+      ? `At the end of ${y} Italian prisons held ${nf0.format(A.v.IT)} people for every 100 official places: ${euIs("affollamento")}. Yet Italy does not imprison more people than others: ${nf0.format(P.v.IT)} per 100,000 inhabitants, ${P.v.IT < P.med ? "below" : "above"} the EU median (${nf0.format(P.med)}). What it lacks is places: ${nf0.format(capIt)} per 100,000 inhabitants, against an EU median of ${nf0.format(capMed)}${capRank <= 6 ? `; only ${capRank - 1} EU countries have fewer` : ""}.`
+      : `A fine ${y} le carceri italiane avevano ${nf0.format(A.v.IT)} persone detenute ogni 100 posti ufficiali: ${euIs("affollamento")}. Ma l’Italia non mette in carcere più persone degli altri: ${nf0.format(P.v.IT)} ogni 100.000 abitanti, ${P.v.IT < P.med ? "sotto" : "sopra"} la mediana UE (${nf0.format(P.med)}). Mancano i posti: ${nf0.format(capIt)} ogni 100.000 abitanti, contro una mediana UE di ${nf0.format(capMed)}${capRank <= 6 ? `; ne hanno meno solo ${capRank - 1} paesi dell’Unione` : ""}.`;
+    $("#eu-scatter-sub").textContent = EN
+      ? `${y}, ${pts.length} countries. Across, people held per 100,000 inhabitants; up, per 100 places. Dashed lines: EU medians.`
+      : `${y}, ${pts.length} paesi. In orizzontale le persone detenute ogni 100.000 abitanti, in verticale ogni 100 posti. Tratteggiate le mediane UE.`;
+    const el = $("#eu-scatter"), w = Math.max(280, el.clientWidth), h = w < 480 ? 300 : 340, m = { t: 14, r: 16, b: 36, l: 44 };
+    const svg = d3.select(el).selectAll("svg").data([0]).join("svg").attr("viewBox", `0 0 ${w} ${h}`).attr("width", w).attr("height", h)
+      .attr("role", "img").attr("aria-label", EN ? `Prisoners per inhabitant and per place in ${y}: Italy ${nf0.format(P.v.IT)} per 100,000 and ${nf0.format(A.v.IT)} per 100 places` : `Detenuti per abitante e per posto nel ${y}: Italia ${nf0.format(P.v.IT)} ogni 100.000 e ${nf0.format(A.v.IT)} ogni 100 posti`);
+    svg.selectAll("*").remove();
+    const x = d3.scaleLinear([0, d3.max(pts, (d) => d.x) * 1.08], [m.l, w - m.r]).nice();
+    const yS = d3.scaleLinear([Math.min(40, d3.min(pts, (d) => d.y) - 5), d3.max(pts, (d) => d.y) * 1.05], [h - m.b, m.t]).nice();
+    const xa = svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(w < 480 ? 4 : 6).tickSize(-(h - m.t - m.b)).tickFormat((v) => nf0.format(v)));
+    xa.select(".domain").remove(); xa.selectAll(".tick line").style("stroke", "var(--grid)");
+    const ya = svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(yS).ticks(5).tickSize(-(w - m.l - m.r)).tickFormat((v) => nf0.format(v)));
+    ya.select(".domain").remove(); ya.selectAll(".tick line").style("stroke", "var(--grid)");
+    svg.append("text").attr("class", "lbl").attr("x", w - m.r).attr("y", h - 4).attr("text-anchor", "end").text(L("detenuti ogni 100.000 abitanti →", "prisoners per 100,000 inhabitants →"));
+    svg.append("text").attr("class", "lbl halo").attr("x", m.l + 4).attr("y", m.t + 10).text(L("↑ detenuti ogni 100 posti", "↑ people held per 100 places"));
+    svg.append("line").attr("x1", m.l).attr("x2", w - m.r).attr("y1", yS(100)).attr("y2", yS(100)).style("stroke", "var(--ink-2)").style("stroke-width", 1);
+    svg.append("line").attr("x1", x(P.med)).attr("x2", x(P.med)).attr("y1", m.t).attr("y2", h - m.b).style("stroke", "var(--ink-2)").style("stroke-dasharray", "4 4");
+    svg.append("line").attr("x1", m.l).attr("x2", w - m.r).attr("y1", yS(A.med)).attr("y2", yS(A.med)).style("stroke", "var(--ink-2)").style("stroke-dasharray", "4 4");
+    const tip = (d) => `<b>${esc(euName(d.g))}</b> · ${y}<br>${nf0.format(d.x)} ${L("detenuti ogni 100.000 abitanti", "prisoners per 100,000 inhabitants")}<br>${nf0.format(d.y)} ${L("ogni 100 posti", "per 100 places")}<br>${nf0.format(d.cap)} ${L("posti ogni 100.000 abitanti", "places per 100,000 inhabitants")}${euUE(d.g) ? "" : `<br>${L("fuori dall’Unione", "outside the EU")}`}`;
+    svg.append("g").selectAll("circle").data(pts.filter((d) => d.g !== "IT")).join("circle").attr("class", "rv-pop").style("--i", (_, i) => i)
+      .attr("cx", (d) => x(d.x)).attr("cy", (d) => yS(d.y)).attr("r", 5).style("fill", "var(--mid)").style("fill-opacity", 0.85).style("stroke", "var(--surface)").style("stroke-width", 1)
+      .on("mousemove", (ev, d) => showTip(tip(d), ev)).on("mouseleave", hideTip);
+    // i nomi dei paesi agli estremi, e l'Italia
+    const ext = new Set([d3.greatest(pts, (d) => d.y), d3.greatest(pts, (d) => d.x), d3.least(pts, (d) => d.x), d3.least(pts, (d) => d.y)].map((d) => d.g));
+    pts.filter((d) => ext.has(d.g) && d.g !== "IT").forEach((d) => {
+      const right = x(d.x) < w - 90;
+      svg.append("text").attr("class", "lbl halo").attr("x", x(d.x) + (right ? 8 : -8)).attr("y", yS(d.y) + 4).attr("text-anchor", right ? "start" : "end").text(euName(d.g));
+    });
+    svg.append("text").attr("class", "lbl halo").attr("x", m.l + 4).attr("y", yS(100) - 5).text(L("100: tanti detenuti quanti posti", "100: as many people as places"));
+    const I = pts.find((d) => d.g === "IT");
+    svg.append("circle").attr("class", "rv-pop").style("--t0", "0.5s").attr("cx", x(I.x)).attr("cy", yS(I.y)).attr("r", 7).style("fill", "var(--fall)").style("stroke", "var(--surface)").style("stroke-width", 2)
+      .on("mousemove", (ev) => showTip(tip(I), ev)).on("mouseleave", hideTip);
+    svg.append("text").attr("class", "lbl-strong halo").attr("x", x(I.x) + 11).attr("y", yS(I.y) - 6).text(L("Italia", "Italy"));
+    reveal(el);
+    const O = EU.ind.affollamento, Yo = O.years;
+    $("#eu-occ-sub").textContent = EN ? `${Yo[0]}–${Yo[Yo.length - 1]}. Above the line at 100, there are more people held than places.` : `${Yo[0]}–${Yo[Yo.length - 1]}. Sopra la linea dei 100, le persone detenute sono più dei posti.`;
+    euTrend($("#eu-occ-trend"), "affollamento", { fmt: (v) => nf0.format(v), yFmt: (v) => nf0.format(v), ref: 100, yMin: 60, label: EN ? "People held per 100 prison places, Italy and EU median" : "Persone detenute ogni 100 posti, Italia e mediana UE" });
+    $("#eu-str-note").innerHTML = EN
+      ? `Foreign nationals are ${nf1.format(S.v.IT)}% of people in Italian prisons (${S.y1}), against an EU median of ${nf1.format(S.med)}%: the share also depends on how many foreign nationals live in each country. The comparison with residents is in <a href="${PAGES}approfondimenti/carceri.html">Foreign nationals in Italian prisons</a>.`
+      : `Gli stranieri sono il ${nf1.format(S.v.IT)}% delle persone detenute in Italia (${S.y1}), contro una mediana UE del ${nf1.format(S.med)}%: la quota dipende anche da quanti stranieri vivono in ogni paese. Il confronto con i residenti è in <a href="${PAGES}approfondimenti/carceri.html">Gli stranieri nelle carceri italiane</a>.`;
+  }
+
+  function renderEuZona() {
+    const Z = EU.ind.zona, Yr = Z.years, i0 = Z.v.IT.findIndex((v) => v != null), iL = Yr.indexOf(Z.last.y1);
+    const it = Z.v.IT, agg = Z.agg, a0 = agg.findIndex((v) => v != null);
+    const gaps = Yr.filter((y, i) => i > a0 && i < iL && agg[i] == null);
+    const sy = ITALY && ITALY.silc ? Object.keys(ITALY.silc).map(Number).sort((a, b) => a - b) : [], yl = sy[sy.length - 1], up = yl > Yr[iL];
+    $("#eu-zona-dek").textContent = EN
+      ? `In ${Yr[iL]}, ${nf1.format(it[iL])}% of people in Italy lived in a household that reports crime, violence or vandalism in its area, against ${nf1.format(agg[iL])}% in the EU as a whole. In ${Yr[a0]} the figures were ${nf1.format(it[a0])}% and ${nf1.format(agg[a0])}%: the share has fallen faster in Italy.${up ? ` Since then, according to ISTAT, it has risen again: ${nf1.format(ITALY.silc[yl])}% of households in ${yl}.` : ""}`
+      : `Nel ${Yr[iL]} il ${nf1.format(it[iL])}% delle persone in Italia viveva in una famiglia che segnala criminalità, violenza o vandalismo nella zona, contro il ${nf1.format(agg[iL])}% nell’insieme dell’Unione. Nel ${Yr[a0]} erano il ${nf1.format(it[a0])}% e il ${nf1.format(agg[a0])}%: in Italia la quota è scesa di più.${up ? ` Da allora, secondo l’ISTAT, è risalita: il ${nf1.format(ITALY.silc[yl])}% delle famiglie nel ${yl}.` : ""}`;
+    $("#eu-zona-sub").textContent = EN
+      ? `${Yr[i0]}–${Yr[iL]}, % of people.${gaps.length ? ` Eurostat has not published ${andList(gaps.map(String))}.` : ""}`
+      : `${Yr[i0]}–${Yr[iL]}, % delle persone.${gaps.length ? ` Eurostat non ha pubblicato i dati del ${gaps.join(" e del ")}.` : ""}`;
+    euTrend($("#eu-zona-trend"), "zona", { from: Yr[i0], agg: true, fmt: (v) => nf1.format(v) + "%", yFmt: (v) => nf0.format(v) + "%", height: 230, label: EN ? "People reporting crime in their area, Italy and EU" : "Persone che segnalano criminalità nella zona, Italia e Unione europea" });
+    const more = L(`<a href="${PAGES}approfondimenti/percezione.html">Quanto ci sentiamo in pericolo, e quanto lo siamo</a>`, `<a href="${PAGES}approfondimenti/percezione.html">How unsafe we feel, and how unsafe we are</a>`);
+    $("#eu-zona-note").innerHTML = EN
+      ? `It is a perception, not a count of crimes, and Eurostat stops at ${Yr[iL]}.${up ? ` For Italy ISTAT already has ${yl}, and counts households rather than people: ${nf1.format(ITALY.silc[yl])}%, up from ${nf1.format(ITALY.silc[Yr[iL]])}% in ${Yr[iL]}; more in ${more}.` : ` More in ${more}.`}`
+      : `È una percezione, non un conteggio di reati, ed Eurostat si ferma al ${Yr[iL]}.${up ? ` Per l’Italia l’ISTAT ha già il ${yl}, e conta le famiglie invece delle persone: il ${nf1.format(ITALY.silc[yl])}%, dal ${nf1.format(ITALY.silc[Yr[iL]])}% del ${Yr[iL]}; di più in ${more}.` : ` Di più in ${more}.`}`;
+  }
+
   function wireHome() {
     // il menu dei reati, uguale nella mappa e nella griglia delle città: ognuno cambia solo la sua sezione
     const groups = d3.group(TYPES, (t) => t.group);
@@ -5907,6 +6315,7 @@
       if ($('[data-dd="bombe"]') || allSources) loads.push(loadBombe());
       if (has("col-facts") || $('[data-dd="coltelli"]') || allSources) loads.push(loadColtelli());
       if (has("casi-map") || allSources) loads.push(loadCasi());
+      if (has("eu-facts") || allSources) loads.push(loadEuropa());
       if (allSources) QINDEX.forEach((id) => loadQuart(id));
       // L'indirizzo dice quale scheda è aperta: si legge all'apertura e a ogni cambio (tasto indietro, link #roma, un
       // indirizzo scritto a mano). Le maiuscole non contano (#ROMA). Un indirizzo che non è una scheda chiude quella aperta.

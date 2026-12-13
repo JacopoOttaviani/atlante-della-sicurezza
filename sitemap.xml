@@ -18,7 +18,7 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/approfondimenti/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/approfondimenti/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/approfondimenti/"/>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -107,6 +107,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/approfondimenti/coltelli.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/approfondimenti/coltelli.html"/>
     <lastmod>2026-12-11</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://atlantedellasicurezza.it/europa/</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/europa/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/europa/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/europa/"/>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -670,7 +678,7 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/approfondimenti/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/approfondimenti/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/approfondimenti/"/>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -759,6 +767,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/approfondimenti/coltelli.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/approfondimenti/coltelli.html"/>
     <lastmod>2026-12-11</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://atlantedellasicurezza.it/en/europa/</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/europa/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/europa/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/europa/"/>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.7</priority>
   </url>
   <url>

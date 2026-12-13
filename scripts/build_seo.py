@@ -758,7 +758,7 @@ def en_pages():
     """Le pagine in inglese (en/), con la gemella italiana: (indirizzo inglese, file, indirizzo italiano)."""
     out = []
     for loc, f in [("", "index.html"), ("approfondimenti/", "approfondimenti/index.html")] + [(f, f) for f, _, _ in deep_pages()] + [
-        ("progetto/", "progetto/index.html"),
+        ("europa/", "europa/index.html"), ("progetto/", "progetto/index.html"),
     ]:
         if (ROOT / "en" / f).exists():
             out.append(("en/" + loc, "en/" + f, loc))
@@ -771,6 +771,7 @@ def sitemap():
         ("citta/", "citta/index.html", "0.9"),
         ("approfondimenti/", "approfondimenti/index.html", "0.7"),
     ] + [(f, f, "0.7") for f, _, _ in deep_pages()] + [
+        ("europa/", "europa/index.html", "0.7"),
         ("progetto/", "progetto/index.html", "0.5"),
     ] + [("citta/" + page_name(c), "citta/" + page_name(c), "0.6") for c in sorted(CITIES, key=lambda c: c["name"])]
     # le pagine che esistono in due lingue portano entrambe le versioni (hreflang), come nelle loro <head>
@@ -848,6 +849,8 @@ def llms():
     facts += [f"- {it}" for it, _ in deep_facts().values()]
 
     deep = "\n".join(f"- [{t}]({SITE}{f}): {d}" for f, t, d in deep_pages())
+    eu_page = (ROOT / "europa/index.html").read_text(encoding="utf-8")
+    europa_desc = html.unescape(re.search(r'<meta name="description" content="([^"]*)"', eu_page).group(1))
     # l'edizione inglese: titolo e descrizione presi da ogni pagina in en/
     en = []
     for loc, f, _ in en_pages():
@@ -863,7 +866,7 @@ def llms():
 
     return f"""# Atlante della Sicurezza
 
-> Strumento civico gratuito sui reati denunciati in Italia, con dati pubblici: ISTAT {Y[0]}–{LAST} per i {N_CITIES} comuni capoluogo e la scheda di ogni comune italiano (per i non capoluoghi, i dati della provincia), Eurostat per i rimpatri, Ministero della Giustizia e Garante nazionale per la custodia cautelare e le carceri istituto per istituto. Mostra dove si denuncia di più e di meno, quali reati salgono e quali scendono, le impennate improvvise e quanto le persone si sentono a rischio. Di Jacopo Ottaviani, data journalist.
+> Strumento civico gratuito sui reati denunciati in Italia, con dati pubblici: ISTAT {Y[0]}–{LAST} per i {N_CITIES} comuni capoluogo e la scheda di ogni comune italiano (per i non capoluoghi, i dati della provincia), Eurostat per i rimpatri e per il confronto con gli altri paesi europei, Ministero della Giustizia e Garante nazionale per la custodia cautelare e le carceri istituto per istituto. Mostra dove si denuncia di più e di meno, quali reati salgono e quali scendono, le impennate improvvise e quanto le persone si sentono a rischio. Di Jacopo Ottaviani, data journalist.
 
 Numeri principali (calcolati dai dati del sito, aggiornati al {BUILT}):
 
@@ -884,6 +887,7 @@ Come leggere questi numeri: sono delitti denunciati dalle forze di polizia all�
 - [Le città]({SITE}citta/): classifica dei {N_CITIES} capoluoghi per delitti denunciati ogni 100.000 abitanti nel {LAST}, con una pagina per città.
 - [Approfondimenti]({SITE}approfondimenti/): i temi che le denunce da sole non chiariscono.
 {deep}
+- [L’Italia in Europa]({SITE}europa/): {europa_desc}
 - [Il progetto]({SITE}progetto/): perché esiste l’atlante, l’autore, le domande frequenti, metodologia e fonti.
 
 ## In English
@@ -910,6 +914,7 @@ Delitti denunciati ogni 100.000 residenti e posizione tra i capoluoghi: misurano
 - [data/bombe/episodi.json]({SITE}data/bombe/episodi.json): bombe carta e ordigni esplosi contro un bersaglio a Roma dal 2023, uno per episodio raccontato dalla stampa, con data, luogo, coordinate e loro precisione, bersaglio, ordigno, feriti e morti e gli articoli usati; [data/bombe/provincia.json]({SITE}data/bombe/provincia.json) per gli altri comuni della provincia di Roma. Anche in CSV e in inglese (episodes-en, provincia-en).
 - [data/esecuzione.json]({SITE}data/esecuzione.json): persone in misura alternativa alla detenzione, in messa alla prova e in altre misure seguite dagli uffici di esecuzione penale esterna (Italia e regioni, 2014-2025), ingressi in carcere dalla libertà (1991-2025), misure concesse e revocate dai tribunali di sorveglianza (2020-2025).
 - [data/coltelli.json]({SITE}data/coltelli.json): morti per aggressione in Italia dai certificati di morte, con un’arma da taglio, con un’arma da fuoco e con altri mezzi, per anno (2003-2023), sesso ed età; omicidi volontari contati dalla polizia (2002-2024) e quote per arma (2021-2024); minorenni denunciati o arrestati per porto di armi (2014, 2019, 2024, primo semestre 2025), per sesso e, nel primo semestre 2025, per regione; studenti tra 15 e 19 anni che dicono di aver usato un’arma per ottenere qualcosa (ESPAD Italia, 2018-2025); i confronti tra trienni con il loro test.
+- [data/europa.json]({SITE}data/europa.json): dati Eurostat per i 27 paesi dell’Unione europea, Norvegia, Svizzera e Islanda, 2008-2024: reati registrati dalla polizia per tipo ogni 100.000 abitanti (classificazione ICCS), donne uccise da partner o familiari, persone detenute ogni 100.000 abitanti e ogni 100 posti, stranieri tra le persone detenute, persone che segnalano criminalità nella zona; mediana e quartili dei paesi UE anno per anno; [data/europa.topo.json]({SITE}data/europa.topo.json) per la carta (GISCO).
 - [Codice e script dei dati su GitHub](https://github.com/JacopoOttaviani/atlante-della-sicurezza): chiunque può rifare i conti.
 
 ## Fonti
@@ -921,6 +926,7 @@ Delitti denunciati ogni 100.000 residenti e posizione tra i capoluoghi: misurano
 - ISTAT, delitti di cui si è scoperto l’autore (73_67_DF_DCCV_DELITTIPS_2, _5, _6, _7), su dati del Ministero dell’Interno
 - ISTAT, segnalazioni di persone e di minorenni denunciati e arrestati (73_342_DF_DCCV_SEGNALAZPS_1 e _2), su dati del Ministero dell’Interno
 - Eurostat, migr_eiord e migr_eirtn, su dati del Ministero dell’Interno
+- Eurostat, statistiche su criminalità e giustizia raccolte con l’UNODC (crim_off_cat, crim_hom_vrel, crim_pris_cap, crim_pris_ctz) e indagine EU-SILC (sdg_16_20), per il confronto con gli altri paesi europei; Commissione europea, GISCO, confini dei paesi
 - Ministero della Giustizia, Relazione al Parlamento sulle misure cautelari personali e sulla riparazione per ingiusta detenzione (legge 47/2015, art. 15), dati 2024; importi delle riparazioni di fonte Ministero dell’Economia
 - ISTAT, Demografia in cifre: popolazione residente per provincia (demo.istat.it)
 - Ministero della Giustizia, Detenuti italiani e stranieri presenti e capienze per istituto (tabelle mensili dal 2019) ed Eventi critici negli istituti penitenziari (1992-2025), su dati del DAP
@@ -1072,6 +1078,33 @@ def deep_facts():
     return out
 
 
+def europa_facts():
+    """La sintesi di «L’Italia in Europa» (europa/), in italiano e in inglese, da data/europa.json (scripts/build_europa.py):
+    gli omicidi, che si confrontano bene, i furti di veicoli, che si confrontano con cautela, e le carceri, piene ma non
+    più popolate che altrove. Le mediane sono dei soli paesi dell'Unione, come nella pagina."""
+    E = load_json("europa.json")
+    if not E:
+        return None
+    I = E["ind"]
+    H, V, A, P = I["omicidi"]["last"], I["veicoli"]["last"], I["affollamento"]["last"], I["detenuti"]["last"]
+    span = f"{H['y0']}–{H['y1']}" if H["y0"] != H["y1"] else str(H["y1"])
+    low_it = "il valore più basso dell’Unione" if H["rank"] == H["n"] else f"{H['n'] - H['rank'] + 1}° valore più basso su {H['n']}"
+    low_en = "the lowest in the EU" if H["rank"] == H["n"] else f"{H['n'] - H['rank'] + 1}th lowest of {H['n']}"
+    it = (f"Nel {span} in Italia ci sono stati {nf2(H['v']['IT'])} omicidi volontari ogni 100.000 abitanti all’anno, {low_it} "
+          f"(mediana dei {H['n']} paesi UE {nf2(H['med'])}): è il reato che si confronta meglio tra paesi. "
+          f"Nel {V['y1']} la polizia italiana ha registrato {nf0(V['v']['IT'])} furti di veicoli ogni 100.000 abitanti, {nf1(V['v']['IT'] / V['med'])} volte "
+          "la mediana UE: furti e rapine si confrontano con cautela, perché dove si denuncia di più sembrano di più. "
+          f"A fine {A['y1']} le carceri italiane avevano {nf0(A['v']['IT'])} persone detenute ogni 100 posti ufficiali (mediana UE {nf0(A['med'])}), "
+          f"ma {nf0(P['v']['IT'])} detenuti ogni 100.000 abitanti, contro una mediana UE di {nf0(P['med'])}: mancano i posti. Dati Eurostat.")
+    en = (f"In {span} Italy had {fixed(H['v']['IT'], 2)} intentional homicides per 100,000 inhabitants a year, {low_en} "
+          f"(median of the {H['n']} EU countries {fixed(H['med'], 2)}): it is the crime that compares best across countries. "
+          f"In {V['y1']} the Italian police recorded {en0(V['v']['IT'])} vehicle thefts per 100,000 inhabitants, {en1(V['v']['IT'] / V['med'])} times "
+          "the EU median: thefts and robberies compare only with caution, because where people report more there seem to be more. "
+          f"At the end of {A['y1']} Italian prisons held {en0(A['v']['IT'])} people per 100 official places (EU median {en0(A['med'])}), "
+          f"but {en0(P['v']['IT'])} prisoners per 100,000 inhabitants, against an EU median of {en0(P['med'])}: what is missing is places. Eurostat data.")
+    return it, en
+
+
 def home_facts():
     """Le frasi della sintesi della home, in italiano e in inglese."""
     top, bottom = RANKED[:3], RANKED[-3:][::-1]
@@ -1143,6 +1176,10 @@ def summaries():
     for key, (fi, fe) in facts.items():
         put_summary(f"approfondimenti/{key}.html", [fi], False)
         put_summary(f"en/approfondimenti/{key}.html", [fe], True)
+    eu = europa_facts()
+    if eu:
+        put_summary("europa/index.html", [eu[0]], False)
+        put_summary("en/europa/index.html", [eu[1]], True)
     return facts
 
 
