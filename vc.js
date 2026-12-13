@@ -5826,6 +5826,9 @@
   // Lussemburgo per i furti) non schiaccia gli altri. I paesi senza dato e quelli fuori dal confronto sono grigi.
   function renderEuMap() {
     const k = euState.ind, D = EU.ind[k], M = EU_IND[k], last = D.last, vals = last.v, el = $("#eu-map");
+    // ridisegnata sotto il mouse (cambio di indicatore, ridimensionamento) non arriva nessun mouseleave: si riparte puliti
+    $("#eu-rank").classList.remove("has-hot");
+    hideTip();
     $("#eu-map-ctitle").textContent = `${EN ? M.en : M.it}, ${euSpan(last)}`;
     const nIn = Object.keys(vals).length, missing = EU.meta.ue.filter((g) => vals[g] == null).map(euName);
     $("#eu-map-sub").textContent = EN
@@ -5852,26 +5855,53 @@
         (r ? (EN ? `<br>${ordinal(r)} of ${last.n} EU countries, from the highest` : `<br>${r}° su ${last.n} paesi UE, dal più alto`) : `<br>${L("fuori dall’Unione: non entra nella mediana", "outside the EU: not in the median")}`) +
         (D.iccs && D.n && D.n[g] && D.win === 1 && D.n[g][D.years.indexOf(last.y1)] != null ? `<br>${nf0.format(D.n[g][D.years.indexOf(last.y1)])} ${L("casi registrati", "recorded cases")}` : "");
     };
-    const hot = (g, on) => {
-      svg.selectAll(".eu-c").filter((d) => d.id === g).classed("hot", on).each(function () { if (on) this.parentNode.appendChild(this); });
-      $("#eu-rank").querySelectorAll(`li[data-id="${g}"]`).forEach((li) => li.classList.toggle("hot", on));
-      if (!on) svg.select(".eu-c.it").raise();
+    // Il riquadro sopra la carta, corto: il paese, il suo numero in grande, l'unità, la posizione nell'Unione e
+    // l'Italia (o, per l'Italia, la mediana UE) per confronto. Jacopo, 13 dicembre 2026: «un dato semplice in hover».
+    // tip() resta, più lungo, per il title delle righe della classifica.
+    const tipS = (g) => {
+      const v = vals[g], head = `<b class="tt-n">${esc(euName(g))}</b>`;
+      if (v == null) return `${head}<span class="tt-x">${L("nessun dato", "no data")}</span>`;
+      const r = euUE(g) ? EU.meta.ue.filter((x) => vals[x] != null).sort((a, b) => vals[b] - vals[a]).indexOf(g) + 1 : null;
+      const pos = r == null ? L("fuori dall’Unione", "outside the EU")
+        : r === 1 ? L(`il più alto dei ${last.n} paesi UE`, `highest of the ${last.n} EU countries`)
+        : r === last.n ? L(`il più basso dei ${last.n} paesi UE`, `lowest of the ${last.n} EU countries`)
+        : EN ? `${ordinal(r)} highest of ${last.n} EU countries` : `${r}° più alto su ${last.n} paesi UE`;
+      const cmp = g === "IT" ? `${L("mediana UE", "EU median")} ${M.fmt(last.med)}` : vals.IT != null ? `${L("Italia", "Italy")} ${M.fmt(vals.IT)}` : "";
+      return `${head}<span class="tt-v">${M.fmt(v)}</span><span class="tt-u">${esc(euUnit(k))}</span><span class="tt-x">${pos}${cmp ? `<br>${cmp}` : ""}</span>`;
     };
+    // Il paese sotto il mouse non si sposta più in cima al disegno: riattaccarlo faceva ripartire l'ingresso del mouse
+    // a ogni movimento e il riquadro non compariva. Il contorno in evidenza è un tracciato a parte, sopra tutti, che
+    // non prende il mouse. Nella classifica accanto la riga si scurisce e le altre, tranne l'Italia, si spengono.
+    let hl = null, hlHalo = null;
+    const hot = (g, on) => {
+      svg.selectAll(".eu-c, .eu-dot").filter((d) => d && d.id === g).classed("hot", on);
+      const f = on ? feats.find((x) => x.id === g) : null;
+      hlHalo.attr("d", f ? path(f) : null);
+      hl.attr("d", f ? path(f) : null);
+      const ol = $("#eu-rank"), lis = ol.querySelectorAll(`li[data-id="${g}"]`);
+      ol.classList.toggle("has-hot", on && lis.length > 0);
+      lis.forEach((li) => li.classList.toggle("hot", on));
+    };
+    const enter = (ev, g) => { hot(g, true); showTip(tipS(g), ev); };
+    const leave = (g) => { hot(g, false); hideTip(); };
     const known = new Set(EU.paesi.map((p) => p.id));
     svg.append("g").selectAll("path").data(feats.filter((f) => !known.has(f.id))).join("path").attr("class", "eu-o").attr("d", path);
     svg.append("g").selectAll("path").data(feats.filter((f) => known.has(f.id))).join("path")
       .attr("class", (d) => `eu-c rv-fade${d.id === "IT" ? " it" : ""}`).style("--i", (_, i) => i).attr("d", path)
       .style("fill", (d) => (vals[d.id] == null ? "var(--land)" : col(vals[d.id])))
-      .on("mouseenter", (ev, d) => hot(d.id, true)).on("mousemove", (ev, d) => showTip(tip(d.id), ev)).on("mouseleave", (ev, d) => { hot(d.id, false); hideTip(); });
-    svg.select(".eu-c.it").raise();
+      .on("mouseenter", (ev, d) => enter(ev, d.id)).on("mousemove", (ev) => moveTip(ev)).on("mouseleave", (ev, d) => leave(d.id));
+    // selectAll, non select: select darebbe all'Italia il dato dell'svg (0) e il mouse sopra l'Italia non farebbe niente
+    svg.selectAll(".eu-c.it").raise();
+    hlHalo = svg.append("path").attr("class", "eu-hl-halo");
+    hl = svg.append("path").attr("class", "eu-hl");
     // Malta e Lussemburgo sono troppo piccoli per vedersi: un cerchio con il loro colore
     ["MT", "LU"].forEach((g) => {
       const f = feats.find((x) => x.id === g);
       if (!f) return;
       const [cx, cy] = path.centroid(f);
-      svg.append("circle").attr("class", "eu-dot").attr("cx", cx).attr("cy", cy).attr("r", w < 480 ? 3.5 : 4.5)
+      svg.append("circle").datum({ id: g }).attr("class", "eu-dot").attr("cx", cx).attr("cy", cy).attr("r", w < 480 ? 3.5 : 4.5)
         .style("fill", vals[g] == null ? "var(--land)" : col(vals[g]))
-        .on("mouseenter", () => hot(g, true)).on("mousemove", (ev) => showTip(tip(g), ev)).on("mouseleave", () => { hot(g, false); hideTip(); });
+        .on("mouseenter", (ev) => enter(ev, g)).on("mousemove", (ev) => moveTip(ev)).on("mouseleave", () => leave(g));
     });
     const it = feats.find((x) => x.id === "IT");
     if (it) {
