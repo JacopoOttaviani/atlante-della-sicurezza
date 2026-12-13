@@ -1785,13 +1785,14 @@ details.dd-notes .method { padding: 10px 0 6px; }
   .dd-cards.four .dd-card[data-dd]::before { aspect-ratio: 5 / 2; }
 }
 /* sette schede su tre colonne (home e indice): l'ultima, sola nella sua riga, prende tutta la riga, con la foto a sinistra.
-   Con undici (dal 10 dicembre 2026, i coltelli) nell'ultima riga ne restano due: prendono una riga ciascuna, allo stesso
-   modo, invece di lasciare vuota la terza colonna (3 + 3 + 3 + 1 + 1) */
+   Con undici (dal 10 dicembre 2026, i coltelli) nell'ultima riga ne restano due, Bombe a Roma e Coltelli: dal 13 dicembre
+   2026 stanno una accanto all'altra, grandi come le altre schede, e la terza colonna resta vuota (3 + 3 + 3 + 2). Jacopo:
+   «uno di fianco all'altro nella dimensione della griglia dei quadrati». Prima prendevano una riga ciascuna. */
 @media (min-width: 921px) {
-  .dd-cards:not(.two):not(.four) > .dd-card:is(:last-child:nth-child(3n + 1), :last-child:nth-child(3n + 2), :nth-last-child(2):nth-child(3n + 1)) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 24px; row-gap: 8px; align-content: start; }
-  .dd-cards:not(.two):not(.four) > .dd-card:is(:last-child:nth-child(3n + 1), :last-child:nth-child(3n + 2), :nth-last-child(2):nth-child(3n + 1)) > * { grid-column: 2; }
-  .dd-cards:not(.two):not(.four) > .dd-card:is(:last-child:nth-child(3n + 1), :last-child:nth-child(3n + 2), :nth-last-child(2):nth-child(3n + 1)) > .dd-fase { grid-column: auto; } /* sulla foto, a sinistra */
-  .dd-cards:not(.two):not(.four) > .dd-card:is(:last-child:nth-child(3n + 1), :last-child:nth-child(3n + 2), :nth-last-child(2):nth-child(3n + 1))::before { grid-column: 1; grid-row: 1 / span 6; margin: -18px 0 -16px -20px; aspect-ratio: auto; min-height: 100%; border-radius: 1px 0 0 1px; }
+  .dd-cards:not(.two):not(.four) > .dd-card:last-child:nth-child(3n + 1) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 24px; row-gap: 8px; align-content: start; }
+  .dd-cards:not(.two):not(.four) > .dd-card:last-child:nth-child(3n + 1) > * { grid-column: 2; }
+  .dd-cards:not(.two):not(.four) > .dd-card:last-child:nth-child(3n + 1) > .dd-fase { grid-column: auto; } /* sulla foto, a sinistra */
+  .dd-cards:not(.two):not(.four) > .dd-card:last-child:nth-child(3n + 1)::before { grid-column: 1; grid-row: 1 / span 6; margin: -18px 0 -16px -20px; aspect-ratio: auto; min-height: 100%; border-radius: 1px 0 0 1px; }
 }
 @media (max-width: 920px) and (min-width: 561px) {
   .dd-card[data-dd]::before { aspect-ratio: 3 / 1; }
@@ -1802,7 +1803,7 @@ details.dd-notes .method { padding: 10px 0 6px; }
 /* In fondo a ogni approfondimento le schede degli altri: tre per riga, o due sotto i 920px, dove l'ultima, sola nella
    sua riga, la prende tutta. Con otto schede erano quattro per riga; dal 29 novembre 2026 erano dieci approfondimenti
    (3 + 3 + 3), e quattro colonne lascerebbero una scheda sola (4 + 4 + 1); dal 10 dicembre 2026 sono undici, e le altre
-   dieci fanno 3 + 3 + 3 + 1, con l'ultima larga come nella home. */
+   dieci fanno 3 + 3 + 3 + 1, con l'ultima larga, sola nella sua riga. */
 @media (min-width: 561px) and (max-width: 920px) {
   .dd-more .dd-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .dd-more .dd-cards > .dd-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
