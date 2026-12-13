@@ -57,8 +57,8 @@
   .cta .web:hover, .cta .web:focus-visible { background: var(--bg); }
   /* I due loghi in grande: l'Italia dei punti dell'atlante accanto al progetto, la moka di jacopoottaviani.com accanto all'autore.
      Sul desktop stanno in una colonna a destra, alla stessa larghezza: l'Italia a metà dei paragrafi, la moka all'altezza
-     del nome; sotto i 920px l'Italia sale sopra il titolo e la moka resta accanto al nome, più piccola. Si animano quando
-     arrivano sullo schermo (lo script dopo #autore). */
+     del nome; sotto i 920px l'Italia sale sopra il titolo e la moka resta accanto al nome, più piccola. L'Italia si disegna
+     quando arriva sullo schermo (lo script dopo #autore); la moka gira da sé (moka-loader.js). */
   .marked > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(32px, 5vw, 72px); }
   .marked > .wrap > * { grid-column: 1; }
   .marked > .wrap > header > :last-child { margin-bottom: 0; }  /* nella griglia il margine del titolo non si fonde più con quello dell'intestazione */
@@ -94,28 +94,15 @@
     .mark.atlas .w3 { animation: wm-word 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) 4.05s backwards paused; }
     .mark.atlas.go * { animation-play-state: running; }
   }
-  /* la moka costruita con le forme del Bauhaus, nell'oro dell'atlante: coperchio e pomolo si aprono sul cardine vicino
-     al manico e tre sbuffi di vapore escono dal davanti, come nella barra di jacopoottaviani.com.
-     Con .go (quando arriva sullo schermo) sbuffa due volte e si richiude; al passaggio del mouse finché il mouse resta. */
-  .mark.moka svg { width: auto; height: 10em; color: var(--ink); }
-  .mark.moka .cap { transform-box: fill-box; transform-origin: 100% 100%; transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .mark.moka .steam circle { fill: currentColor; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
-  .mark.moka.go .cap { transform: rotate(24deg); }
-  .mark.moka.go .steam circle { animation: moka-steam 1.8s ease-out 0.3s 2; }
-  .mark.moka.go .steam circle:nth-child(2) { animation-delay: 0.9s; }
-  .mark.moka.go .steam circle:nth-child(3) { animation-delay: 1.5s; }
-  /* solo con un mouse: sul telefono un tocco lascerebbe il coperchio aperto e il vapore acceso fino al tocco successivo */
-  @media (hover: hover) {
-    .mark.moka:hover .cap { transform: rotate(24deg); }
-    .mark.moka:hover .steam circle { animation: moka-steam 1.8s ease-out 0.3s infinite; }
-    .mark.moka:hover .steam circle:nth-child(2) { animation-delay: 0.9s; }
-    .mark.moka:hover .steam circle:nth-child(3) { animation-delay: 1.5s; }
-  }
-  @keyframes moka-steam { 0% { opacity: 0; transform: translate(0, 0) scale(0.5); } 30% { opacity: 0.55; } 100% { opacity: 0; transform: translate(-12px, -9px) scale(1.15); } }
-  @media (prefers-reduced-motion: reduce) {
-    .mark.moka .cap { transition: none; }
-    .mark.moka:hover .steam circle { animation: none; opacity: 0.4; transform: translateY(-7px); }
-  }
+  /* la moka che gira, la stessa di jacopoottaviani.com e dell'About di buildmap.org (moka-loader.js, copiato dal suo sito):
+     uno schizzo a matita che ruota su sé stesso mentre un acquerello sale dal fondo, tiene e si asciuga, in sette secondi.
+     La dipinge lo script su una tela quadrata, nell'oro dell'atlante: legge --moka-pigment, che segue --gold anche nel tema
+     scuro, e data-moka-ground="auto" lo fa dipingere per il fondo scuro quando il tema è scuro. Si ferma quando esce dallo
+     schermo; con «riduci movimento» è un fotogramma fermo, la moka piena di colore. Ha preso il posto, il 13 dicembre 2026,
+     della moka d'oro con le forme del Bauhaus che sbuffava (Jacopo: «metti la moka rotante che abbiamo usato ieri»). */
+  .mark.moka canvas { display: block; width: 15em; height: auto; aspect-ratio: 1 / 1; --moka-pigment: var(--gold); }
+  /* senza JavaScript la tela resterebbe un quadrato vuoto: la moka non c'è, e il testo prende tutta la riga */
+  @media (scripting: none) { #autore > .wrap > .mark.moka { display: none; } }
   @media (max-width: 920px) {
     #progetto > .wrap > header { display: block; }
     .mark.atlas { width: auto; align-items: flex-start; margin-bottom: 24px; }
@@ -126,7 +113,7 @@
     #autore > .wrap { grid-template-columns: auto 1fr; }
     #autore > .wrap > .mark { grid-row: 1; width: auto; justify-self: start; }
     #autore > .wrap > .bio, #autore > .wrap > .cta { grid-column: 1 / -1; }
-    .mark.moka svg { height: 5.5em; }
+    .mark.moka canvas { width: 8em; }
   }
 </style>
 <!-- Dati strutturati (schema.org) per i motori di ricerca e gli assistenti AI. -->
@@ -270,7 +257,7 @@
 
   <section class="block about marked" id="autore" aria-labelledby="author-title">
     <div class="wrap">
-      <div class="mark moka" aria-hidden="true"><svg viewBox="8.5 2.5 47 58"><g class="steam"><circle cx="23" cy="16.2" r="2.2"/><circle cx="27" cy="16.2" r="1.8"/><circle cx="31" cy="16.2" r="1.4"/></g><path class="cap" fill="var(--gold)" d="M29.4 6.3a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0ZM19.7 11.9 L45.7 11.9 L45.7 15 L19.7 15Z"/><path fill="var(--gold)" d="M18.7 17.4 L46.7 17.4 L43.7 31.4 L21.7 31.4ZM9.3 17.4 L16.3 17.4 L17.6 24ZM49.05 17.9 A7.16 7.16 0 0 1 46.05 31.9ZM21.7 33.8 L43.7 33.8 L47.2 60 L18.2 60Z"/></svg></div>
+      <div class="mark moka" aria-hidden="true" data-moka-ground="auto"><canvas data-moka aria-hidden="true"></canvas></div>
       <header>
         <div class="kicker">Sull’autore</div>
         <h2 id="author-title">Jacopo Ottaviani</h2>
@@ -294,22 +281,20 @@
     </div>
   </section>
 
-  <!-- I due loghi grandi si animano una volta, quando arrivano sullo schermo: l'Italia dei punti si disegna, la moka sbuffa e si
-       richiude dopo 5,1 secondi (l'ultimo sbuffo). Sta qui e non in fondo perché l'Italia aspetta invisibile finché
-       questo non gira, e in fondo dovrebbe aspettare d3. Con «riduci movimento» restano fermi. -->
+  <!-- L'Italia dei punti si disegna una volta, quando arriva sullo schermo. Sta qui e non in fondo perché aspetta invisibile
+       finché questo non gira, e in fondo dovrebbe aspettare d3. Con «riduci movimento» resta ferma. La moka accanto
+       all'autore la dipinge e la fa girare moka-loader.js, che si ferma da sé quando la moka esce dallo schermo. -->
   <script>
     (() => {
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      document.querySelectorAll(".mark").forEach((m) => {
-        const go = () => {
-          m.classList.add("go");
-          if (m.classList.contains("moka")) setTimeout(() => m.classList.remove("go"), 5100);
-        };
-        if (!("IntersectionObserver" in window)) { if (m.classList.contains("atlas")) go(); return; }
+      document.querySelectorAll(".mark.atlas").forEach((m) => {
+        const go = () => m.classList.add("go");
+        if (!("IntersectionObserver" in window)) { go(); return; }
         new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); go(); } }, { threshold: 0.6 }).observe(m);
       });
     })();
   </script>
+  <script src="../moka-loader.js" defer></script>
 
   <!-- Domande frequenti: una riga per domanda, la risposta si apre al tocco. Le scrive vc.js (renderBrief). -->
   <section class="block" id="domande" aria-labelledby="faq-title">
