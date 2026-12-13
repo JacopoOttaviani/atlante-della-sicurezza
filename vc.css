@@ -87,7 +87,7 @@ button, select, input { font: inherit; color: inherit; }
 
 /* ---------------------------------------------------------------- testata */
 /* Una sola barra, incollata in alto a ogni larghezza: il nome a sinistra, le sezioni della pagina
-   in mezzo, a destra i due pulsanti dell'autore (caffè su Ko-fi, LinkedIn) come nel piè di pagina e la lente
+   in mezzo, a destra il simbolo di LinkedIn (il caffè su Ko-fi sta nel piè di pagina), la lingua e la lente
    per cercare un comune. Non ci sono altre barre: i comandi (reato, anno) stanno dentro le sezioni che cambiano.
    L'altezza è fissa e dichiarata qui, così le ancore delle sezioni sanno di quanto scostarsi. */
 :root { --bar-h: 52px; }
@@ -160,19 +160,17 @@ button, select, input { font: inherit; color: inherit; }
 .menu a:hover { color: var(--ink); border-bottom-color: var(--rule); }
 .menu a[aria-current] { color: var(--ink); border-bottom-color: var(--gold); }
 .cta.bar-cta { flex: none; align-self: center; margin-left: auto; flex-wrap: nowrap; }
-/* LinkedIn nella barra: al passaggio diventa blu LinkedIn, senza altri effetti.
-   Il selettore porta .cta.bar-cta perché la regola .cta .li:hover del piè di pagina viene dopo e altrimenti vincerebbe. */
-.cta.bar-cta .li { transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
-.cta.bar-cta .li:hover, .cta.bar-cta .li:focus-visible {
-  background: #0a66c2; border-color: #0a66c2; color: #fff;
-}
-.cta.bar-cta .li:active { background: #004182; border-color: #004182; }
-/* Sotto i 1200px i due pulsanti tengono solo l'icona; sotto i 1024px del nome resta il simbolo;
-   sotto i 920px le voci si stringono un po', così ci stanno anche sul telefono in orizzontale. */
-@media (max-width: 1199px) {
-  .bar-cta a { width: 32px; padding: 0; justify-content: center; }
-  .bar-cta a span { display: none; }
-}
+/* Nella barra c'è solo LinkedIn, ridotto al simbolo: niente riquadro né scritta, nel colore delle voci, e al passaggio
+   diventa blu LinkedIn (sul film l'azzurro che LinkedIn usa sul fondo scuro). Il caffè su Ko-fi sta solo nel piè di
+   pagina: Jacopo ha chiesto di sfoltire la barra il 13 dicembre 2026. Il selettore porta .cta.bar-cta perché le regole
+   .cta a e .cta .li:hover del piè di pagina vengono dopo e altrimenti vincerebbero. */
+.cta.bar-cta .li { width: 32px; padding: 0; justify-content: center; background: none; border: 0; color: var(--ink-2); transition: color 0.2s; }
+.cta.bar-cta .li svg { width: 18px; height: 18px; }
+.cta.bar-cta .li:hover, .cta.bar-cta .li:focus-visible { background: none; color: #0a66c2; }
+.masthead.on-film:not(.searching):not(.menu-open) .cta.bar-cta .li:hover,
+.masthead.on-film:not(.searching):not(.menu-open) .cta.bar-cta .li:focus-visible { color: #71b7fb; }
+/* Sotto i 1024px del nome resta il simbolo; sotto i 920px le voci si stringono un po', così ci stanno anche sul
+   telefono in orizzontale. */
 @media (max-width: 1023px) {
   .wordmark .w1, .wordmark .w2, .wordmark .w3 { display: none; }
   .wordmark svg { margin-right: 0; }
@@ -865,7 +863,7 @@ td.num.ns { color: var(--muted); }
 footer.colophon { border-top: 1px solid var(--rule); padding-block: 22px 40px; font-size: var(--step--1); color: var(--muted); }
 footer.colophon .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
 /* credito dell'autore con i due pulsanti (caffè su Ko-fi, LinkedIn), come negli altri progetti;
-   gli stessi pulsanti stanno anche in testata (.bar-cta) */
+   in testata (.bar-cta) resta solo il simbolo di LinkedIn */
 footer.colophon .credit { display: flex; flex-direction: column; gap: 10px; }
 footer.colophon .made { margin: 0; font-size: var(--step-0); color: var(--ink-2); }
 footer.colophon .made a { color: var(--ink); font-weight: 700; text-decoration-color: var(--rule); }
@@ -1182,9 +1180,9 @@ dialog.cityd::backdrop { background: rgba(10, 12, 11, 0.5); }
   .national .chart, .hero-car .car-strip { flex: 0 0 auto; height: clamp(240px, 40vw, 360px); min-height: 0; }
 }
 /* La lente, in fondo alla barra a ogni larghezza: toccata, il campo per cercare un comune prende il posto delle voci
-   e dei pulsanti dell'autore (.searching). Sotto i 720px le voci stanno nel menu a tre linee (.bar-burger, più giù).
+   e del simbolo di LinkedIn (.searching). Sotto i 720px le voci stanno nel menu a tre linee (.bar-burger, più giù).
    #section-select, il menu a tendina che c'era prima sul telefono, resta nascosto per i prototipi *-options.html. */
-/* la lente sta accanto ai pulsanti dell'autore, alla loro distanza (8px), così tutte le voci restano in vista sul desktop */
+/* la lente sta accanto al simbolo di LinkedIn, a 8px, così tutte le voci restano in vista sul desktop */
 .bar-tools { display: flex; flex: none; align-items: center; gap: 6px; margin-left: -10px; }
 #section-select, .bar-tools > .control-search { display: none; }
 .bar-find { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--rule); border-radius: 3px; background: var(--surface); color: var(--ink); cursor: pointer; }
