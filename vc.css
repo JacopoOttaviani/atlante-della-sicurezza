@@ -1861,6 +1861,38 @@ details.dd-notes .method { padding: 10px 0 6px; }
 .eu-key b { font-weight: 700; color: var(--ink); }
 .eu-strip svg, .eu-scatter svg { display: block; max-width: 100%; }
 .eu-sm { --sm-min: 200px; }
+/* il terrorismo (#terrorismo, vc.js renderEuTer): un punto per attentato sulla carta e barre per paese lunghe quanto il
+   totale, divise per tipo. Qui i colori dicono il tipo di terrorismo, quindi il blu non c'è: l'Italia ha il bordo nero
+   e il nome in grassetto. I paesi fuori dall'Unione, che non sono nei rapporti di Europol, restano nel grigio chiaro di .eu-o. */
+:is(.ter-map, .sbar, .sbar-key) .t-jih { fill: var(--ink); background: var(--ink); }
+:is(.ter-map, .sbar, .sbar-key) .t-des { fill: var(--gold); background: var(--gold); }
+:is(.ter-map, .sbar, .sbar-key) .t-sin { fill: var(--rise); background: var(--rise); }
+:is(.ter-map, .sbar, .sbar-key) .t-sep { fill: var(--muted); background: var(--muted); }
+:is(.ter-map, .sbar, .sbar-key) .t-alt { fill: var(--mid); background: var(--mid); }
+.ter-key { margin-top: 2px; }
+.ter-key .k-ter-out { background: color-mix(in srgb, var(--land) 50%, transparent); box-shadow: inset 0 0 0 1px var(--rule); }
+.ter-map .ter-c { fill: color-mix(in srgb, var(--mid) 42%, var(--land)); }
+.ter-map .ter-itl { fill: none; stroke: var(--ink); stroke-width: 1.4px; stroke-linejoin: round; pointer-events: none; }
+.ter-map .ter-d { stroke: var(--surface); stroke-width: 0.5px; pointer-events: none; }
+/* i due grigi (separatista, altro) sul grigio dei paesi: un bordo scuro li fa vedere, anche nel tema scuro */
+.ter-map :is(.ter-d.t-sep, .ter-d.t-alt) { stroke: var(--ink-2); stroke-width: 0.8px; }
+.ter-map .ter-hit { fill: transparent; cursor: default; }
+.ter-map .ter-cl.hot .ter-hit { stroke: var(--ink); stroke-width: 1px; }
+.ter-map .ter-lead { stroke: var(--ink-2); stroke-width: 0.75px; }
+.ter-map .ter-l { pointer-events: none; }
+.ter-bars { list-style: none; margin: 0 0 12px; padding: 0; }
+.ter-bars li { display: grid; grid-template-columns: minmax(96px, 9.5em) minmax(0, 1fr) 2.6em; gap: 10px; align-items: center; padding-block: 3px; border-bottom: 1px solid var(--grid); --stag: 40ms; break-inside: avoid; }
+.ter-bars .name { font-size: var(--step--1); font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ter-bars li.strong .name, .ter-bars li.strong .val { font-weight: 750; color: var(--ink); }
+.ter-bars .tb { display: block; min-width: 0; }
+.ter-bars .sbar { height: 13px; border-radius: 2px; min-width: 3px; }
+.ter-bars .val { text-align: right; font-size: var(--step--1); color: var(--muted); font-variant-numeric: tabular-nums; }
+.ter-bars li.hot { background: var(--hi, var(--surface)); box-shadow: 0 0 0 4px var(--hi, var(--surface)); border-radius: 3px; }
+.ter-bars.ter-cols { columns: 2; column-gap: 44px; }
+.ter-arrests { margin-top: 36px; }
+@media (max-width: 920px) {
+  .ter-bars.ter-cols { columns: 1; }
+}
 @media (max-width: 920px) {
   .eu-mapgrid .eu-rank ol { columns: 1; }
 }

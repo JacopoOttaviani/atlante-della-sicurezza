@@ -5789,6 +5789,7 @@
     renderEuHom();
     renderEuFurti();
     renderEuStrip();
+    renderEuTer();
     renderEuCarceri();
     renderEuZona();
     if (EUR && EURT[eurState.lvl]) renderEuReg(); else euRegLazy();
@@ -6022,6 +6023,180 @@
     $("#eu-strip-note").textContent = EN
       ? `An example: in ${y} the Italian police recorded ${euRate(A ? Dg.v.IT[i] : 0)} serious assaults per 100,000 inhabitants${fr ? `, the French police ${euRate(fr)}` : ""}. In Sweden a crime is recorded as soon as it is reported, and each episode counts on its own even when the violence is repeated against the same person: that is one reason why Sweden records ${sRank === 1 ? "more sexual violence than any other EU country" : "more sexual violence than almost every other EU country"}.`
       : `Un esempio: nel ${y} la polizia italiana ha registrato ${euRate(A ? Dg.v.IT[i] : 0)} aggressioni gravi ogni 100.000 abitanti${fr ? `, quella francese ${euRate(fr)}` : ""}. In Svezia un reato si registra appena viene denunciato e ogni episodio conta da solo, anche quando le violenze si ripetono sulla stessa persona: anche per questo il paese registra ${sRank === 1 ? "più violenze sessuali di ogni altro paese dell’Unione" : "più violenze sessuali di quasi tutti gli altri paesi dell’Unione"}.`;
+  }
+
+  // ------------------------------------------------------------------ il terrorismo (europa/, sezione #terrorismo)
+  // EU.terrorismo (scripts/build_europa_tesat.py, dalle tabelle di Europol copiate a mano in scripts/tesat_tabelle.json):
+  // gli attentati (riusciti, falliti o sventati) e le persone arrestate che ogni paese dell'Unione segnala a Europol, per
+  // tipo e per anno. Niente tassi né mediane: sono pochi casi, e ogni paese chiama terrorismo quello che dice la sua legge.
+  // Sulla carta ogni punto è un attentato e il colore dice il tipo, quindi qui l'Italia non è blu: ha il bordo nero.
+  // Norvegia, Svizzera e Islanda non sono nei rapporti di Europol, e sono grigie come i paesi fuori dall'Unione.
+  const TER_TIPI = [
+    { cls: "t-jih", it: ["jihadista", "jihadisti"], en: "jihadist" },
+    { cls: "t-des", it: ["di destra", "di destra"], en: "right-wing" },
+    { cls: "t-sin", it: ["anarchico o di sinistra", "anarchici o di sinistra"], en: "left-wing or anarchist" },
+    { cls: "t-sep", it: ["separatista", "separatisti"], en: "separatist" },
+    { cls: "t-alt", it: ["altro o non specificato", "altri o non specificati"], en: "other or not specified" },
+  ];
+  // la stessa finestra della carta di #carta (renderEuMap): dall'Islanda a Cipro, dal Portogallo a Capo Nord
+  const TER_FRAME = { type: "MultiPoint", coordinates: [[-24.5, 63.3], [-24.5, 66.6], [-9.6, 36.9], [-9.3, 43.2], [14.3, 35.8], [34.6, 34.6], [34.6, 35.7], [31.5, 70.5], [26, 71.2], [8, 63]] };
+  const terTipo = (i, n) => (EN ? TER_TIPI[i].en : TER_TIPI[i].it[n === 1 ? 0 : 1]);
+  const terSum = (rows) => rows.reduce((a, r) => a.map((v, i) => v + r[i]));
+  // «47 separatisti, 29 jihadisti e 5 di destra»: solo i tipi con almeno un caso, dal più numeroso
+  const terMix = (p) => {
+    const xs = p.map((n, i) => ({ n, i })).filter((d) => d.n).sort((a, b) => b.n - a.n || a.i - b.i).map((d) => `${nf0.format(d.n)} ${terTipo(d.i, d.n)}`);
+    return EN ? andList(xs) : eList(xs);
+  };
+  const terKey = () => TER_TIPI.map((t, i) => `<li><i class="${t.cls}"></i>${esc(terTipo(i, 1))}</li>`).join("");
+
+  // Barre per paese lunghe quanto il totale, divise per tipo: rows = [{ id, name, parts, strong, tip }]
+  function terBars(ol, rows, max, hot) {
+    ol.innerHTML = rows.map((r, j) => {
+      const tot = d3.sum(r.parts);
+      return `<li data-id="${r.id}"${r.strong ? ' class="strong"' : ""}><span class="name">${esc(r.name)}</span>` +
+        `<span class="tb"><span class="sbar rv-grow" style="--i:${j};width:${(100 * tot) / max}%">${r.parts.map((n, i) => (n ? `<i class="${TER_TIPI[i].cls}" style="flex:${n} 0 0"></i>` : "")).join("")}</span></span>` +
+        `<span class="val">${nf0.format(tot)}</span></li>`;
+    }).join("");
+    ol.querySelectorAll("li").forEach((li, j) => {
+      li.addEventListener("mousemove", (ev) => showTip(rows[j].tip, ev));
+      li.addEventListener("mouseenter", () => hot && hot(rows[j].id, true));
+      li.addEventListener("mouseleave", () => { hideTip(); if (hot) hot(rows[j].id, false); });
+    });
+    reveal(ol, ol.querySelectorAll("li"));
+  }
+
+  function renderEuTer() {
+    const T = EU.terrorismo;
+    if (!T || !has("eu-ter-map")) return;
+    const Y = T.anni, y1 = Y[Y.length - 1], span = `${Y[0]}–${y1}`, zero = TER_TIPI.map(() => 0);
+    const A = {}, R = {};
+    Object.entries(T.attentati).forEach(([g, rs]) => { A[g] = terSum(rs); });
+    Object.entries(T.arresti).forEach(([g, rs]) => { R[g] = terSum(rs); });
+    const ue = terSum(Object.values(A)), it = A.IT || zero, nIt = d3.sum(it), nUe = d3.sum(ue);
+    const iJ = 0, iS = 2, itY = Y.map((_, k) => (T.attentati.IT ? d3.sum(T.attentati.IT[k]) : 0));
+    const fr = T.correzioni.find((c) => c.paese === "FR");
+    const N = (n, s, p) => `${nf0.format(n)} ${n === 1 ? s : p}`;
+
+    $("#eu-ter-dek").textContent = EN
+      ? `From ${Y[0]} to ${y1} Italy reported ${nIt} terrorist attacks to Europol, counting completed, failed and foiled ones: ${it[iS]} of them left-wing or anarchist, out of ${ue[iS]} in the whole EU${it[iJ] ? `, and ${it[iJ]} jihadist` : `, and none jihadist, against ${ue[iJ]} in the EU`}. But each country calls terrorism what its own law says, and in its 2023 report Europol wrote that the year-to-year changes in the number of left-wing attacks are at least partly down to how countries label them. In 2025, as in previous years, left-wing and anarchist attacks caused no victims: they mostly targeted buildings and vehicles.`
+      : `Dal ${Y[0]} al ${y1} l’Italia ha segnalato a Europol ${nIt} attentati terroristici, tra riusciti, falliti e sventati: ${it[iS]} anarchici o di sinistra, su ${ue[iS]} in tutta l’Unione${it[iJ] ? `, e ${it[iJ]} jihadisti` : `, e nessuno jihadista, mentre nell’Unione quelli jihadisti sono stati ${ue[iJ]}`}. Ogni paese, però, chiama terrorismo quello che dice la sua legge, e nel rapporto del 2023 Europol ha scritto che le variazioni da un anno all’altro nel numero di attentati di sinistra dipendono almeno in parte da come i paesi li classificano. Nel 2025, come negli anni precedenti, gli attentati anarchici e di sinistra non hanno fatto vittime: colpivano soprattutto edifici e veicoli.`;
+
+    // il tooltip di un paese: attentati per tipo, per anno, per esito, e le persone arrestate
+    const tip = (g) => {
+      const p = A[g], n = p ? d3.sum(p) : 0, ra = R[g] ? d3.sum(R[g]) : 0;
+      const arr = ra ? `<br>${L("Persone arrestate per terrorismo", "People arrested for terrorism")}: ${nf0.format(ra)}` : "";
+      if (!n) return `<b>${esc(euName(g))}</b> · ${span}<br>${L("Nessun attentato segnalato a Europol", "No attacks reported to Europol")}${arr}`;
+      const o = terSum(T.esito[g]);
+      const out = [[o[0], L("riuscito", "completed"), L("riusciti", "completed")], [o[1], L("fallito", "failed"), L("falliti", "failed")], [o[2], L("sventato", "foiled"), L("sventati", "foiled")]]
+        .filter((d) => d[0]).map((d) => N(...d)).join(", ");
+      const c = T.correzioni.find((x) => x.paese === g);
+      return `<b>${esc(euName(g))}</b> · ${span}<br>${N(n, L("attentato", "attack"), L("attentati", "attacks"))}: ${terMix(p)}` +
+        `<br>${T.attentati[g].map((rw, k) => `${Y[k]}: ${nf0.format(d3.sum(rw))}`).join(" · ")}<br>${out}` +
+        (c ? `<br>${EN ? `For ${c.anno} Europol counts ${c.totale_stampato}: ${c.stampato - c.usato} separatist attacks were from 2021 and 2022.` : `Nel ${c.anno} Europol ne conta ${c.totale_stampato}: ${c.stampato - c.usato} attentati separatisti erano del 2021 e del 2022.`}` : "") + arr;
+    };
+
+    // la carta: un punto per attentato, raccolti attorno al centro della parte più grande del paese (la Francia senza la
+    // Guyana, l'Italia senza le isole) e spostati il minimo perché i gruppi vicini non si coprano
+    const el = $("#eu-ter-map");
+    $("#eu-ter-ctitle").textContent = L(`Gli attentati segnalati a Europol, ${span}`, `Attacks reported to Europol, ${span}`);
+    $("#eu-ter-sub").textContent = L(
+      "Ogni punto è un attentato, riuscito, fallito o sventato, nel paese che lo ha segnalato; il colore dice il tipo di terrorismo. L’Italia ha il bordo nero.",
+      "Each dot is an attack, completed, failed or foiled, in the country that reported it; the colour gives the type of terrorism. Italy has a black outline.");
+    $("#eu-ter-key").innerHTML = terKey() + `<li><i class="k-ter-out"></i>${L("fuori dall’Unione: non nei rapporti di Europol", "outside the EU: not in Europol’s reports")}</li>`;
+    const w = Math.max(280, el.clientWidth), h = Math.round(Math.min(w * (w < 480 ? 1.08 : 0.95), 640));
+    const proj = d3.geoAzimuthalEqualArea().rotate([-10, -52]).fitExtent([[8, 8], [w - 8, h - 8]], TER_FRAME).clipExtent([[0, 0], [w, h]]);
+    const path = d3.geoPath(proj);
+    const svg = d3.select(el).selectAll("svg").data([0]).join("svg").attr("viewBox", `0 0 ${w} ${h}`).attr("width", w).attr("height", h)
+      .attr("role", "img").attr("aria-label", EN
+        ? `Map of Europe: terrorist attacks reported to Europol, ${span}, one dot per attack; ${nUe} in the EU, ${nIt} in Italy, ${it[iS]} of them left-wing or anarchist`
+        : `Carta d’Europa: attentati terroristici segnalati a Europol, ${span}, un punto per attentato; ${nUe} nell’Unione, ${nIt} in Italia, di cui ${it[iS]} anarchici o di sinistra`);
+    svg.selectAll("*").remove();
+    const feats = topojson.feature(EUTOPO, EUTOPO.objects.paesi).features;
+    const ueSet = new Set(EU.meta.ue);
+    svg.append("g").selectAll("path").data(feats.filter((f) => !ueSet.has(f.id))).join("path").attr("class", "eu-o").attr("d", path);
+    svg.append("g").selectAll("path").data(feats.filter((f) => ueSet.has(f.id))).join("path")
+      .attr("class", "eu-c ter-c").attr("d", path)
+      .on("mouseenter", (ev, d) => hot(d.id, true)).on("mousemove", (ev, d) => showTip(tip(d.id), ev)).on("mouseleave", (ev, d) => { hot(d.id, false); hideTip(); });
+    // il bordo nero dell'Italia solo attorno alle terre più grandi: le isole minori, con il bordo, sembrerebbero punti neri
+    const fIt = feats.find((f) => f.id === "IT");
+    if (fIt) {
+      const parts = (fIt.geometry.type === "MultiPolygon" ? fIt.geometry.coordinates : [fIt.geometry.coordinates]).map((c) => ({ type: "Polygon", coordinates: c }));
+      svg.append("path").attr("class", "ter-itl").attr("d", path({ type: "MultiPolygon", coordinates: parts.filter((q) => path.area(q) > 40).map((q) => q.coordinates) }));
+    }
+    const main = (f) => {
+      if (f.geometry.type !== "MultiPolygon") return path.centroid(f);
+      const polys = f.geometry.coordinates.map((c) => ({ type: "Polygon", coordinates: c }));
+      return path.centroid(polys.reduce((a, b) => (path.area(b) > path.area(a) ? b : a)));
+    };
+    const r = w < 480 ? 2.3 : w < 760 ? 2.9 : 3.4;
+    const cl = Object.keys(A).filter((g) => d3.sum(A[g]) && feats.some((f) => f.id === g)).map((g) => {
+      const dots = A[g].flatMap((n, t) => d3.range(n).map(() => ({ t, r: r + 0.7 })));
+      d3.packSiblings(dots);
+      const [x, y] = main(feats.find((f) => f.id === g));
+      return { g, dots, R: d3.packEnclose(dots).r, x, y, x0: x, y0: y };
+    });
+    const sim = d3.forceSimulation(cl).force("x", d3.forceX((d) => d.x0).strength(0.35)).force("y", d3.forceY((d) => d.y0).strength(0.35))
+      .force("c", d3.forceCollide((d) => d.R + 1.5).strength(1)).stop();
+    for (let i = 0; i < 200; i++) sim.tick();
+    const gD = svg.append("g");
+    cl.forEach((c, j) => {
+      if (Math.hypot(c.x - c.x0, c.y - c.y0) > Math.max(4, c.R * 0.6)) {
+        gD.append("line").attr("class", "ter-lead").attr("x1", c.x0).attr("y1", c.y0).attr("x2", c.x).attr("y2", c.y);
+      }
+      const g = gD.append("g").attr("class", `ter-cl${c.g === "IT" ? " it" : ""}`).attr("data-g", c.g).attr("transform", `translate(${c.x},${c.y})`);
+      g.selectAll("circle.ter-d").data(c.dots).join("circle").attr("class", (d) => `ter-d rv-pop ${TER_TIPI[d.t].cls}`).style("--i", j)
+        .attr("cx", (d) => d.x).attr("cy", (d) => d.y).attr("r", r);
+      g.append("circle").attr("class", "ter-hit").attr("r", c.R + 3)
+        .on("mouseenter", () => hot(c.g, true)).on("mousemove", (ev) => showTip(tip(c.g), ev)).on("mouseleave", () => { hot(c.g, false); hideTip(); });
+    });
+    // i nomi dei due paesi con più punti: l'Italia a destra del suo gruppo, la Francia a sinistra, sul mare
+    cl.filter((c) => c.g === "IT" || c.g === "FR").forEach((c) => {
+      const left = c.g === "FR";
+      svg.append("text").attr("class", `${c.g === "IT" ? "lbl-strong" : "lbl"} halo ter-l`).attr("x", left ? c.x - c.R - 5 : c.x + c.R + 5).attr("y", c.y + 4)
+        .attr("text-anchor", left ? "end" : "start").text(`${euName(c.g)} ${nf0.format(d3.sum(A[c.g]))}`);
+    });
+    reveal(el);
+
+    // accanto alla carta: gli stessi attentati, paese per paese
+    function hot(g, on) {
+      svg.selectAll(".ter-c").filter((d) => d.id === g).classed("hot", on);
+      svg.selectAll(`.ter-cl[data-g="${g}"]`).classed("hot", on);
+      document.querySelectorAll(`#eu-ter-bars li[data-id="${g}"], #eu-ter-arr li[data-id="${g}"]`).forEach((li) => li.classList.toggle("hot", on));
+    }
+    $("#eu-ter-btitle").textContent = L(`Attentati per paese, ${span}`, `Attacks by country, ${span}`);
+    const rowsA = Object.keys(A).filter((g) => d3.sum(A[g])).sort((a, b) => d3.sum(A[b]) - d3.sum(A[a]) || (euName(a) < euName(b) ? -1 : 1))
+      .map((g) => ({ id: g, name: euName(g) + (g === "FR" && fr ? " *" : ""), parts: A[g], strong: g === "IT", tip: tip(g) }));
+    terBars($("#eu-ter-bars"), rowsA, d3.max(rowsA, (d) => d3.sum(d.parts)), hot);
+    const none = EU.meta.ue.filter((g) => !A[g] || !d3.sum(A[g])).map(euName).sort((a, b) => a.localeCompare(b, EN ? "en" : "it"));
+    $("#eu-ter-map-note").textContent = EN
+      ? `In Italy the attacks reported fell from ${itY[0]} in ${Y[0]} to ${itY[1]} in ${Y[1]} and ${itY[2]} in ${Y[2]}. No attacks reported in ${none.length} EU countries: ${andList(none)}.` +
+        (fr ? ` * France: for ${fr.anno} Europol counts ${fr.totale_stampato} attacks, but ${fr.stampato - fr.usato} separatist attacks in Corsica were from 2021 and 2022; here ${fr.anno} has ${fr.totale}.` : "")
+      : `In Italia gli attentati segnalati sono scesi da ${itY[0]} nel ${Y[0]} a ${itY[1]} nel ${Y[1]} e ${itY[2]} nel ${Y[2]}. Nessun attentato segnalato in ${none.length} paesi dell’Unione: ${eList(none)}.` +
+        (fr ? ` * Francia: nel ${fr.anno} Europol conta ${fr.totale_stampato} attentati, ma ${fr.stampato - fr.usato} attentati separatisti in Corsica erano del 2021 e del 2022; qui il ${fr.anno} ne ha ${fr.totale}.` : "");
+
+    // le persone arrestate, paese per paese
+    const nR = d3.sum(Object.values(R), (p) => d3.sum(p)), itR = R.IT || zero;
+    const rowsR = Object.keys(R).filter((g) => d3.sum(R[g])).sort((a, b) => d3.sum(R[b]) - d3.sum(R[a]) || (euName(a) < euName(b) ? -1 : 1))
+      .map((g) => ({
+        id: g, name: euName(g), parts: R[g], strong: g === "IT",
+        tip: `<b>${esc(euName(g))}</b> · ${span}<br>${N(d3.sum(R[g]), L("persona arrestata", "person arrested"), L("persone arrestate", "people arrested"))}<br>` +
+          `${T.arresti[g].map((rw, k) => `${Y[k]}: ${nf0.format(d3.sum(rw))}`).join(" · ")}<br>` +
+          R[g].map((n, i) => ({ n, i })).filter((d) => d.n).sort((a, b) => b.n - a.n).map((d) => `${terTipo(d.i, 1)} ${nf0.format(d.n)}`).join(" · "),
+      }));
+    const kIt = rowsR.findIndex((d) => d.id === "IT");
+    $("#eu-ter-atitle").textContent = L(`Persone arrestate per terrorismo, ${span}`, `People arrested for terrorism, ${span}`);
+    $("#eu-ter-asub").textContent = EN
+      ? `By country and by type of terrorism, as given by the country that made the arrest: ${nf0.format(nR)} people in ${rowsR.length} EU countries. Italy is ${ORD_EN[kIt] || ordinal(kIt + 1)}, with ${nf0.format(d3.sum(itR))}.`
+      : `Per paese e per tipo di terrorismo, come lo indica il paese che arresta: ${nf0.format(nR)} persone in ${rowsR.length} paesi dell’Unione. L’Italia è ${ORD_IT[kIt] || kIt + 1 + "ª"}, con ${nf0.format(d3.sum(itR))}.`;
+    $("#eu-ter-akey").innerHTML = terKey();
+    terBars($("#eu-ter-arr"), rowsR, d3.max(rowsR, (d) => d3.sum(d.parts)), hot);
+
+    // un arresto non è un attentato né una condanna: i motivi degli arresti jihadisti nell'Unione e le sentenze in Italia
+    const M = T.motivi_jihadisti, S = T.sentenze, sy = Object.keys(S).sort().reverse();
+    const sent = sy.map((y) => EN ? `${S[y].IT[0]} convictions and ${S[y].IT[1]} acquittals in ${y}` : `${S[y].IT[0]} condanne e ${S[y].IT[1]} assoluzioni nel ${y}`);
+    $("#eu-ter-note").textContent = EN
+      ? `${it[iJ] ? "" : `Italy reported no jihadist attacks, but ${nf0.format(itR[iJ])} people were arrested there for jihadist terrorism in three years. `}An arrest is not an attack, nor a conviction: in ${M.anno}, of the ${nf0.format(M.totale)} people arrested in the EU for jihadist terrorism, ${M.attentato} were suspected of carrying out an attack, most of the others of propaganda (${M.propaganda}), of belonging to a terrorist group (${M.appartenenza}) or of preparing an attack (${M.preparazione}). In terrorism trials, Italian courts handed down ${sent.join(", ")}: small numbers, which may include non-final rulings (Eurojust data).`
+      : `${it[iJ] ? "" : `In Italia nessun attentato jihadista, ma ${nf0.format(itR[iJ])} persone arrestate per terrorismo jihadista in tre anni. `}Un arresto non è un attentato, e nemmeno una condanna: nel ${M.anno}, delle ${nf0.format(M.totale)} persone arrestate nell’Unione per terrorismo jihadista, ${M.attentato} erano sospettate di aver compiuto un attentato, le altre soprattutto di propaganda (${M.propaganda}), di far parte di un gruppo terroristico (${M.appartenenza}) o di preparare un attentato (${M.preparazione}). Nei processi per terrorismo i tribunali italiani hanno pronunciato ${sent.join(", ")}: numeri piccoli, che possono comprendere sentenze non definitive (dati Eurojust).`;
   }
 
   // Detenuti per abitante (orizzontale) e per posto (verticale): un paese può avere carceri piene con pochi detenuti,

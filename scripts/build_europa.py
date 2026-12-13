@@ -319,6 +319,9 @@ def build():
         "paesi": paesi,
         "ind": ind,
     }
+    # il terrorismo: tabelle di Europol copiate a mano (scripts/tesat_tabelle.json), con la loro fonte in fondo a meta.sources
+    from build_europa_tesat import add as add_tesat
+    add_tesat(data)
     path = os.path.join(OUT, "europa.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
