@@ -1397,7 +1397,8 @@ main > .dd-head.dd-hero {
   .dd-hero .vh-media { bottom: auto; height: 66.7vw; }
   .dd-hero .vh-scrim { background: linear-gradient(to top, #0e1110 0, rgba(14, 17, 16, 0) 38%); }
 }
-/* La testata con il film (.dd-film, per ora solo «L’Italia in Europa»): al posto della foto il film di Berlino
+/* La testata con il film (.dd-film: «L’Italia in Europa» e, dal 14 dicembre 2026, l’indice degli approfondimenti con il
+   rimpatrio di video/hero-rimpatri-*): al posto della foto il film di Berlino
    (video/hero-berlino-*, scripts/make_hero_berlino.sh), come il film di Roma della home: scivola sotto la barra, che ci passa
    sopra trasparente (on-film nel markup), righe e grana si muovono, REC e l’orologio in alto, il tasto per fermarlo in
    basso a destra (vc.js, «Apertura con video»). Il titolo è quello della home, Archivo stretto e nero, con la seconda
@@ -1792,7 +1793,7 @@ details.dd-notes .method { padding: 10px 0 6px; }
   .dd-cards:not(.two):not(.four) > .dd-card:last-child:nth-child(3n + 1) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 24px; row-gap: 8px; align-content: start; }
   .dd-cards:not(.two):not(.four) > .dd-card:last-child:nth-child(3n + 1) > * { grid-column: 2; }
   .dd-cards:not(.two):not(.four) > .dd-card:last-child:nth-child(3n + 1) > .dd-fase { grid-column: auto; } /* sulla foto, a sinistra */
-  .dd-cards:not(.two):not(.four) > .dd-card:last-child:nth-child(3n + 1)::before { grid-column: 1; grid-row: 1 / span 6; margin: -18px 0 -16px -20px; aspect-ratio: auto; min-height: 100%; border-radius: 1px 0 0 1px; }
+  .dd-cards:not(.two):not(.four) > .dd-card:last-child:nth-child(3n + 1)::before { grid-column: 1; grid-row: 1 / span 6; align-self: stretch; margin: -18px 0 -16px -20px; aspect-ratio: auto; min-height: 100%; border-radius: 1px 0 0 1px; }
 }
 @media (max-width: 920px) and (min-width: 561px) {
   .dd-card[data-dd]::before { aspect-ratio: 3 / 1; }
@@ -1817,7 +1818,10 @@ details.dd-notes .method { padding: 10px 0 6px; }
    sotto un titolo corto. Ogni pezzo ha la sua riga, così una scheda ancora senza cifra non sposta il resto. */
 @media (min-width: 561px) {
   .dd-cards > .dd-card { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 8px; align-content: start; }
-  .dd-cards > .dd-card::before { grid-row: 1; }
+  /* la foto non si allunga nella sua riga (align-self: start): Safari la stirava all'altezza della riga e, per tenere il
+     2:1, la allargava di 13 px oltre il bordo destro della scheda, sopra lo spazio tra le colonne (14 dicembre 2026,
+     Jacopo: «i riquadri ... sbordano»). Chrome non lo faceva. */
+  .dd-cards > .dd-card::before { grid-row: 1; align-self: start; }
   .dd-cards > .dd-card > .kicker { grid-row: 2; }
   .dd-cards > .dd-card > .dd-num { grid-row: 3; align-self: start; }
   .dd-cards > .dd-card > :is(h2, h3) { grid-row: 4; align-self: end; }
