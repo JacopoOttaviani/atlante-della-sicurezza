@@ -189,7 +189,10 @@ def grab(pattern, flags=re.S):
     return m.group(0)
 
 
-MASTHEAD = grab(r'<header class="masthead">.*?</header>')
+# dal 14 dicembre 2026 l'indice degli approfondimenti apre con un film, e la sua testata ha anche la classe on-film (la barra
+# trasparente sopra il film): le città e il 404 non hanno film, e prendono la testata senza
+ON_FILM = '<header class="masthead on-film">'
+MASTHEAD = grab(r'<header class="masthead(?: on-film)?">.*?</header>').replace(ON_FILM, '<header class="masthead">')
 if MASTHEAD.count('<a href="./" aria-current="page">') != 1:
     raise SystemExit("approfondimenti/index.html: la voce Approfondimenti del menu è cambiata")
 MASTHEAD = MASTHEAD.replace('<a href="./" aria-current="page">', '<a href="../approfondimenti/">')
@@ -1225,8 +1228,9 @@ def not_found_page():
         return m.group(0)
 
     it_base, en_base = "/approfondimenti/index.html", "/en/approfondimenti/index.html"
-    mast_it = absolute(pick(r'<header class="masthead">.*?</header>', SRC, "la testata"), it_base)
-    mast_en = absolute(pick(r'<header class="masthead">.*?</header>', src_en, "la testata inglese"), en_base)
+    mast_it = absolute(pick(r'<header class="masthead(?: on-film)?">.*?</header>', SRC, "la testata"), it_base)
+    mast_en = absolute(pick(r'<header class="masthead(?: on-film)?">.*?</header>', src_en, "la testata inglese"), en_base)
+    mast_it, mast_en = (m.replace(ON_FILM, '<header class="masthead">') for m in (mast_it, mast_en))
     mast_it = re.sub(r'(<a class="bar-lang" href=")[^"]*(")', r"\1/en/\2", mast_it)
     mast_en = re.sub(r'(<a class="bar-lang" href=")[^"]*(")', r"\1/\2", mast_en)
     finder_it = absolute(pick(r'<section class="finder".*?</section>', home_it, "la ricerca"), "/index.html")
