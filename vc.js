@@ -820,10 +820,8 @@
       const f = FASE[el.dataset.dd];
       if (f) el.insertAdjacentHTML("afterbegin", `<span class="dd-fase"><span>${L("Fase", "Stage")}</span> ${L(...f)}</span>`);
       else if (el.dataset.dd === "rimpatri") el.insertAdjacentHTML("afterbegin", `<span class="dd-fase">${L("Fuori dal percorso penale", "Outside criminal justice")}</span>`);
-      // le bombe a Roma vengono dalla cronaca, non da una fase del percorso penale
-      else if (el.dataset.dd === "bombe") el.insertAdjacentHTML("afterbegin", `<span class="dd-fase">${L("Dalla cronaca", "From the news")}</span>`);
-      // gli accoltellamenti vengono soprattutto dai certificati di morte, fuori dal percorso penale
-      else if (el.dataset.dd === "coltelli") el.insertAdjacentHTML("afterbegin", `<span class="dd-fase">${L("Dai certificati di morte", "From death certificates")}</span>`);
+      // le bombe a Roma e gli accoltellamenti vengono dalla cronaca, non da una fase del percorso penale
+      else if (el.dataset.dd === "bombe" || el.dataset.dd === "coltelli") el.insertAdjacentHTML("afterbegin", `<span class="dd-fase">${L("Dalla cronaca", "From the news")}</span>`);
     });
   }
 
