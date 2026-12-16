@@ -189,9 +189,10 @@ button, select, input { font: inherit; color: inherit; }
 }
 
 /* ---------------------------------------------------------------- apertura con video (solo la home) */
-/* Il film a tutta larghezza in cima alla home, con il titolo della pagina: due inquadrature di Roma (il Colosseo
-   e le scale mobili della metro), 6 secondi al 75% della velocità, senza sottotitoli (video/hero-roma-1280.mp4 e
-   -640.mp4; dal 16 dicembre 2026 senza banchina e corridoio, scripts/make_hero_roma.sh). Il trattamento è quello di una telecamera a circuito chiuso: bianco e nero
+/* Il film a tutta larghezza in cima alla home, con il titolo della pagina: cinque inquadrature di Roma (il Colosseo,
+   la stazione Termini da Porta a Porta di Rai 1: insegna, galleria, una telecamera di sorveglianza; le scale mobili
+   della metro), 11 secondi e mezzo al 75% della velocità, senza sottotitoli (video/hero-roma-1280.mp4 e -640.mp4; dal 16
+   dicembre 2026 senza banchina e corridoio, scripts/make_hero_roma.sh). Il trattamento è quello di una telecamera a circuito chiuso: bianco e nero
    freddo e duro, righe di scansione con una banda che scorre, vignetta e grana; in sovrimpressione REC, il nome della
    camera e l'ora vera (vc.js). Scelto fra quattro proposte, che restano in hero-video-options.html.
    L'apertura scivola sotto la barra incollata: la barra ci passa sopra trasparente (.on-film) con i colori del film,
