@@ -662,6 +662,9 @@ section.block.band, section.block.band + section.block { border-top: 0; }
 .legend .lg-bar { width: 260px; max-width: 100%; height: 10px; border-radius: 2px; }
 .legend .lg-ticks { display: flex; justify-content: space-between; gap: 8px; width: 260px; max-width: 100%; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .legend .lg-row { display: flex; align-items: center; gap: 8px; }
+/* le province senza dati trasmessi (droga, art. 75): a righe come sulla carta */
+.legend .lg-hatch { display: flex; align-items: center; gap: 8px; align-self: end; font-size: 11px; color: var(--muted); }
+.legend .lg-hatch i { flex: none; width: 18px; height: 12px; border: 1px solid var(--rule); background: repeating-linear-gradient(45deg, var(--surface) 0 2px, var(--muted) 2px 3.4px); }
 .legend .pin-k { flex: none; width: 14px; height: 20px; overflow: visible; fill: var(--mid); stroke: var(--gold); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; }
 .legend .pin-k.none { stroke: none; fill-opacity: 0.35; }
 
@@ -1559,6 +1562,9 @@ details.dd-notes .method { padding: 10px 0 6px; }
 /* accanto alla classifica, il commento della carta: la colonna di destra non finisce a metà della carta */
 .prov-side > .note { margin: 22px 0 0; }
 .prov-side > .note + .note { margin-top: 12px; }
+/* droga: i capoluoghi in due colonne affiancate, e un titolo di grafico che apre una seconda parte della stessa sezione */
+.rank-cols.drg-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 44px; }
+.chart-title.drg-gap { margin-top: 44px; }
 .pmap svg { width: 100%; height: auto; display: block; }
 /* la carta delle regioni, delle province o dei distretti (vc.js provMap): alta al massimo 680px, così sta tutta in uno
    schermo accanto alla sua classifica, e larga quanto l'Italia, allineata a sinistra con la legenda e il testo */
@@ -1696,7 +1702,7 @@ details.dd-notes .method { padding: 10px 0 6px; }
 }
 
 @media (max-width: 920px) {
-  .dd-split, .dd-cards, .dd-cards.two, .dd-cards.four, .autori-provgrid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .dd-split, .dd-cards, .dd-cards.two, .dd-cards.four, .autori-provgrid, .rank-cols.drg-two { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .casi-mapcol { position: static; }
 }
 @media (max-width: 560px) {
@@ -1733,7 +1739,7 @@ details.dd-notes .method { padding: 10px 0 6px; }
     linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.07) 50%, rgba(255, 255, 255, 0) 100%),
     repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0 1px, rgba(0, 0, 0, 0) 1px 3px);
 }
-.dd-card:is([data-dd="carceri"], [data-dd="rimpatri"], [data-dd="percezione"], [data-dd="autori"], [data-dd="minori"], [data-dd="cautelari"], [data-dd="istituti"], [data-dd="processi"], [data-dd="esecuzione"], [data-dd="bombe"], [data-dd="coltelli"])::before {
+.dd-card:is([data-dd="carceri"], [data-dd="rimpatri"], [data-dd="percezione"], [data-dd="autori"], [data-dd="minori"], [data-dd="cautelari"], [data-dd="istituti"], [data-dd="processi"], [data-dd="esecuzione"], [data-dd="bombe"], [data-dd="coltelli"], [data-dd="droga"])::before {
   content: "";
   flex: none;
   margin: -18px -20px 4px;
@@ -1756,6 +1762,7 @@ details.dd-notes .method { padding: 10px 0 6px; }
 .dd-card[data-dd="esecuzione"]::before { background-image: var(--cctv), url("img/dd/esecuzione.jpg"); }
 .dd-card[data-dd="bombe"]::before      { background-image: var(--cctv), url("img/dd/bombe.jpg"); }
 .dd-card[data-dd="coltelli"]::before   { background-image: var(--cctv), url("img/dd/coltelli.jpg"); }
+.dd-card[data-dd="droga"]::before      { background-image: var(--cctv), url("img/dd/droga.jpg"); }
 .dd-card:hover::before, .dd-card:focus-visible::before { animation: dd-roll 4s linear infinite; }
 /* la fase del percorso penale da cui vengono i numeri (la scrive vc.js): sulla foto, in alto a sinistra, come la scritta
    di un monitor; colori fissi, perché la foto è la stessa nei due temi */
