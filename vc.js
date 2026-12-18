@@ -139,6 +139,7 @@
   let MINORI = null; // minorenni denunciati e arrestati (data/minori.json), idem
   let CAUT = null, DIST_OF = {}; // custodia cautelare e ingiusta detenzione (data/cautelari.json); DIST_OF: provincia della carta -> distretto
   let IST = null; // carcere per carcere: persone, posti e morti per istituto (data/istituti.json)
+  let DROGA = null; // delitti, segnalazioni, art. 75, sequestri e morti per droga (data/droga.json), per il suo approfondimento e le schede
   let COLT = null; // morti con un'arma da taglio e da fuoco, armi degli omicidi, minorenni denunciati per porto di armi (data/coltelli.json)
   // tutti i comuni (data/comuni.json) e le province (data/province.json): caricati alla prima ricerca
   let PROV = null, PROV_META = null, PERC_SIGLA = {}, UNITS = null, INDEX = [], CITY_PROV = {}, placesPromise = null, placesFailed = false;
@@ -812,7 +813,7 @@
   const FASE = {
     percezione: ["Denuncia", "Police report"], autori: ["Denuncia", "Police report"], minori: ["Denuncia", "Police report"],
     cautelari: ["Prima della condanna", "Before the verdict"], carceri: ["Carcere", "Prison"], istituti: ["Carcere", "Prison"],
-    processi: ["Processo", "Trial"], esecuzione: ["Fuori dal carcere", "Outside prison"],
+    processi: ["Processo", "Trial"], esecuzione: ["Fuori dal carcere", "Outside prison"], droga: ["Denuncia", "Police report"],
   };
   function renderFasi() {
     document.querySelectorAll(".dd-card[data-dd]").forEach((el) => {
@@ -897,6 +898,12 @@
       fill("coltelli", nf0.format(M.taglio[L]), EN
         ? `people killed with a bladed weapon in ${D.meta.last}, according to death certificates (the police count more); with a firearm, ${nf0.format(M.fuoco[L])}`
         : `persone uccise con un’arma da taglio nel ${D.meta.last} secondo i certificati di morte (la polizia ne conta di più); con un’arma da fuoco, ${nf0.format(M.fuoco[L])}`);
+    }
+    if (DROGA) {
+      const D = DROGA, Y6 = D.meta.y62, i = Y6.length - 1, d = D.it.d, ym = D.meta.ym, im = ym.length - 1, ms = D.it.morti_sost;
+      fill("droga", nf0.format(d.tot[i]), EN
+        ? `drug offences reported in ${Y6[i]}, ${nf0.format(Math.round((100 * d.spaccio[i]) / d.tot[i]))}% of them dealing; drug deaths in ${ym[im]}: ${nf0.format(D.it.morti[im])}, ${nf0.format(ms.cocaina[im])} from cocaine and ${nf0.format(ms.eroina[im])} from heroin`
+        : `delitti per droga denunciati nel ${Y6[i]}, ${pctA0("il", (100 * d.spaccio[i]) / d.tot[i])} di spaccio; le morti per droga nel ${ym[im]}: ${nf0.format(D.it.morti[im])}, ${nf0.format(ms.cocaina[im])} per cocaina e ${nf0.format(ms.eroina[im])} per eroina`);
     }
     if (ESEC) {
       const E = ESEC, L = E.meta.years.length - 1, r = Math.round((100 * altOf(E.uepe.italia, L)) / E.carcere.italia[L]);
@@ -2119,6 +2126,8 @@
     if (QINDEX.has(c.id) && QUART[c.id] === undefined) loadQuart(c.id).then((q) => { if (q) redrawCard(c); });
     // il tribunale del comune (data/giustizia.json): stessa cosa
     if (!GIUS && !giusFailed) loadGiustizia().then(() => redrawCard(c)).catch(() => {});
+    // la droga in città e in provincia (data/droga.json): stessa cosa
+    if (!DROGA && !drogaFailed) loadDroga().then(() => redrawCard(c)).catch(() => {});
   }
 
   // Ridisegna la scheda quando arrivano dati in ritardo, ma solo a scheda ancora aperta sulla stessa città
@@ -2137,6 +2146,9 @@
     showCard();
     try { history.replaceState(null, "", "#" + placeSlug(e)); } catch (err) { /* ignorato */ }
     if (!GIUS && !giusFailed) loadGiustizia().then(() => {
+      setTimeout(() => { if (state.place === e) renderProv(); }, Math.max(0, (dlg._rvUntil || 0) - Date.now()));
+    }).catch(() => {});
+    if (!DROGA && !drogaFailed) loadDroga().then(() => {
       setTimeout(() => { if (state.place === e) renderProv(); }, Math.max(0, (dlg._rvUntil || 0) - Date.now()));
     }).catch(() => {});
   }
@@ -2334,6 +2346,7 @@
     // le note di data/vc.json (meta.note): dati ISTAT che non tornano, confini cambiati
     const cn = META.note && META.note[c.id], dropped = (yr) => !!(cn && cn.null && (cn.null[yr] || []).includes(state.cardType));
     const court = courtHTML(GIUS ? GIUS.capoluoghi[c.id] : null, c.name);
+    const drug = drogaHTML(c.id, pid);
     const yrs = cityYearsRows(c), yDek = cityYearsDek(c, yrs);
     $("#city-body").innerHTML = `
       <div class="card-head">
@@ -2369,6 +2382,7 @@
           return `<tr><td>${yr}</td><td class="num">${c.n[state.cardType][i] == null ? "–" : nf0.format(c.n[state.cardType][i])}</td><td class="num">${fmtRate(r.s[i])}</td>${P ? `<td class="num">${fmtRate(pr.s[i])}</td>` : ""}<td class="num">${fmtRate(m.it[i])}</td><td>${note}</td></tr>`;
         }).reverse().join("")}
       </tbody></table></div>
+      ${drug}
       ${court}
       <p class="small src">${L("Fonti: ISTAT, delitti denunciati dalle forze di polizia all’autorità giudiziaria (conteggi per comune capoluogo e tassi per provincia); popolazione residente ISTAT; percezione del rischio dall’indagine ISTAT Aspetti della vita quotidiana.", "Sources: ISTAT, crimes reported by the police to the judicial authorities (counts for each provincial capital and rates for each province); ISTAT resident population; perceived risk from the ISTAT survey Aspetti della vita quotidiana (Aspects of daily life).")}</p>`;
     $("#city-grid").innerHTML = gridHTML(rows);
@@ -2732,6 +2746,7 @@
       return EN ? `${fmtRate(row.s[LAST])} per 100,000 res. in ${Y[LAST]}, ${fmtRate(row.s[iB])} in ${state.cardBase}` : `${fmtRate(row.s[LAST])} ogni 100.000 ab. nel ${Y[LAST]}, ${fmtRate(row.s[iB])} nel ${state.cardBase}`;
     }, counts);
     const court = courtHTML(GIUS && e.i != null && GIUS.comuni_trib.length === INDEX.length ? GIUS.comuni_trib[e.i] : null, e.name);
+    const drug = drogaHTML(null, e.prov);
     $("#city-body").innerHTML = `
       <div class="card-head">
       <div class="card-main">
@@ -2766,6 +2781,7 @@
           return `<tr><td>${yr}</td>${counts ? `<td class="num">${n == null ? "–" : nf0.format(n)}</td>` : ""}<td class="num">${fmtRate(r.s[i])}</td>${capRow ? `<td class="num">${fmtRate(capRow.s[i])}</td>` : ""}<td class="num">${fmtRate(m.it[i])}</td><td>${note}</td></tr>`;
         }).reverse().join("")}
       </tbody></table></div>
+      ${drug}
       ${court}
       <p class="small src">${L("Fonti: ISTAT, delitti denunciati dalle forze di polizia all’autorità giudiziaria, tasso di delittuosità per provincia e conteggi per comune capoluogo; percezione del rischio dall’indagine ISTAT Aspetti della vita quotidiana; elenco ufficiale ISTAT dei comuni.", "Sources: ISTAT, crimes reported by the police to the judicial authorities, crime rate by province and counts for each provincial capital; perceived risk from the ISTAT survey Aspetti della vita quotidiana (Aspects of daily life); ISTAT official list of municipalities.")}${counts ? "" : L(" Per le province l’ISTAT pubblica i tassi: le variazioni qui sono rapporti tra tassi, senza il test statistico usato per i capoluoghi (cerchio vuoto).", " For the provinces ISTAT publishes rates: the changes here are ratios between rates, without the statistical test used for the provincial capitals (empty circle).")}</p>
       <div class="btns card-foot">${caps.map((c) => `<button type="button" class="btn" data-open-city="${c.id}">${EN ? `Open the ${esc(c.name)} profile` : `Apri la scheda di ${esc(c.name)}`}</button>`).join("")}</div>`;
@@ -3024,6 +3040,7 @@
     if (GIUS && has("proc-facts")) renderProcessi();
     if (ESEC && has("es-facts")) renderEsecuzione();
     if (COLT && has("col-facts")) renderColtelli();
+    if (DROGA && has("drg-facts")) renderDroga();
     if (CASI && has("casi-map")) renderCasi();
     if (EU && has("eu-facts")) renderEuropa();
     renderDeepCards();
@@ -3712,10 +3729,16 @@
     const vs = [...vals.values()].map((d) => d.v).filter((v) => v != null);
     const step = d3.max(vs) - d3.min(vs) > 15 ? 5 : 1, lo = Math.floor(d3.min(vs) / step) * step, hi = Math.ceil(d3.max(vs) / step) * step;
     const col = (o.sqrt ? d3.scaleSequentialSqrt : d3.scaleSequential)(d3.interpolateLab(css("--land"), css("--fall"))).domain(o.sqrt ? [Math.max(0, lo - (hi - lo) * 0.02), hi] : [lo - (hi - lo) * 0.08, hi]);
+    // con hatch le province senza valore hanno le righe (dati non trasmessi, droga), invece del colore più chiaro
+    const hid = `hatch-${el.id || "pm"}`;
+    if (o.hatch) {
+      svg.append("defs").append("pattern").attr("id", hid).attr("patternUnits", "userSpaceOnUse").attr("width", 5).attr("height", 5).attr("patternTransform", "rotate(45)")
+        .call((pt) => { pt.append("rect").attr("width", 5).attr("height", 5).style("fill", "var(--surface)"); pt.append("line").attr("x1", 0).attr("x2", 0).attr("y1", 0).attr("y2", 5).style("stroke", "var(--muted)").style("stroke-width", 1.4); });
+    }
     const g = svg.append("g");
     const shapes = [...vals.entries()].filter(([k]) => groups.has(k)).map(([k, d]) => ({ k, d, geo: topojson.merge(TOPO, groups.get(k)) }));
     g.selectAll("path").data(shapes).join("path").attr("class", "pv rv-fade").style("--i", (_, i) => i).attr("d", (s) => path(s.geo))
-      .style("fill", (s) => (s.d.v == null ? "var(--land)" : col(s.d.v)))
+      .style("fill", (s) => (s.d.v == null ? (o.hatch ? `url(#${hid})` : "var(--land)") : col(s.d.v)))
       .on("mouseenter", function () { d3.select(this).raise().classed("hot", true); })
       .on("mousemove", (ev, s) => showTip(s.d.tip, ev))
       .on("mouseleave", function () { d3.select(this).classed("hot", false); hideTip(); });
@@ -3723,7 +3746,349 @@
     reveal(el);
     const fmt = o.fmt || ((v) => nf0.format(v) + "%");
     const bar = `linear-gradient(to right, ${[0, 0.25, 0.5, 0.75, 1].map((t) => col(lo + t * (hi - lo))).join(", ")})`;
-    legend.innerHTML = `<div class="lg"><div class="lg-t">${esc(o.legend)}</div><div class="lg-bar" style="background:${bar}"></div><div class="lg-ticks"><span>${fmt(lo)}</span><span>${fmt((lo + hi) / 2)}</span><span>${fmt(hi)}</span></div></div>`;
+    legend.innerHTML = `<div class="lg"><div class="lg-t">${esc(o.legend)}</div><div class="lg-bar" style="background:${bar}"></div><div class="lg-ticks"><span>${fmt(lo)}</span><span>${fmt((lo + hi) / 2)}</span><span>${fmt(hi)}</span></div></div>` +
+      (o.hatch ? `<div class="lg lg-hatch"><i aria-hidden="true"></i><span>${esc(o.hatchLabel || "")}</span></div>` : "");
+  }
+
+  // ------------------------------------------------------------------ droga
+
+  // data/droga.json (scripts/build_droga.py), dal Ministero dell'Interno: delitti e segnalazioni di persone per droga per
+  // capoluogo e provincia, le persone segnalate ai prefetti per uso personale (art. 75) per prefettura, operazioni, sequestri
+  // e persone denunciate per regione, morti per droga. Serve alla sua pagina e al riquadro delle schede: si carica una volta.
+  let drogaPromise = null, drogaFailed = false;
+  function loadDroga() {
+    if (!drogaPromise) {
+      drogaPromise = fetch(ROOT + "data/droga.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+        DROGA = d;
+        addSources(d.meta.sources, "droga");
+        return d;
+      }).catch((e) => { drogaFailed = true; throw e; });
+    }
+    return drogaPromise;
+  }
+  async function loadDrogaPage() {
+    try {
+      await loadDroga();
+      if (has("drg-facts")) renderDroga();
+      renderDeepCards();
+    } catch (e) {
+      if (has("drg-facts")) $("#drg-facts").innerHTML = `<p class="note">${L("I dati sulla droga non si sono caricati", "The drug data did not load")} (${esc(e.message)}).</p>`;
+      console.error(e);
+    }
+  }
+  const per1e5 = (n, p) => (n == null || !p ? null : (1e5 * n) / p);
+  const aCity = (nm) => (/^[Aa]/.test(nm) ? "ad " : "a ") + esc(nm);
+  const ucf = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  // le prefetture che nell'ultimo anno hanno trasmesso dati ma meno di un quinto della media italiana per abitante:
+  // numeri così bassi (Milano, Napoli) fanno pensare a dati trasmessi solo in parte, e non entrano in classifica
+  function drgA75Low(p) {
+    const M = DROGA.meta, i = M.y75.length - 1, it = DROGA.it, v = drgProvRate(p, i);
+    return !p.a75.gap[i] && v != null && v < per1e5(it.a75.pers[i], it.pop[M.y62.indexOf(M.y75[i])]) / 5;
+  }
+  // il nome di una provincia dopo «in provincia di» / «a»: Sud Sardegna non c'è (la Sardegna qui ha le province storiche)
+  const drgProvRate = (p, y) => per1e5(p.a75.pers[y], p.pop[DROGA.meta.y62.indexOf(DROGA.meta.y75[y])]);
+  // le morti per provincia: somma degli anni pubblicati, e tasso medio annuo
+  const drgDeaths = (p) => {
+    const M = DROGA.meta, n = d3.sum(p.m), pop = d3.mean(M.ymp, (y) => p.pop[M.y62.indexOf(y)]);
+    return { n, v: (1e5 * n) / pop / M.ymp.length };
+  };
+
+  function renderDroga() {
+    const D = DROGA, M = D.meta, it = D.it, Y6 = M.y62, i6 = Y6.length - 1, last = Y6[i6];
+    const d = it.d, tot = d.tot[i6], sp = d.spaccio[i6], tr = d.traffico[i6], as = d.ass_traffico[i6] + d.ass_spaccio[i6];
+    const altri = tot - sp - tr - as, iMax = d3.maxIndex(d.tot), rate = per1e5(tot, it.pop[i6]);
+    const fr = fracWords(sp / tot);
+    const lead = EN
+      ? `${fr.pre}${FRACW[fr.k]} in ${FRACW[fr.n]} drug offences reported to the police ${fr.k === 1 ? "is" : "are"} dealing`
+      : `${fr.pre}${fr.k === 1 ? "un delitto" : FRACW[fr.k] + " delitti"} per droga su ${FRACW[fr.n]} ${fr.k === 1 ? "è" : "sono"} spaccio`;
+    $("#drg-lead").textContent = lead.charAt(0).toUpperCase() + lead.slice(1);
+    $("#drg-lead-sub").textContent = EN
+      ? `Drug offences reported by the police to the judicial authorities, Italy, ${Y6[0]}–${last}: all of them, and the Ministry’s two main categories, dealing and production and trafficking.`
+      : `Delitti per droga denunciati dalle forze di polizia all’autorità giudiziaria, Italia, ${Y6[0]}–${last}: in tutto e nelle due voci principali del Ministero, spaccio e produzione e traffico.`;
+    seriesChart($("#drg-series"), {
+      years: Y6, area: true, height: 260,
+      label: L(`Delitti per droga denunciati in Italia, in tutto e di spaccio, ${Y6[0]}-${last}`, `Drug offences reported in Italy, all and dealing, ${Y6[0]}-${last}`),
+      series: [
+        { name: L("Tutti i delitti per droga", "All drug offences"), values: d.tot, color: "var(--ink)", width: 2.25 },
+        { name: L("Spaccio", "Dealing"), values: d.spaccio, color: "var(--fall)", width: 2 },
+        { name: L("Produzione e traffico", "Production and trafficking"), values: d.traffico, color: "var(--gold)", width: 2, dy: -8 },
+      ],
+    });
+    const a75 = it.a75, Y5 = M.y75, i5 = Y5.length - 1, y5 = Y5[i5], S = it.a75_sost[String(y5)], sTot = d3.sum(Object.values(S));
+    const pers5 = a75.pers[i5], seg5 = a75.segn[i5];
+    const pIt = d.tot, pp = it.p.tot[i6];
+    $("#drg-facts").innerHTML = EN ? `
+      <div class="fact"><div class="fv">${nf0.format(tot)}</div><div class="fl">drug offences reported in ${last}, ${nf1.format(rate)} per 100,000 residents. The highest of the period was in ${Y6[iMax]}: ${nf0.format(d.tot[iMax])}.</div></div>
+      <div class="fact"><div class="fv">${nf1.format((100 * sp) / tot)}%</div><div class="fl">are dealing (${nf0.format(sp)}); production and trafficking ${nf1.format((100 * tr) / tot)}% (${nf0.format(tr)}); criminal associations ${nf0.format(as)} offences; the other ${nf0.format(altri)} are other drug offences the Ministry does not break down.</div></div>
+      <div class="fact"><div class="fv">${nf0.format(pp)}</div><div class="fl">records of people reported or arrested for drug offences in ${last}. A person reported twice counts twice, so these are not people, and they are not compared with offences.</div></div>
+      <div class="fact"><div class="fv">${nf0.format(pers5)}</div><div class="fl">people reported to the prefect in ${y5} for possessing drugs for their own use, which is not a crime. ${nf0.format(Math.round((100 * S.cannabinoidi) / sTot))}% of the substances found were cannabis.</div></div>` : `
+      <div class="fact"><div class="fv">${nf0.format(tot)}</div><div class="fl">delitti per droga denunciati nel ${last}, ${nf1.format(rate)} ogni 100.000 residenti. Il massimo del periodo è del ${Y6[iMax]}: ${nf0.format(d.tot[iMax])}.</div></div>
+      <div class="fact"><div class="fv">${nf1.format((100 * sp) / tot)}%</div><div class="fl">è spaccio (${nf0.format(sp)}); produzione e traffico ${pctA("il", (100 * tr) / tot)} (${nf0.format(tr)}); le associazioni ${nf0.format(as)} delitti; gli altri ${nf0.format(altri)} sono delitti per droga che il Ministero non divide per tipo.</div></div>
+      <div class="fact"><div class="fv">${nf0.format(pp)}</div><div class="fl">segnalazioni di persone denunciate o arrestate per droga nel ${last}. Chi è denunciato due volte conta due volte: non sono persone, e non si confrontano con i delitti.</div></div>
+      <div class="fact"><div class="fv">${nf0.format(pers5)}</div><div class="fl">persone segnalate al prefetto nel ${y5} perché trovate con droga per uso personale, che non è un reato. ${ucf(pctA0("il", (100 * S.cannabinoidi) / sTot))} delle sostanze trovate era cannabis.</div></div>`;
+    $("#drg-lead-note").textContent = EN
+      ? `In drug offences there is no victim to make a report: the offence comes to light when the police find someone with drugs, which is why the offender is almost always known, unlike in thefts. So these figures say how much the police look, and where, more than how much drug circulates. From ${Y6[iMax]} to ${last} they fell by ${nf0.format(Math.round(100 * (1 - tot / d.tot[iMax])))}%.`
+      : `Nei delitti per droga non c’è una vittima che denuncia: il delitto viene alla luce quando le forze di polizia trovano qualcuno con la droga, per questo l’autore è quasi sempre noto, al contrario dei furti. Questi numeri dicono quanto cercano le forze di polizia, e dove, più che quanta droga circola. Dal ${Y6[iMax]} al ${last} sono scesi ${pctA0("del", 100 * (1 - tot / d.tot[iMax]))}.`;
+
+    // ---- province e capoluoghi
+    const P = D.prov, ids = Object.keys(P);
+    const prov = ids.map((id) => ({ id, p: P[id], n: P[id].d.tot[i6], v: per1e5(P[id].d.tot[i6], P[id].pop[i6]) }));
+    $("#drg-prov-sub").textContent = EN
+      ? `Drug offences reported in ${last} per 100,000 residents, province by province. The darker the colour, the more offences.`
+      : `Delitti per droga denunciati nel ${last} ogni 100.000 residenti, provincia per provincia. Più è scuro, più delitti.`;
+    const tipProv = (x) => EN
+      ? `<b>${esc(x.p.name)}</b><br>${nf1.format(x.v)} drug offences per 100,000 residents in ${last}<br><span class="small">${nf0.format(x.n)} offences: dealing ${nf0.format(x.p.d.spaccio[i6])}, production and trafficking ${nf0.format(x.p.d.traffico[i6])}</span>`
+      : `<b>${esc(x.p.name)}</b><br>${nf1.format(x.v)} delitti per droga ogni 100.000 residenti nel ${last}<br><span class="small">${nf0.format(x.n)} delitti: spaccio ${nf0.format(x.p.d.spaccio[i6])}, produzione e traffico ${nf0.format(x.p.d.traffico[i6])}</span>`;
+    provMap($("#drg-prov-map"), $("#drg-prov-legend"), new Map(prov.map((x) => [x.p.c3, { v: x.v, tip: tipProv(x) }])), {
+      label: L(`Carta delle province: delitti per droga ogni 100.000 residenti, ${last}`, `Map of provinces: drug offences per 100,000 residents, ${last}`),
+      legend: L(`Delitti per droga ogni 100.000 residenti, ${last}`, `Drug offences per 100,000 residents, ${last}`), fmt: (v) => nf0.format(v),
+    });
+    const byV = prov.slice().sort((a, b) => b.v - a.v), mx = byV[0].v, n8 = 8;
+    const itemP = (x) => ({ name: x.p.name, v: x.v, title: `${x.p.name}: ${nf1.format(x.v)} (${nf0.format(x.n)})` });
+    const f1 = (v) => nf0.format(v);
+    barList($("#drg-prov-top"), byV.slice(0, n8).map(itemP), { max: mx, ref: rate, fmt: f1 });
+    barList($("#drg-prov-bottom"), byV.slice(-n8).reverse().map(itemP), { max: mx, ref: rate, fmt: f1 });
+    const big = ["Milano", "Roma", "Napoli", "Torino"].map((nm) => prov.find((x) => x.p.name === nm)).filter(Boolean);
+    $("#drg-prov-note").textContent = EN
+      ? `The line is Italy (${nf1.format(rate)}). The big cities: ${big.map((x) => `${x.p.name} ${nf0.format(x.v)}`).join(", ")}. In Sardegna the colours follow the four historical provinces, on today’s borders.`
+      : `La linea è l’Italia (${nf1.format(rate)}). Le grandi città: ${big.map((x) => `${x.p.name} ${nf0.format(x.v)}`).join(", ")}. In Sardegna i colori seguono le quattro province storiche, sui confini di oggi.`;
+
+    const Yc = M.y62c, ic = Yc.length - 1, i0 = 0;
+    const caps = Object.entries(D.cap).map(([id, c]) => {
+      const city = cityById(id), pop = city ? city.pop[Y.indexOf(last)] : null, pop0 = city ? city.pop[Y.indexOf(Yc[0])] : null;
+      return { id, c, n: c.d.tot[ic], v: per1e5(c.d.tot[ic], pop), v0: per1e5(c.d.tot[i0], pop0), sp: c.d.spaccio[ic] };
+    }).filter((x) => x.v != null).sort((a, b) => b.v - a.v);
+    const cmx = caps[0].v, n10 = 10;
+    const itemC = (x) => ({ name: x.c.name, v: x.v, few: x.n < 20, title: `${x.c.name}: ${nf1.format(x.v)} (${nf0.format(x.n)}${EN ? " offences" : " delitti"})` });
+    $("#drg-cap-sub").textContent = EN
+      ? `Drug offences reported in ${last} per 100,000 residents in the ${caps.length} provincial capitals the Ministry counts one by one (Andria, Barletta and Trani it counts together). An asterisk marks fewer than 20 offences.`
+      : `Delitti per droga denunciati nel ${last} ogni 100.000 residenti nei ${caps.length} capoluoghi che il Ministero conta uno per uno (Andria, Barletta e Trani li conta insieme). L’asterisco indica meno di 20 delitti.`;
+    barList($("#drg-cap-top"), caps.slice(0, n10).map(itemC), { max: cmx, ref: rate, fmt: f1 });
+    barList($("#drg-cap-bottom"), caps.slice(-n10).reverse().map(itemC), { max: cmx, ref: rate, fmt: f1 });
+    const sumC = (i) => d3.sum(Object.values(D.cap), (c) => c.d.tot[i]) + (D.bat.d.tot[i] || 0);
+    const spC = d3.sum(Object.values(D.cap), (c) => c.d.spaccio[ic]) + D.bat.d.spaccio[ic];
+    // la popolazione dei capoluoghi conta anche Andria, Barletta e Trani, come i delitti
+    const popC = d3.sum(caps, (x) => cityById(x.id).pop[Y.indexOf(last)]) + d3.sum(M.bat, (nm) => { const c = CITIES.find((x) => x.name === nm); return c ? c.pop[Y.indexOf(last)] : 0; });
+    const top = caps[0];
+    $("#drg-cap-note").textContent = EN
+      ? `The line is Italy (${nf1.format(rate)}). In ${last} the provincial capitals, home to ${nf0.format(Math.round((100 * popC) / it.pop[i6]))}% of residents, had ${nf0.format(Math.round((100 * sumC(ic)) / tot))}% of the drug offences reported in Italy, ${nf0.format(Math.round((100 * spC) / sumC(ic)))}% of them dealing. ${esc(top.c.name)} is first, with ${nf0.format(top.n)} offences: a high figure where the police check a lot, such as around a station or a square known for dealing, does not say that more drugs are used there.`
+      : `La linea è l’Italia (${nf1.format(rate)}). Nel ${last} i capoluoghi, dove vive ${pctA0("il", (100 * popC) / it.pop[i6])} dei residenti, hanno avuto ${pctA0("il", (100 * sumC(ic)) / tot)} dei delitti per droga denunciati in Italia, ${pctA0("il", (100 * spC) / sumC(ic))} dei quali di spaccio. Prima è ${esc(top.c.name)}, con ${nf0.format(top.n)} delitti: un numero alto dove si controlla molto, per esempio intorno a una stazione o a una piazza nota per lo spaccio, non dice che lì si consumi più droga.`;
+
+    // tutti i capoluoghi in una tabella, in ordine alfabetico: per cercare la propria città
+    const th = (a) => a.map((h, i) => `<th${i ? ' class="num"' : ""}>${h}</th>`).join("");
+    const td = (v, f = nf0) => `<td class="num">${v == null ? "–" : f.format(v)}</td>`;
+    const capAll = caps.slice().sort((a, b) => a.c.name.localeCompare(b.c.name, "it"));
+    const bt = D.bat.d, bp = D.bat.p;
+    $("#drg-cap-table").innerHTML = `<thead><tr>${th(EN ? ["Provincial capital", `Offences ${last}`, "Per 100,000 res.", "Dealing", "Production and trafficking", `Per 100,000 res. ${Yc[0]}`, `Records of people ${last}`]
+      : ["Capoluogo", `Delitti ${last}`, "Ogni 100.000 ab.", "Spaccio", "Produzione e traffico", `Ogni 100.000 ab. ${Yc[0]}`, `Segnalazioni di persone ${last}`])}</tr></thead><tbody>` +
+      capAll.map((x) => `<tr><td>${esc(x.c.name)}</td>${td(x.n)}${td(x.v)}${td(x.sp)}${td(x.c.d.traffico[ic])}${td(x.v0)}${td(x.c.p.tot[ic])}</tr>`).join("") +
+      `<tr><td>${L("Andria, Barletta e Trani insieme", "Andria, Barletta and Trani together")}</td>${td(bt.tot[ic])}<td class="num">–</td>${td(bt.spaccio[ic])}${td(bt.traffico[ic])}<td class="num">–</td>${td(bp.tot[ic])}</tr></tbody>`;
+
+    // ---- art. 75
+    const fullA = it.a75_full, rateFull = fullA.segn.map((n, i) => per1e5(n, fullA.pop[i]));
+    const rateAll = a75.segn.map((n, i) => per1e5(n, it.pop[Y6.indexOf(Y5[i])]));
+    const gaps = Y5.map((_, i) => d3.sum(ids, (id) => P[id].a75.gap[i]));
+    const i19 = Y5.indexOf(2019);
+    $("#drg-a75-facts").innerHTML = EN ? `
+      <div class="fact"><div class="fv">${nf0.format(pers5)}</div><div class="fl">people reported to the prefect in ${y5}, for ${nf0.format(seg5)} reports. ${nf0.format(Math.round((100 * a75.min[i5]) / pers5))}% were minors, ${nf0.format(Math.round((100 * a75.f[i5]) / pers5))}% women.</div></div>
+      <div class="fact"><div class="fv">${nf0.format(Math.round((100 * S.cannabinoidi) / sTot))}%</div><div class="fl">of the substances found were cannabis, ${nf0.format(Math.round((100 * S.cocaina) / sTot))}% cocaine, ${nf0.format(Math.round((100 * S.eroina) / sTot))}% heroin.</div></div>
+      <div class="fact"><div class="fv">${gaps[i5]}</div><div class="fl">prefectures out of 106 sent almost no reports in ${y5}. In ${Y5[i19]} there ${gaps[i19] === 1 ? "was one" : `were ${gaps[i19]}`}.</div></div>
+      <div class="fact"><div class="fv">${nf0.format(a75.sanz[i5])}</div><div class="fl">administrative penalties ordered by the prefects in ${y5}, such as suspending a driving licence or passport; ${nf0.format(a75.inv[i5])} formal warnings and ${nf0.format(a75.prog[i5])} requests to follow a treatment programme.</div></div>` : `
+      <div class="fact"><div class="fv">${nf0.format(pers5)}</div><div class="fl">persone segnalate al prefetto nel ${y5}, per ${nf0.format(seg5)} segnalazioni. ${ucf(pctA0("il", (100 * a75.min[i5]) / pers5))} erano minorenni, ${pctA0("il", (100 * a75.f[i5]) / pers5)} donne.</div></div>
+      <div class="fact"><div class="fv">${nf0.format(Math.round((100 * S.cannabinoidi) / sTot))}%</div><div class="fl">delle sostanze trovate era cannabis, ${pctA0("il", (100 * S.cocaina) / sTot)} cocaina, ${pctA0("il", (100 * S.eroina) / sTot)} eroina.</div></div>
+      <div class="fact"><div class="fv">${gaps[i5]}</div><div class="fl">prefetture su 106 non hanno trasmesso quasi nessuna segnalazione nel ${y5}. Nel ${Y5[i19]} ${gaps[i19] === 1 ? "era una" : `erano ${gaps[i19]}`}.</div></div>
+      <div class="fact"><div class="fv">${nf0.format(a75.sanz[i5])}</div><div class="fl">sanzioni amministrative decise dai prefetti nel ${y5}, come la sospensione della patente o del passaporto; ${nf0.format(a75.inv[i5])} inviti formali e ${nf0.format(a75.prog[i5])} richieste di seguire un programma terapeutico.</div></div>`;
+    $("#drg-a75-series-sub").textContent = EN
+      ? `Reports to the prefects per 100,000 residents: in Italy, and in the ${fullA.n} prefectures that sent reports every year. ${Y5.includes(2020) ? "" : "2020 is missing: the Ministry's file cannot be downloaded."}`
+      : `Segnalazioni ai prefetti ogni 100.000 residenti: in Italia, e nelle ${fullA.n} prefetture che le hanno trasmesse in tutti gli anni. ${Y5.includes(2020) ? "" : "Manca il 2020: il file del Ministero non si scarica."}`;
+    // gli anni in fila, con il 2020 vuoto: la linea si interrompe dove manca un anno
+    const Ys = d3.range(Y5[0], y5 + 1), at = (arr) => Ys.map((y) => { const i = Y5.indexOf(y); return i < 0 ? null : arr[i]; });
+    seriesChart($("#drg-a75-series"), {
+      years: Ys, height: 240, fmt: (v) => nf0.format(v),
+      label: L(`Segnalazioni per uso personale ogni 100.000 residenti, ${Y5[0]}-${y5}`, `Reports for personal use per 100,000 residents, ${Y5[0]}-${y5}`),
+      series: [
+        { name: L(`Le ${fullA.n} prefetture con tutti gli anni`, `The ${fullA.n} prefectures with every year`), values: at(rateFull), color: "var(--fall)", width: 2.25 },
+        { name: L("Italia", "Italy"), values: at(rateAll), color: "var(--ink-2)", width: 1.75, dash: "5 4", dy: 16 },
+      ],
+    });
+    const dAll = 1 - rateAll[i5] / rateAll[i19], dFull = 1 - rateFull[i5] / rateFull[i19];
+    $("#drg-a75-series-note").textContent = EN
+      ? `From ${Y5[i19]} to ${y5} reports per resident fell by ${nf0.format(Math.round(100 * dAll))}% in Italy as a whole, but by ${nf0.format(Math.round(100 * dFull))}% in the prefectures that sent their data every year: much of the fall comes from the prefectures that stopped sending it.`
+      : `Dal ${Y5[i19]} al ${y5} le segnalazioni per residente sono scese ${pctA0("del", 100 * dAll)} in tutta Italia, ma ${pctA0("del", 100 * dFull)} nelle prefetture che hanno trasmesso i dati ogni anno: buona parte del calo viene dalle prefetture che hanno smesso di trasmetterli.`;
+    const a75p = ids.map((id) => ({ id, p: P[id], gap: P[id].a75.gap[i5], low: drgA75Low(P[id]), n: P[id].a75.pers[i5], r: drgProvRate(P[id], i5) }));
+    a75p.forEach((x) => { x.v = x.gap || x.low ? null : x.r; });
+    $("#drg-a75-sub").textContent = EN
+      ? `People reported to the prefect in ${y5} per 100,000 residents. Hatched, the prefectures that sent almost no reports that year, or so few that the data are probably incomplete.`
+      : `Persone segnalate al prefetto nel ${y5} ogni 100.000 residenti. A righe le prefetture che quell’anno non hanno trasmesso quasi nessuna segnalazione, o così poche che i dati sono probabilmente incompleti.`;
+    provMap($("#drg-a75-map"), $("#drg-a75-legend"), new Map(a75p.map((x) => [x.p.c3, { v: x.v, tip: x.low
+      ? (EN ? `<b>${esc(x.p.name)}</b><br>${nf0.format(x.r)} people reported per 100,000 residents in ${y5} (${nf0.format(x.n)})<br><span class="small">Under a fifth of the Italian average: probably data sent only in part</span>`
+        : `<b>${esc(x.p.name)}</b><br>${nf0.format(x.r)} persone segnalate ogni 100.000 residenti nel ${y5} (${nf0.format(x.n)})<br><span class="small">Meno di un quinto della media italiana: probabilmente dati trasmessi solo in parte</span>`)
+      : x.gap
+      ? (EN ? `<b>${esc(x.p.name)}</b><br>${x.p.a75.segn[i5]} reports in ${y5}: the prefecture sent almost none<br><span class="small">${Y5.map((y, i) => `${y}: ${nf0.format(x.p.a75.segn[i])}`).join(" · ")}</span>`
+        : `<b>${esc(x.p.name)}</b><br>${x.p.a75.segn[i5]} segnalazioni nel ${y5}: la prefettura non ne ha trasmesse quasi nessuna<br><span class="small">${Y5.map((y, i) => `${y}: ${nf0.format(x.p.a75.segn[i])}`).join(" · ")}</span>`)
+      : (EN ? `<b>${esc(x.p.name)}</b><br>${nf0.format(x.v)} people reported per 100,000 residents in ${y5}<br><span class="small">${nf0.format(x.n)} people, of whom ${nf0.format(x.p.a75.min[i5])} minors; ${nf0.format(x.p.a75.coll[i5])} interviews and ${nf0.format(x.p.a75.sanz[i5])} penalties in the year</span>`
+        : `<b>${esc(x.p.name)}</b><br>${nf0.format(x.v)} persone segnalate ogni 100.000 residenti nel ${y5}<br><span class="small">${nf0.format(x.n)} persone, di cui ${nf0.format(x.p.a75.min[i5])} minorenni; ${nf0.format(x.p.a75.coll[i5])} colloqui e ${nf0.format(x.p.a75.sanz[i5])} sanzioni nell’anno</span>`) }])), {
+      label: L(`Carta delle prefetture: persone segnalate per uso personale ogni 100.000 residenti, ${y5}`, `Map of prefectures: people reported for personal use per 100,000 residents, ${y5}`),
+      legend: L(`Persone segnalate ogni 100.000 residenti, ${y5}`, `People reported per 100,000 residents, ${y5}`), fmt: (v) => nf0.format(v), hatch: true,
+      hatchLabel: L("dati non trasmessi o incompleti", "data not sent or incomplete"),
+    });
+    const okA = a75p.filter((x) => x.v != null).sort((a, b) => b.v - a.v), amx = okA[0].v;
+    const lowA = a75p.filter((x) => x.low).sort((a, b) => a.r - b.r);
+    const itemA = (x) => ({ name: x.p.name, v: x.v, title: `${x.p.name}: ${nf0.format(x.v)} (${nf0.format(x.n)})` });
+    barList($("#drg-a75-top"), okA.slice(0, n8).map(itemA), { max: amx, fmt: f1 });
+    const silent = a75p.filter((x) => x.gap).map((x) => x.p).sort((a, b) => d3.max(b.a75.segn) - d3.max(a.a75.segn));
+    const ex = silent.slice(0, 3).map((p) => {
+      const j = d3.maxIndex(p.a75.segn);
+      return EN ? `${p.name} (${nf0.format(p.a75.segn[j])} reports in ${Y5[j]}, ${nf0.format(p.a75.segn[i5])} in ${y5})` : `${p.name} (${nf0.format(p.a75.segn[j])} segnalazioni nel ${Y5[j]}, ${nf0.format(p.a75.segn[i5])} nel ${y5})`;
+    });
+    // in fondo ci sono grandi prefetture con pochissime segnalazioni (Milano, Napoli): non si mettono in classifica
+    const low = lowA.map((x) => `${x.p.name} ${nf0.format(x.r)}`);
+    $("#drg-a75-note").textContent = EN
+      ? `The hatched prefectures did not stop finding people with drugs: they stopped sending the data, among them ${ex.join(", ")}. The Ministry publishes the figures as they arrive, without saying which are missing. Under a fifth of the Italian average are ${low.join(", ")} per 100,000 residents: figures this low, next to ${nf0.format(okA[0].v)} in ${okA[0].p.name}, more likely mean data sent only in part than fewer people found with drugs, so they are hatched and not ranked. Where the data are there, the gaps between provinces also reflect how much each police force checks, not only how much drug people use.`
+      : `Le prefetture a righe non hanno smesso di trovare persone con droga: hanno smesso di trasmettere i dati, tra queste ${ex.join(", ")}. Il Ministero pubblica i numeri come arrivano, senza dire quali mancano. Sotto un quinto della media italiana ci sono ${low.join(", ")} ogni 100.000 residenti: numeri così bassi, accanto ai ${nf0.format(okA[0].v)} di ${okA[0].p.name}, fanno pensare più a dati trasmessi solo in parte che a meno persone trovate con droga, per questo sono a righe e fuori classifica. Dove i dati ci sono, le differenze tra province dicono anche quanto controllano le forze di polizia, non solo quanta droga si usa.`;
+    const E = it.a75_eta, eTot = d3.sum(E.n), u25 = d3.sum(E.n.slice(0, 4));
+    $("#drg-a75-after").textContent = EN
+      ? `What happens next: the prefect calls the person to an interview and can end with a formal warning, ask them to follow a treatment programme or impose an administrative penalty. In ${y5} the prefects held ${nf0.format(a75.coll[i5])} interviews, issued ${nf0.format(a75.inv[i5])} formal warnings, asked for ${nf0.format(a75.prog[i5])} treatment programmes and ordered ${nf0.format(a75.sanz[i5])} penalties; ${nf0.format(a75.arch[i5])} files were closed. In ${E.year}, ${nf0.format(Math.round((100 * u25) / eTot))}% of the people reported were under 25.`
+      : `Che cosa succede dopo: il prefetto convoca la persona per un colloquio e può chiudere con un invito formale, chiederle di seguire un programma terapeutico o applicare una sanzione amministrativa. Nel ${y5} i prefetti hanno tenuto ${nf0.format(a75.coll[i5])} colloqui, fatto ${nf0.format(a75.inv[i5])} inviti formali, chiesto ${nf0.format(a75.prog[i5])} programmi terapeutici e deciso ${nf0.format(a75.sanz[i5])} sanzioni; ${nf0.format(a75.arch[i5])} pratiche sono state archiviate. Nel ${E.year} ${pctA0("il", (100 * u25) / eTot)} delle persone segnalate aveva meno di 25 anni.`;
+
+    // ---- regioni: sequestri e persone denunciate (Direzione centrale per i servizi antidroga)
+    const Y3 = M.y13, i3 = Y3.length - 1, y3 = Y3[i3], R = D.reg, rids = Object.keys(R);
+    const SC = [["cocaina", "o1", "cocaina", "cocaine"], ["hashish", "o3", "hashish", "hashish"], ["marijuana", "o4", "marijuana", "marijuana"], ["eroina", "o2", "eroina", "heroin"]];
+    const regRows = rids.map((k) => ({ k, r: R[k], kg: R[k].seq.tot_kg[i3] })).sort((a, b) => b.kg - a.kg);
+    $("#drg-seq-sub").textContent = EN
+      ? `Kilograms of drugs seized in ${y3}, region by region, by substance; on the right the total. Synthetic drugs and other substances, a few hundred kilos in all, are in the total but not in the bars.`
+      : `Chili di droga sequestrati nel ${y3}, regione per regione, per sostanza; a destra il totale. Droghe sintetiche e altre sostanze, qualche centinaio di chili in tutto, sono nel totale ma non nelle barre.`;
+    stackBars($("#drg-seq"), regRows.filter((x) => x.kg >= 1).map((x) => ({ name: x.r.name, parts: SC.map(([key]) => Math.max(0, x.r.seq[key][i3])) , kg: x.kg })),
+      SC.map(([, cls, it_, en]) => ({ cls, label: L(it_, en) })), { val: (r) => `${nf0.format(r.kg)} kg` });
+    const sq = it.seq;
+    const swing = rids.map((k) => ({ r: R[k], a: R[k].seq.tot_kg[i3 - 1], b: R[k].seq.tot_kg[i3] })).sort((a, b) => Math.abs(b.b - b.a) - Math.abs(a.b - a.a)).slice(0, 2);
+    $("#drg-seq-note").textContent = EN
+      ? `In all, ${nf0.format(sq.tot_kg[i3])} kg in ${y3}, against ${nf0.format(sq.tot_kg[i3 - 1])} kg in ${y3 - 1}. A single large seizure moves a whole region: ${swing.map((x) => `${x.r.name} went from ${nf0.format(x.a)} to ${nf0.format(x.b)} kg`).join(", ")}. Seizures say where shipments were intercepted, often at a port, not where the drugs were going to be used.`
+      : `In tutto ${nf0.format(sq.tot_kg[i3])} chili nel ${y3}, contro ${nf0.format(sq.tot_kg[i3 - 1])} nel ${y3 - 1}. Un solo grande sequestro sposta una regione intera: ${swing.map((x) => `${x.r.name} è passata da ${nf0.format(x.a)} a ${nf0.format(x.b)} chili`).join(", ")}. I sequestri dicono dove un carico è stato intercettato, spesso in un porto, non dove la droga sarebbe stata consumata.`;
+    const den = it.den, dT = den.tot[i3];
+    const regDen = rids.map((k) => ({ k, r: R[k], v: per1e5(R[k].den.tot[i3], R[k].pop[Y6.indexOf(y3)]), ass: (100 * R[k].den.associazione[i3]) / R[k].den.tot[i3] }));
+    $("#drg-den-sub").textContent = EN
+      ? `People reported to the judicial authorities for drug offences in ${y3} per 100,000 residents, region by region (Central Directorate for Anti-Drug Services). The darker the colour, the more people.`
+      : `Persone denunciate all’autorità giudiziaria per droga nel ${y3} ogni 100.000 residenti, regione per regione (Direzione centrale per i servizi antidroga). Più è scuro, più persone.`;
+    provMap($("#drg-den-map"), $("#drg-den-legend"), new Map(regDen.map((x) => [x.k, { v: x.v, tip: EN
+      ? `<b>${esc(x.r.name)}</b><br>${nf0.format(x.v)} people reported per 100,000 residents in ${y3}<br><span class="small">${nf0.format(x.r.den.tot[i3])} people: ${nf0.format(x.r.den.traffico[i3])} for dealing or trafficking, ${nf0.format(x.r.den.associazione[i3])} for criminal association (${nf0.format(x.ass)}%)</span>`
+      : `<b>${esc(x.r.name)}</b><br>${nf0.format(x.v)} persone denunciate ogni 100.000 residenti nel ${y3}<br><span class="small">${nf0.format(x.r.den.tot[i3])} persone: ${nf0.format(x.r.den.traffico[i3])} per spaccio o traffico, ${nf0.format(x.r.den.associazione[i3])} per associazione (${nf0.format(x.ass)}%)</span>` }])), {
+      by: "reg", label: L(`Carta delle regioni: persone denunciate per droga ogni 100.000 residenti, ${y3}`, `Map of regions: people reported for drug offences per 100,000 residents, ${y3}`),
+      legend: L(`Persone denunciate ogni 100.000 residenti, ${y3}`, `People reported per 100,000 residents, ${y3}`), fmt: (v) => nf0.format(v),
+    });
+    const itDen = per1e5(dT, it.pop[Y6.indexOf(y3)]), byDen = regDen.slice().sort((a, b) => b.v - a.v);
+    barList($("#drg-den-rank"), byDen.map((x) => ({ name: x.r.name, v: x.v, title: `${x.r.name}: ${nf0.format(x.r.den.tot[i3])}` })), { max: byDen[0].v, ref: itDen, fmt: f1 });
+    const topAss = regDen.slice().sort((a, b) => b.ass - a.ass).slice(0, 2), str = (100 * den.stranieri[i3]) / dT;
+    $("#drg-den-note").textContent = EN
+      ? `${nf0.format(dT)} people in all in ${y3}; ${nf0.format(Math.round((100 * den.associazione[i3]) / dT))}% for criminal association, a share that rises to ${topAss.map((x) => `${nf0.format(x.ass)}% in ${x.r.name}`).join(" and ")}. ${nf0.format(Math.round(str))}% were foreign nationals and ${nf0.format(Math.round((100 * den.f[i3]) / dT))}% women. Like the offences, these numbers say whom the police stop and where they look, not who deals most.`
+      : `In tutto ${nf0.format(dT)} persone nel ${y3}; ${pctA0("il", (100 * den.associazione[i3]) / dT)} per associazione, una quota che sale ${topAss.map((x) => `${pctA0("al", x.ass)} in ${x.r.name}`).join(" e ")}. ${ucf(pctA0("il", str))} non aveva la cittadinanza italiana, ${pctA0("il", (100 * den.f[i3]) / dT)} erano donne. Come i delitti, questi numeri dicono chi viene fermato e dove si controlla, non chi spaccia di più.`;
+    // il 2025, per ora solo per l'Italia intera, dalla relazione del Ministro dell'Interno al Parlamento (D.naz, scripts/build_droga.py)
+    const N = D.naz;
+    if (N && N.anno === y3 + 1) {
+      const f = nf0.format;
+      $("#drg-naz").textContent = EN
+        ? `For ${N.anno} there are so far only national figures, in the Interior Minister’s annual report to Parliament: ${f(N.tot_kg)} kg of drugs seized (${f(sq.tot_kg[i3])} in ${y3}), ${f(N.cocaina)} kg of them cocaine (${f(sq.cocaina[i3])}); ${f(N.op)} anti-drug operations (${f(it.op[i3])}) and ${f(N.den)} people reported (${f(dT)}). The Ministry has not yet published ${N.anno} region by region.`
+        : `Il ${N.anno}, per ora, c’è solo per l’Italia intera, nella relazione annuale del Ministro dell’Interno al Parlamento: ${f(N.tot_kg)} chili di droga sequestrati (${f(sq.tot_kg[i3])} nel ${y3}), di cui ${f(N.cocaina)} di cocaina (${f(sq.cocaina[i3])}); ${f(N.op)} operazioni antidroga (${f(it.op[i3])}) e ${f(N.den)} persone denunciate (${f(dT)}). Il Ministero non ha ancora pubblicato il ${N.anno} regione per regione.`;
+    }
+
+    // ---- morti
+    const Ym = M.ym, im = Ym.length - 1, ym = Ym[im], mo = it.morti, ms = it.morti_sost, iPk = d3.maxIndex(mo), iMin = d3.minIndex(mo);
+    const firstOver = Ym.findIndex((_, i) => ms.cocaina[i] > ms.eroina[i]);
+    $("#drg-morti-lead").textContent = EN
+      ? `Fewer drug deaths than in ${Ym[iPk]}, and more of them from cocaine`
+      : `Meno morti per droga che nel ${Ym[iPk]}, e più spesso per cocaina`;
+    $("#drg-morti-sub").textContent = EN
+      ? `Deaths from drugs recorded by the police, Italy, ${Ym[0]}–${ym}, by the substance found to be the cause. «Not identified»: the substance was not determined.`
+      : `Morti per droga rilevate dalle forze di polizia, Italia, ${Ym[0]}–${ym}, per la sostanza indicata come causa. «Non identificata»: la sostanza non è stata accertata.`;
+    seriesChart($("#drg-morti"), {
+      years: Ym, height: 250, fmt: (v) => nf0.format(v),
+      label: L(`Morti per droga per sostanza, ${Ym[0]}-${ym}`, `Drug deaths by substance, ${Ym[0]}-${ym}`),
+      series: [
+        { name: L("Eroina", "Heroin"), values: ms.eroina, color: "var(--ink)", width: 2.25 },
+        { name: L("Cocaina", "Cocaine"), values: ms.cocaina, color: "var(--rise)", width: 2.25 },
+        { name: L("Metadone", "Methadone"), values: ms.metadone, color: "var(--gold)", width: 1.75 },
+        { name: L("Non identificata", "Not identified"), values: ms.imprecisata, color: "var(--muted)", width: 1.5, dash: "4 4" },
+      ],
+    });
+    const Em = it.morti_eta, je = Em.years.length - 1, mTot = d3.sum(Em.m, (r) => r[je]) + d3.sum(Em.f, (r) => r[je]);
+    const o40 = Em.m[Em.m.length - 1][je] + Em.f[Em.f.length - 1][je], fem = d3.sum(Em.f, (r) => r[je]);
+    $("#drg-morti-facts").innerHTML = EN ? `
+      <div class="fact"><div class="fv">${nf0.format(mo[im])}</div><div class="fl">drug deaths recorded by the police in ${ym}${iMin === im ? `, the fewest since ${Ym[0]}` : ""}. The most were in ${Ym[iPk]}: ${nf0.format(mo[iPk])}${iMin === im ? "" : `; the fewest in ${Ym[iMin]}: ${nf0.format(mo[iMin])}`}.</div></div>
+      <div class="fact"><div class="fv">${nf0.format(ms.cocaina[im])}</div><div class="fl">deaths from cocaine in ${ym}, against ${nf0.format(ms.eroina[im])} from heroin${firstOver === im ? `, the first year since ${Ym[0]} with more from cocaine` : ""}; for ${nf0.format(ms.imprecisata[im])} the substance was not identified. In ${Ym[0]}: ${nf0.format(ms.cocaina[0])} and ${nf0.format(ms.eroina[0])}.</div></div>
+      <div class="fact"><div class="fv">${nf0.format(Math.round((100 * o40) / mTot))}%</div><div class="fl">of the people who died in ${Em.years[je]} were over 40; ${nf0.format(Math.round((100 * fem) / mTot))}% were women.</div></div>` : `
+      <div class="fact"><div class="fv">${nf0.format(mo[im])}</div><div class="fl">morti per droga rilevate dalle forze di polizia nel ${ym}${iMin === im ? `, il numero più basso dal ${Ym[0]}` : ""}. Il più alto nel ${Ym[iPk]}: ${nf0.format(mo[iPk])}${iMin === im ? "" : `; il più basso nel ${Ym[iMin]}: ${nf0.format(mo[iMin])}`}.</div></div>
+      <div class="fact"><div class="fv">${nf0.format(ms.cocaina[im])}</div><div class="fl">morti per cocaina nel ${ym}, contro ${nf0.format(ms.eroina[im])} per eroina${firstOver === im ? `, il primo anno dal ${Ym[0]} con più morti per cocaina` : ""}; per ${nf0.format(ms.imprecisata[im])} la sostanza non è stata accertata. Nel ${Ym[0]}: ${nf0.format(ms.cocaina[0])} e ${nf0.format(ms.eroina[0])}.</div></div>
+      <div class="fact"><div class="fv">${nf0.format(Math.round((100 * o40) / mTot))}%</div><div class="fl">delle persone morte nel ${Em.years[je]} aveva più di 40 anni; ${pctA0("il", (100 * fem) / mTot)} erano donne.</div></div>`;
+    const Yp = M.ymp, span = `${Yp[0]}–${Yp[Yp.length - 1]}`;
+    const mp = ids.map((id) => ({ id, p: P[id], ...drgDeaths(P[id]) }));
+    $("#drg-mprov-sub").textContent = EN
+      ? `Drug deaths recorded by the police per 100,000 residents per year, average ${span}, by province where the person was found. Three years together, because in one year most provinces have none or very few.`
+      : `Morti per droga rilevate dalle forze di polizia ogni 100.000 residenti all’anno, media ${span}, per provincia in cui la persona è stata trovata. Tre anni insieme, perché in un anno la maggior parte delle province ne ha pochissime o nessuna.`;
+    provMap($("#drg-mprov-map"), $("#drg-mprov-legend"), new Map(mp.map((x) => [x.p.c3, { v: x.v, tip: EN
+      ? `<b>${esc(x.p.name)}</b><br>${x.n === 0 ? `no drug deaths recorded in ${span}` : `${nf0.format(x.n)} ${x.n === 1 ? "death" : "deaths"} in ${span}, ${nf2.format(x.v)} per 100,000 residents per year`}`
+      : `<b>${esc(x.p.name)}</b><br>${x.n === 0 ? `nessuna morte per droga rilevata nel ${span}` : `${nf0.format(x.n)} ${x.n === 1 ? "morte" : "morti"} nel ${span}, ${nf2.format(x.v)} ogni 100.000 residenti all’anno`}` }])), {
+      label: L(`Carta delle province: morti per droga ogni 100.000 residenti all’anno, ${span}`, `Map of provinces: drug deaths per 100,000 residents per year, ${span}`),
+      legend: L(`Morti ogni 100.000 residenti all’anno, ${span}`, `Deaths per 100,000 residents per year, ${span}`), fmt: (v) => nf1.format(v),
+    });
+    const byM = mp.slice().sort((a, b) => b.v - a.v), mmx = byM[0].v;
+    barList($("#drg-mprov-top"), byM.slice(0, 10).map((x) => ({ name: x.p.name, v: x.v, few: x.n < 10, title: `${x.p.name}: ${nf0.format(x.n)} (${span})` })), { max: mmx, fmt: (v) => nf1.format(v) });
+    // la tabella di tutte le province: delitti, uso personale e morti, in ordine alfabetico
+    const y5b = M.y75[M.y75.length - 1], i5b = M.y75.length - 1;
+    $("#drg-prov-table").innerHTML = `<thead><tr>${th(EN ? ["Province", `Drug offences ${last}`, "Per 100,000 res.", "Dealing", `Personal use ${y5b}: people`, "Per 100,000 res.", `Deaths ${span}`]
+      : ["Provincia", `Delitti per droga ${last}`, "Ogni 100.000 ab.", "Spaccio", `Uso personale ${y5b}: persone`, "Ogni 100.000 ab.", `Morti ${span}`])}</tr></thead><tbody>` +
+      ids.map((id) => P[id]).sort((a, b) => a.name.localeCompare(b.name, "it")).map((p) => {
+        const g = p.a75.gap[i5b];
+        return `<tr><td>${esc(p.name)}</td>${td(p.d.tot[i6])}${td(per1e5(p.d.tot[i6], p.pop[i6]))}${td(p.d.spaccio[i6])}${g ? `<td class="num" colspan="2">${L("non trasmessi", "not sent")}</td>` : td(p.a75.pers[i5b]) + td(drgProvRate(p, i5b))}${td(d3.sum(p.m))}</tr>`;
+      }).join("") + "</tbody>";
+    const none = mp.filter((x) => x.n === 0).length;
+    $("#drg-mprov-note").textContent = EN
+      ? `An asterisk marks fewer than ten deaths in three years: one or two more change the ranking. ${none} provinces had none.`
+      : `L’asterisco indica meno di dieci morti in tre anni: una o due in più cambiano la classifica. ${none} province non ne hanno avuta nessuna.`;
+  }
+
+  // Il riquadro della droga nella scheda di un capoluogo (cid) o di un comune (solo la provincia, pid = codice NUTS).
+  function drogaHTML(cid, pid) {
+    if (!DROGA) return "";
+    const D = DROGA, M = D.meta, Y6 = M.y62, i6 = Y6.length - 1, last = Y6[i6], Yc = M.y62c, ic = Yc.length - 1;
+    const p = pid ? D.prov[pid] : null, c = cid ? D.cap[cid] : null, bat = cid && M.bat.includes((cityById(cid) || {}).name);
+    if (!p && !c && !bat) return "";
+    const city = cid ? cityById(cid) : null, rows = [];
+    const itR = per1e5(D.it.d.tot[i6], D.it.pop[i6]);
+    if (c) {
+      const pop = city.pop[Y.indexOf(last)], v = per1e5(c.d.tot[ic], pop), v0 = per1e5(c.d.tot[0], city.pop[Y.indexOf(Yc[0])]);
+      const ranked = Object.entries(D.cap).map(([id, x]) => per1e5(x.d.tot[ic], cityById(id).pop[Y.indexOf(last)])).sort((a, b) => b - a), rk = ranked.indexOf(v) + 1;
+      rows.push(EN
+        ? `<div class="fact"><div class="fv">${nf0.format(v)}</div><div class="fl">drug offences per 100,000 residents in ${esc(city.name)} in ${last} (${nf0.format(c.d.tot[ic])}) · ${ordinal(rk)} of ${ranked.length} capitals · Italy ${nf0.format(itR)}. ${nf0.format(c.d.spaccio[ic])} were dealing, ${nf0.format(c.d.traffico[ic])} production and trafficking. In ${Yc[0]}: ${nf0.format(v0)} per 100,000.</div></div>`
+        : `<div class="fact"><div class="fv">${nf0.format(v)}</div><div class="fl">delitti per droga ogni 100.000 residenti ${aCity(city.name)} nel ${last} (${nf0.format(c.d.tot[ic])}) · ${rk}° su ${ranked.length} capoluoghi · Italia ${nf0.format(itR)}. Di spaccio ${nf0.format(c.d.spaccio[ic])}, di produzione e traffico ${nf0.format(c.d.traffico[ic])}. Nel ${Yc[0]}: ${nf0.format(v0)} ogni 100.000.</div></div>`);
+    } else if (bat) {
+      const b = D.bat.d;
+      rows.push(EN
+        ? `<div class="fact"><div class="fv">${nf0.format(b.tot[ic])}</div><div class="fl">drug offences in ${last} in Andria, Barletta and Trani together: the Ministry counts the three capitals as one. ${nf0.format(b.spaccio[ic])} were dealing.</div></div>`
+        : `<div class="fact"><div class="fv">${nf0.format(b.tot[ic])}</div><div class="fl">delitti per droga nel ${last} ad Andria, Barletta e Trani insieme: il Ministero conta i tre capoluoghi come uno solo. Di spaccio ${nf0.format(b.spaccio[ic])}.</div></div>`);
+    }
+    if (p) {
+      const v = per1e5(p.d.tot[i6], p.pop[i6]);
+      rows.push(EN
+        ? `<div class="fact"><div class="fv">${nf0.format(v)}</div><div class="fl">drug offences per 100,000 residents in the province of ${esc(p.name)} in ${last} (${nf0.format(p.d.tot[i6])}, of which ${nf0.format(p.d.spaccio[i6])} dealing)</div></div>`
+        : `<div class="fact"><div class="fv">${nf0.format(v)}</div><div class="fl">delitti per droga ogni 100.000 residenti in provincia di ${esc(p.name)} nel ${last} (${nf0.format(p.d.tot[i6])}, di cui ${nf0.format(p.d.spaccio[i6])} di spaccio)</div></div>`);
+      const Y5 = M.y75, i5 = Y5.length - 1, y5 = Y5[i5];
+      rows.push(p.a75.gap[i5]
+        ? (EN ? `<div class="fact"><div class="fv">–</div><div class="fl">people reported for personal use in ${y5}: the prefecture of ${esc(p.name)} sent almost no data (${nf0.format(p.a75.segn[i5])} ${p.a75.segn[i5] === 1 ? "report" : "reports"})</div></div>`
+          : `<div class="fact"><div class="fv">–</div><div class="fl">persone segnalate per uso personale nel ${y5}: la prefettura di ${esc(p.name)} non ha trasmesso quasi nessun dato (${nf0.format(p.a75.segn[i5])} ${p.a75.segn[i5] === 1 ? "segnalazione" : "segnalazioni"})</div></div>`)
+        : (EN ? `<div class="fact"><div class="fv">${nf0.format(drgProvRate(p, i5))}</div><div class="fl">people reported to the prefect for personal use per 100,000 residents in ${y5} (${nf0.format(p.a75.pers[i5])}, of whom ${nf0.format(p.a75.min[i5])} minors). Not a crime: an administrative offence.${drgA75Low(p) ? " A figure this low, under a fifth of the Italian average, more likely means data sent only in part." : ""}</div></div>`
+          : `<div class="fact"><div class="fv">${nf0.format(drgProvRate(p, i5))}</div><div class="fl">persone segnalate al prefetto per uso personale ogni 100.000 residenti nel ${y5} (${nf0.format(p.a75.pers[i5])}, di cui ${nf0.format(p.a75.min[i5])} minorenni). Non è un reato: è un illecito amministrativo.${drgA75Low(p) ? " Un numero così basso, meno di un quinto della media italiana, fa pensare a dati trasmessi solo in parte." : ""}</div></div>`));
+      const m = drgDeaths(p), span = `${M.ymp[0]}–${M.ymp[M.ymp.length - 1]}`;
+      rows.push(EN
+        ? `<div class="fact"><div class="fv">${nf0.format(m.n)}</div><div class="fl">drug deaths recorded by the police in the province in ${span}${m.n ? `, ${nf2.format(m.v)} per 100,000 residents per year` : ""}</div></div>`
+        : `<div class="fact"><div class="fv">${nf0.format(m.n)}</div><div class="fl">morti per droga rilevate dalle forze di polizia in provincia nel ${span}${m.n ? `, ${nf2.format(m.v)} ogni 100.000 residenti all’anno` : ""}</div></div>`);
+    }
+    const href = PAGES + "approfondimenti/droga.html";
+    // il titolo dice di che cosa sono i numeri: la città e la sua provincia, o solo la provincia (scheda di un comune)
+    const where = city ? (p ? L(` ${aCity(city.name)} e in provincia`, ` in ${esc(city.name)} and its province`) : L(` ${aCity(city.name)}`, ` in ${esc(city.name)}`))
+      : p ? L(` in provincia di ${esc(p.name)}`, ` in the province of ${esc(p.name)}`) : "";
+    return `<h3 class="subhead">${faseTag("denuncia")}${L("Droga", "Drugs")}${where}</h3>
+      <p class="small">${L("Dal Ministero dell’Interno. Una denuncia per droga dice dove si controlla, più che quanta droga circola.", "From the Ministry of the Interior. A drug offence report says where the police check, more than how much drug circulates.")} <a href="${href}">${L("L’approfondimento sulla droga", "The deep dive on drugs")} →</a></p>
+      <div class="facts">${rows.join("")}</div>`;
   }
 
   // ------------------------------------------------------------------ autori ignoti
@@ -6745,6 +7110,7 @@
       if (has("es-facts") || $('[data-dd="esecuzione"]') || allSources) loads.push(loadEsecuzione());
       if ($('[data-dd="bombe"]') || allSources) loads.push(loadBombe());
       if (has("col-facts") || $('[data-dd="coltelli"]') || allSources) loads.push(loadColtelli());
+      if (has("drg-facts") || $('[data-dd="droga"]') || allSources) loads.push(loadDrogaPage());
       if (has("casi-map") || allSources) loads.push(loadCasi());
       if (has("eu-facts") || allSources) loads.push(loadEuropa());
       if (allSources) QINDEX.forEach((id) => loadQuart(id));

@@ -18,6 +18,7 @@ La scheda delle bombe a Roma non ha una foto: è la carta dei municipi di Roma (
 OpenStreetMap) con un punto per episodio (data/bombe/episodi.json), disegnata qui e passata nello stesso filtro.
 Nemmeno quella dei coltelli: sono le due linee del suo grafico, le morti per aggressione con un'arma da fuoco (chiara)
 e con un'arma da taglio (nera) dal 2003 (data/coltelli.json), disegnate qui come le bombe.
+Così la droga: le morti per eroina (chiara) e per cocaina (nera) dal 2015, che nel 2024 si incrociano (data/droga.json).
 
 Le foto di testata (HEROES) stanno in cima a un approfondimento, sotto il titolo, a tutta larghezza: img/dd/<chiave>-hero.jpg,
 larghe 2000 pixel, con le proporzioni della foto (il ritaglio lo fa object-fit in vc.css, .dd-hero) e lo stesso filtro.
@@ -27,6 +28,7 @@ come hero con pugnali o qualcosa di simile») e scelta lo stesso giorno tra otto
 Uso:  python3 scripts/make_dd_shots.py          (scarica le foto da images.unsplash.com e riscrive img/dd/)
       python3 scripts/make_dd_shots.py minori   (solo le chiavi indicate, le altre foto restano come sono)
       python3 scripts/make_dd_shots.py coltelli (solo l'immagine disegnata dei coltelli, senza rete)
+      python3 scripts/make_dd_shots.py droga    (solo l'immagine disegnata della droga, senza rete)
       python3 scripts/make_dd_shots.py coltelli-hero (solo la foto di testata dei coltelli)
 """
 import io
@@ -108,20 +110,18 @@ def draw_bombe():
     return im.resize((W, H), Image.LANCZOS)
 
 
-def draw_coltelli():
-    """Le morti per aggressione con un'arma da fuoco (linea chiara) e con un'arma da taglio (nera), anno per anno."""
-    import json
+def draw_lines(chiara, nera, step):
+    """Due linee anno per anno, la prima chiara e la seconda nera con un alone, su righe ogni «step»: coltelli e droga."""
     from PIL import ImageDraw
-    D = json.loads((ROOT / "data/coltelli.json").read_text(encoding="utf-8"))
-    fuoco, taglio = D["morti"]["fuoco"], D["morti"]["taglio"]
-    n, top = len(fuoco), max(fuoco) * 1.1
+    fuoco, taglio = chiara, nera
+    n, top = len(fuoco), max(max(fuoco), max(taglio)) * 1.1
     S = 2                                      # disegno al doppio, poi riduco
     x0, x1, y0, y1 = 70 * S, (W - 70) * S, 60 * S, (H - 50) * S
     X = lambda i: x0 + (x1 - x0) * i / (n - 1)  # noqa: E731
     Y = lambda v: y1 - (y1 - y0) * v / top      # noqa: E731
     im = Image.new("RGB", (W * S, H * S), (120, 120, 120))
     dr = ImageDraw.Draw(im)
-    for v in range(0, int(top) + 1, 100):
+    for v in range(0, int(top) + 1, step):
         dr.line((x0, Y(v), x1, Y(v)), fill=(150, 150, 150), width=2 * S)
     for vals, col, w in ((fuoco, (226, 226, 226), 9), (taglio, (15, 15, 15), 11)):
         pts = [(X(i), Y(v)) for i, v in enumerate(vals)]
@@ -134,8 +134,26 @@ def draw_coltelli():
     return im.resize((W, H), Image.LANCZOS)
 
 
+def draw_coltelli():
+    """Le morti per aggressione con un'arma da fuoco (linea chiara) e con un'arma da taglio (nera), anno per anno."""
+    import json
+    D = json.loads((ROOT / "data/coltelli.json").read_text(encoding="utf-8"))
+    return draw_lines(D["morti"]["fuoco"], D["morti"]["taglio"], 100)
+
+
+def draw_droga():
+    """Le morti per droga per eroina (linea chiara) e per cocaina (nera), anno per anno dal 2015."""
+    import json
+    D = json.loads((ROOT / "data/droga.json").read_text(encoding="utf-8"))
+    return draw_lines(D["it"]["morti_sost"]["eroina"], D["it"]["morti_sost"]["cocaina"], 50)
+
+
 def main(keys):
     OUT.mkdir(parents=True, exist_ok=True)
+    if not keys or "droga" in keys:
+        dest = OUT / "droga.jpg"
+        tone(draw_droga(), 1.0).save(dest, quality=70, optimize=True, progressive=True)
+        print(f"{dest.relative_to(ROOT)}  {dest.stat().st_size // 1024} KB  disegnata da data/droga.json")
     if not keys or "coltelli" in keys:
         dest = OUT / "coltelli.jpg"
         tone(draw_coltelli(), 1.0).save(dest, quality=70, optimize=True, progressive=True)

@@ -919,6 +919,7 @@ Delitti denunciati ogni 100.000 residenti e posizione tra i capoluoghi: misurano
 - [data/coltelli.json]({SITE}data/coltelli.json): morti per aggressione in Italia dai certificati di morte, con un’arma da taglio, con un’arma da fuoco e con altri mezzi, per anno (2003-2023), sesso ed età; omicidi volontari contati dalla polizia (2002-2024) e quote per arma (2021-2024); minorenni denunciati o arrestati per porto di armi (2014, 2019, 2024, primo semestre 2025), per sesso e, nel primo semestre 2025, per regione; studenti tra 15 e 19 anni che dicono di aver usato un’arma per ottenere qualcosa (ESPAD Italia, 2018-2025); i confronti tra trienni con il loro test.
 - [data/europa.json]({SITE}data/europa.json): dati Eurostat per i 27 paesi dell’Unione europea, Norvegia, Svizzera e Islanda, 2008-2024: reati registrati dalla polizia per tipo ogni 100.000 abitanti (classificazione ICCS), donne uccise da partner o familiari, persone detenute ogni 100.000 abitanti e ogni 100 posti, stranieri tra le persone detenute, persone che segnalano criminalità nella zona; mediana e quartili dei paesi UE anno per anno; attentati (riusciti, falliti o sventati) e persone arrestate per terrorismo che ogni paese dell’Unione ha segnalato a Europol, per tipo, 2023-2025 (rapporti EU TE-SAT, tabelle copiate a mano in scripts/tesat_tabelle.json); [data/europa.topo.json]({SITE}data/europa.topo.json) per la carta (GISCO).
 - [data/europa_regioni.json]({SITE}data/europa_regioni.json): reati registrati dalla polizia in 253 regioni (NUTS 2) e quasi 1.200 province (NUTS 3) dei 27 paesi dell’Unione europea, Norvegia, Svizzera e Islanda (Eurostat crim_gen_reg, un anno per paese, 2022-2024): omicidi, rapine, furti in abitazione, furti di veicoli a motore e altri furti, tasso e conteggio; [data/europa_nuts2.topo.json]({SITE}data/europa_nuts2.topo.json) e [data/europa_nuts3.topo.json]({SITE}data/europa_nuts3.topo.json) per la carta (GISCO).
+- [data/droga.json]({SITE}data/droga.json): delitti per droga e segnalazioni di persone denunciate o arrestate, per comune capoluogo (2017-2025) e provincia (2015-2025), con spaccio, produzione e traffico, associazioni; persone segnalate ai prefetti per uso personale per prefettura (2016-2024), con le prefetture che non hanno trasmesso i dati; operazioni, sequestri e persone denunciate per regione (2021-2024); morti per droga per regione (2015-2024) e provincia (2022-2024). Ministero dell’Interno, licenza CC BY 4.0.
 - [Codice e script dei dati su GitHub](https://github.com/JacopoOttaviani/atlante-della-sicurezza): chiunque può rifare i conti.
 
 ## Fonti
@@ -940,6 +941,7 @@ Delitti denunciati ogni 100.000 residenti e posizione tra i capoluoghi: misurano
 - Organizzazione mondiale della sanità, WHO Mortality Database (dati grezzi ICD-10), dall’indagine ISTAT sui decessi e le cause di morte: morti per aggressione per mezzo usato. Uso non commerciale
 - ISTAT, Le vittime di omicidio (rapporti annuali 2021-2024), su dati del Ministero dell’Interno
 - Ministero dell’Interno, Servizio analisi criminale: minorenni denunciati o arrestati per porto di armi, pubblicati da Save the Children nel rapporto «(Dis)armati» (2026)
+- Ministero dell’Interno, Ufficio centrale di statistica (ucs.interno.gov.it): delitti e persone denunciate per provincia e capoluogo, persone segnalate ai prefetti per uso personale di droga (art. 75 DPR 309/1990), attività antidroga e morti per droga della Direzione centrale per i servizi antidroga. Licenza CC BY 4.0
 - CNR, Istituto di fisiologia clinica, indagine ESPAD Italia sugli studenti delle scuole superiori (rapporti 2024 e 2025)
 - Articoli di cronaca citati episodio per episodio (RomaToday, Il Messaggero, Il Post e altre testate) per le bombe a Roma; indirizzi geocodificati con OpenStreetMap
 
@@ -1078,6 +1080,22 @@ def deep_facts():
         out["coltelli"] = (
             f"Nel {last} i certificati di morte, che contano meno della polizia, registrano {nf0(M['taglio'][-1])} persone uccise con un’arma da taglio e {nf0(M['fuoco'][-1])} con un’arma da fuoco ({nf0(M['taglio'][0])} e {nf0(M['fuoco'][0])} nel {Yk[0]}); secondo la polizia, nel {a['anno']} il {nf1(a['tot']['taglio'])}% degli omicidi è stato commesso con un’arma da taglio e il {nf1(a['tot']['fuoco'])}% con un’arma da fuoco. Il coltello è diventato l’arma più usata perché le morti con le armi da fuoco sono crollate; quante persone vengono ferite con un coltello nessuna statistica pubblica lo dice.",
             f"In {last} death certificates, which count fewer than the police, record {en0(M['taglio'][-1])} people killed with a bladed weapon and {en0(M['fuoco'][-1])} with a firearm ({en0(M['taglio'][0])} and {en0(M['fuoco'][0])} in {Yk[0]}); according to the police, in {a['anno']} {en1(a['tot']['taglio'])}% of homicides were committed with a bladed weapon and {en1(a['tot']['fuoco'])}% with a firearm. The knife has become the weapon most used because deaths from firearms have collapsed; how many people are wounded with a knife, no public statistic says.",
+        )
+    # la droga: delitti e persone del Ministero dell'Interno, uso personale (art. 75), morti per droga
+    G = load_json("droga.json")
+    if G:
+        M, it = G["meta"], G["it"]
+        Y6, d, i = M["y62"], it["d"], len(M["y62"]) - 1
+        im, ymax = len(M["ym"]) - 1, Y6[max(range(len(d["tot"])), key=lambda k: d["tot"][k])]
+        i5, ms = len(M["y75"]) - 1, it["morti_sost"]
+        sp, rate = 100 * d["spaccio"][i] / d["tot"][i], 1e5 * d["tot"][i] / it["pop"][i]
+        out["droga"] = (
+            f"Nel {Y6[i]} le forze di polizia hanno denunciato {nf0(d['tot'][i])} delitti per droga, {nf1(rate)} ogni 100.000 abitanti, {'l’' if vowel_num(js_round(sp)) else 'il '}{nf0(sp)}% di spaccio; "
+            f"il massimo dal {Y6[0]} è del {ymax} ({nf0(max(d['tot']))}). Nel {M['y75'][i5]} sono state segnalate ai prefetti per uso personale, che non è un reato, {nf0(it['a75']['pers'][i5])} persone. "
+            f"Le morti per droga rilevate dalle forze di polizia sono state {nf0(it['morti'][im])} nel {M['ym'][im]}, {nf0(ms['cocaina'][im])} per cocaina e {nf0(ms['eroina'][im])} per eroina.",
+            f"In {Y6[i]} the police reported {en0(d['tot'][i])} drug offences, {en1(rate)} per 100,000 residents, {en0(sp)}% of them dealing; "
+            f"the highest since {Y6[0]} was in {ymax} ({en0(max(d['tot']))}). In {M['y75'][i5]}, {en0(it['a75']['pers'][i5])} people were reported to prefects for personal use, which is not a crime. "
+            f"The police recorded {en0(it['morti'][im])} drug deaths in {M['ym'][im]}, {en0(ms['cocaina'][im])} from cocaine and {en0(ms['eroina'][im])} from heroin.",
         )
     return out
 
