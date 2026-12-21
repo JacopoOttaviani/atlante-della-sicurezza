@@ -6997,7 +6997,7 @@
       if (home && home.getAttribute("href") === "#") home.addEventListener("click", (ev) => { ev.preventDefault(); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
     }
     // Una barra sola, a ogni larghezza. La lente in fondo apre la ricerca del comune al posto delle voci; sotto i
-    // 720px le voci stanno nel menu a tre linee, che scende da sotto la barra (vc.css).
+    // 864px le voci stanno nel menu a tre linee, che scende da sotto la barra (vc.css).
     // con lo zoom il menu scorre di lato: la voce che prende il fuoco si porta in vista, non resta sfumata a metà
     // il link «Vai al contenuto» porta il fuoco dentro il contenuto, non solo la pagina
     const appMain = $("main#app");
@@ -7031,10 +7031,10 @@
         setTimeout(() => { if (!tools.contains(document.activeElement) && !input.value) searching(false); }, 200);
       });
     }
-    // Il menu a tre linee (sotto i 720px, vc.css): le voci sono quelle del menu in testata, che la sezione in vista
+    // Il menu a tre linee (sotto gli 864px, vc.css): le voci sono quelle del menu in testata, che la sezione in vista
     // continua a segnare (aria-current). Il pulsante apre e chiude; si chiude anche toccando una voce, toccando la pagina
     // scurita (quel tocco chiude soltanto, non apre quello che c'era sotto), con Esc, con il fuoco che esce dalla barra,
-    // aprendo la ricerca e allargando la finestra oltre i 720px.
+    // aprendo la ricerca e allargando la finestra oltre gli 864px.
     if (burger && menuNav) {
       const isOpen = () => mast.classList.contains("menu-open");
       burger.addEventListener("click", () => {
@@ -7059,7 +7059,7 @@
         ev.preventDefault(); ev.stopPropagation();
       }, true);
       mast.addEventListener("focusout", (ev) => { if (isOpen() && ev.relatedTarget && !mast.contains(ev.relatedTarget)) menuOpen(false); });
-      matchMedia("(max-width: 719px)").addEventListener("change", (ev) => { if (!ev.matches) menuOpen(false); });
+      matchMedia("(max-width: 863px)").addEventListener("change", (ev) => { if (!ev.matches) menuOpen(false); });
     }
     new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
