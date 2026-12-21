@@ -704,8 +704,10 @@ def deep_pages():
 # aggiunge la sua scheda in tutti gli altri, che non per questo sono aggiornati. Fino al 3 dicembre 2026 contava, e la
 # scheda di «Bombe a Roma» aveva datato al 29 novembre gli altri nove (prima ancora, il 24 ottobre, quelle di «Processi»
 # e «Fuori dal carcere»). Né la riga «Ne hanno parlato» che stava sotto il metodo di «Bombe a Roma» (<p class="bb-press">):
-# il 3 dicembre 2026 è passata nel piè di pagina di tutto il sito, e toglierla dalla pagina non la aggiorna
-CHROME = re.compile(r'<header class="masthead">.*?</header>|<footer class="colophon">.*?</footer>|\s*<a class="wa".*?</a>|'
+# il 3 dicembre 2026 è passata nel piè di pagina di tutto il sito, e toglierla dalla pagina non la aggiorna.
+# La testata conta di meno anche dove si apre su un film (masthead on-film: home, Approfondimenti, Europa): fino al 21
+# dicembre 2026 lì non contava solo la testata senza film, e la voce «Reato per reato» datava quelle pagine a quel giorno
+CHROME = re.compile(r'<header class="masthead(?: on-film)?">.*?</header>|<footer class="colophon">.*?</footer>|\s*<a class="wa".*?</a>|'
                     r'\s*<script>[^<]*logo-draw[^<]*</script>|'
                     r'\s*<!-- Google tag \(gtag\.js\) -->\s*<script async src="https://www\.googletagmanager\.com/gtag/js[^"]*"></script>'
                     r'\s*<script>[^<]*</script>|'
@@ -757,12 +759,19 @@ def lastmod(rel):
     return log[-1][1] if log else date.today().isoformat()
 
 
+def reati_pages():
+    """«Reato per reato» (reati/, scripts/make_reati_pages.py): l'indice e le schede pronte, (indirizzo, file)."""
+    idx = json.loads((ROOT / "data/reati/index.json").read_text(encoding="utf-8"))
+    ids = [r["id"] for r in idx["reati"] if r["id"] and not r["dentro"]]
+    return [("reati/", "reati/index.html")] + [(f"reati/{i}.html", f"reati/{i}.html") for i in dict.fromkeys(ids)]
+
+
 def en_pages():
     """Le pagine in inglese (en/), con la gemella italiana: (indirizzo inglese, file, indirizzo italiano)."""
     out = []
     for loc, f in [("", "index.html"), ("approfondimenti/", "approfondimenti/index.html")] + [(f, f) for f, _, _ in deep_pages()] + [
-        ("europa/", "europa/index.html"), ("progetto/", "progetto/index.html"),
-    ]:
+        ("europa/", "europa/index.html"),
+    ] + reati_pages() + [("progetto/", "progetto/index.html")]:
         if (ROOT / "en" / f).exists():
             out.append(("en/" + loc, "en/" + f, loc))
     return out
@@ -775,6 +784,7 @@ def sitemap():
         ("approfondimenti/", "approfondimenti/index.html", "0.7"),
     ] + [(f, f, "0.7") for f, _, _ in deep_pages()] + [
         ("europa/", "europa/index.html", "0.7"),
+    ] + [(loc, f, "0.7") for loc, f in reati_pages()] + [
         ("progetto/", "progetto/index.html", "0.5"),
     ] + [("citta/" + page_name(c), "citta/" + page_name(c), "0.6") for c in sorted(CITIES, key=lambda c: c["name"])]
     # le pagine che esistono in due lingue portano entrambe le versioni (hreflang), come nelle loro <head>
@@ -854,6 +864,14 @@ def llms():
     deep = "\n".join(f"- [{t}]({SITE}{f}): {d}" for f, t, d in deep_pages())
     eu_page = (ROOT / "europa/index.html").read_text(encoding="utf-8")
     europa_desc = html.unescape(re.search(r'<meta name="description" content="([^"]*)"', eu_page).group(1))
+    # «Reato per reato»: titolo e descrizione presi da ogni pagina, come per l'edizione inglese
+    reati = []
+    for loc, f in reati_pages():
+        rs = (ROOT / f).read_text(encoding="utf-8")
+        title = re.search(r"<title>(.*?)</title>", rs).group(1).replace(" · Atlante della Sicurezza", "")
+        desc = re.search(r'<meta name="description" content="([^"]*)"', rs).group(1)
+        reati.append(f"{'' if loc == 'reati/' else '  '}- [{html.unescape(title)}]({SITE}{loc}): {html.unescape(desc)}")
+    reati = "\n".join(reati)
     # l'edizione inglese: titolo e descrizione presi da ogni pagina in en/
     en = []
     for loc, f, _ in en_pages():
@@ -891,6 +909,7 @@ Come leggere questi numeri: sono delitti denunciati dalle forze di polizia all�
 - [Approfondimenti]({SITE}approfondimenti/): i temi che le denunce da sole non chiariscono.
 {deep}
 - [L’Italia in Europa]({SITE}europa/): {europa_desc}
+{reati}
 - [Il progetto]({SITE}progetto/): perché esiste l’atlante, l’autore, le domande frequenti, metodologia e fonti.
 
 ## In English

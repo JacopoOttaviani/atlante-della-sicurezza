@@ -126,6 +126,46 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://atlantedellasicurezza.it/reati/</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/reati/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/reati/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/reati/"/>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://atlantedellasicurezza.it/reati/furti.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/reati/furti.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/reati/furti.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/reati/furti.html"/>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://atlantedellasicurezza.it/reati/rapine.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/reati/rapine.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/reati/rapine.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/reati/rapine.html"/>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://atlantedellasicurezza.it/reati/omicidi.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/reati/omicidi.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/reati/omicidi.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/reati/omicidi.html"/>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://atlantedellasicurezza.it/reati/violenze-sessuali.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/reati/violenze-sessuali.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/reati/violenze-sessuali.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/reati/violenze-sessuali.html"/>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://atlantedellasicurezza.it/progetto/</loc>
     <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/progetto/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/progetto/"/>
@@ -791,6 +831,46 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/europa/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/europa/"/>
     <lastmod>2026-12-13</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://atlantedellasicurezza.it/en/reati/</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/reati/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/reati/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/reati/"/>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://atlantedellasicurezza.it/en/reati/furti.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/reati/furti.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/reati/furti.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/reati/furti.html"/>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://atlantedellasicurezza.it/en/reati/rapine.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/reati/rapine.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/reati/rapine.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/reati/rapine.html"/>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://atlantedellasicurezza.it/en/reati/omicidi.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/reati/omicidi.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/reati/omicidi.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/reati/omicidi.html"/>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://atlantedellasicurezza.it/en/reati/violenze-sessuali.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://atlantedellasicurezza.it/reati/violenze-sessuali.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlantedellasicurezza.it/en/reati/violenze-sessuali.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlantedellasicurezza.it/reati/violenze-sessuali.html"/>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
