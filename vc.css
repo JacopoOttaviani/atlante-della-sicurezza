@@ -169,22 +169,23 @@ button, select, input { font: inherit; color: inherit; }
 .cta.bar-cta .li:hover, .cta.bar-cta .li:focus-visible { background: none; color: #0a66c2; }
 .masthead.on-film:not(.searching):not(.menu-open) .cta.bar-cta .li:hover,
 .masthead.on-film:not(.searching):not(.menu-open) .cta.bar-cta .li:focus-visible { color: #71b7fb; }
-/* Sotto i 1146px del nome resta il simbolo (fino al 21 dicembre 2026 sotto i 1024px: con «Reato per reato» le otto
-   voci italiane non ci starebbero accanto al nome intero); fino a 927px le voci si stringono un po'. Ogni soglia lascia
-   alle voci italiane almeno 17px di margine, quanto la barra di scorrimento di Windows, che le media query contano e la
-   barra no (misurato nel riquadro del browser, senza barra di scorrimento). */
-@media (max-width: 1145px) {
+/* Sotto i 1024px del nome resta il simbolo; sotto i 920px le voci si stringono un po', così ci stanno anche sul
+   telefono in orizzontale. */
+@media (max-width: 1023px) {
   .wordmark .w1, .wordmark .w2, .wordmark .w3 { display: none; }
   .wordmark svg { margin-right: 0; }
   .masthead .wrap { gap: 12px; }
 }
-@media (max-width: 927px) {
+@media (max-width: 920px) {
   .menu a { padding: 0 10px; }
 }
-/* Con otto voci (dal 13 dicembre 2026 c'è «In Europa», dal 21 «Reato per reato») le voci italiane non starebbero
-   accanto al nome intero appena sopra i 1146px, dove il nome torna: lì si stringono come fino a 927px. */
-@media (min-width: 1146px) and (max-width: 1209px) {
+/* Con sette voci (dal 13 dicembre 2026 c'è «In Europa») le voci italiane non starebbero da 1024 a 1119px, dove torna il
+   nome intero, e appena sopra i 720px, dove il menu non è ancora il pulsante a tre linee: lì si stringono ancora. */
+@media (min-width: 1024px) and (max-width: 1119px) {
   .menu a { padding: 0 10px; }
+}
+@media (min-width: 720px) and (max-width: 759px) {
+  .menu a { padding: 0 9px; }
 }
 
 /* ---------------------------------------------------------------- apertura con video (solo la home) */
@@ -1191,7 +1192,7 @@ dialog.cityd::backdrop { background: rgba(10, 12, 11, 0.5); }
   .national .chart, .hero-car .car-strip { flex: 0 0 auto; height: clamp(240px, 40vw, 360px); min-height: 0; }
 }
 /* La lente, in fondo alla barra a ogni larghezza: toccata, il campo per cercare un comune prende il posto delle voci
-   e del simbolo di LinkedIn (.searching). Sotto gli 864px le voci stanno nel menu a tre linee (.bar-burger, più giù).
+   e del simbolo di LinkedIn (.searching). Sotto i 720px le voci stanno nel menu a tre linee (.bar-burger, più giù).
    #section-select, il menu a tendina che c'era prima sul telefono, resta nascosto per i prototipi *-options.html. */
 /* la lente sta accanto al simbolo di LinkedIn, a 8px, così tutte le voci restano in vista sul desktop */
 .bar-tools { display: flex; flex: none; align-items: center; gap: 6px; margin-left: -10px; }
@@ -1211,15 +1212,14 @@ dialog.cityd::backdrop { background: rgba(10, 12, 11, 0.5); }
 .bar-lang { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 7px; border: 1px solid var(--rule); border-radius: 3px; background: var(--surface); color: var(--ink); font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; line-height: 1; text-decoration: none; }
 .bar-lang:hover, .bar-lang:focus-visible { background: var(--land); }
 .masthead.searching .bar-lang { display: none; }
-/* Il menu a tre linee, sotto i 864px: lì la riga delle otto voci in italiano non ci sta più (fino al 21 dicembre 2026,
-   con sette voci, sotto i 720px), e
+/* Il menu a tre linee, sotto i 720px: lì la riga delle voci in italiano non ci sta più (in inglese sotto i 650px), e
    invece di scorrere di lato si apre da un pulsante in fondo alla barra, dopo la lente. Toccato, le tre linee diventano
    una X e le voci scendono da sotto la barra in colonna, una per riga, la sezione in vista sottolineata in oro come sul
    desktop; il resto della pagina si scurisce (un'ombra larga quanto lo schermo, tagliata sopra il pannello così la barra
    resta chiara). Si chiude toccando una voce, la X o la pagina scurita, con Esc o aprendo la ricerca (vc.js).
    Nel markup il pulsante sta prima delle voci, così col tasto Tab dal pulsante si passa alle voci; order lo porta in fondo. */
 .bar-burger { display: none; }
-@media (max-width: 863px) {
+@media (max-width: 719px) {
   /* solo dove c'è il pulsante: i prototipi *-options.html, che non l'hanno, tengono la riga che scorre */
   .bar-burger + .menu { display: none; }
   .bar-burger { order: 9; flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-left: -6px; padding: 0; border: 1px solid var(--rule); border-radius: 3px; background: var(--surface); color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -1904,7 +1904,7 @@ details.dd-notes .method { padding: 10px 0 6px; }
     border-bottom: 0;
   }
   main > .dd-head + section.block:nth-last-child(even of :is(.hero, .finder, section.block:not(.band))) { border-top: 1px solid var(--rule); }
-  @media (max-width: 863px) {
+  @media (max-width: 719px) {
     .masthead.menu-open .menu { background: var(--paper); }
   }
 }
