@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="it" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dove esplodono le bombe a Roma · Atlante della Sicurezza</title>
+<meta name="robots" content="noindex">
+<!--
+  La mappa di approfondimenti/bombe-a-roma.html da incorporare negli articoli di altre testate, con le due firme in basso.
+  Fatta il 29 dicembre 2026 per lavialibera. Il codice da dare a chi la chiede:
+
+  <iframe src="https://atlantedellasicurezza.it/embed/bombe-a-roma.html" title="Dove esplodono le bombe a Roma: la mappa degli episodi" width="100%" height="680" style="border:0;width:100%" loading="lazy"></iframe>
+
+  Usa bombe.js, bombe.css e i dati dell'approfondimento così come sono: un episodio nuovo compare anche qui. L'elenco e i filtri
+  per bersaglio restano nel markup, nascosti, perché bombe.js li riempie. Niente Google Analytics: chi legge è sul sito di altri.
+  Tema sempre chiaro: dentro un articolo chiaro, il tema scuro del sistema farebbe un riquadro nero.
+-->
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Jost:wght@600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
+<link rel="stylesheet" href="../bombe.css?v=104">
+<style>
+  /* i colori e i caratteri di vc.css che servono a bombe.css, nel solo tema chiaro: vc.css intero qui non si carica */
+  :root {
+    --bg: #f3f4f0; --surface: #fbfbf9; --land: #e7eae4; --ink: #121614; --ink-2: #454c48; --muted: #747b76; --rule: #d6dbd4;
+    --gold: #c98d00; --gold-ink: #8a6200; --focus: #2c6db0;
+    --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Newsreader", "Iowan Old Style", Georgia, serif;
+    --step--1: 0.8125rem; --step-0: 0.9375rem; --step-1: 1.125rem; --step-2: 1.5rem;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { height: 100%; -webkit-text-size-adjust: 100%; }
+  a { color: inherit; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* una colonna alta quanto l'iframe: titolo, mappa (che prende lo spazio che resta), periodo, firme sempre in vista */
+  body { height: 100%; min-height: 460px; margin: 0; display: flex; flex-direction: column; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: var(--step-0)/1.45 var(--font-display); }
+  .em-head { flex: none; padding: 12px 16px 11px; border-bottom: 1px solid var(--rule); }
+  .em-head h1 { margin: 0; font-size: 1.375rem; font-weight: 800; font-stretch: 88%; line-height: 1.15; letter-spacing: -0.005em; }
+  .em-head p { margin: 3px 0 0; font-size: var(--step--1); line-height: 1.4; color: var(--ink-2); }
+  .bb { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #bb-map { flex: 1 1 0; height: auto; min-height: 0; border-radius: 0; }
+  .bb-filters { flex: none; padding: 9px 16px 0; }
+  .bb-tf-presets { margin-left: auto; }
+  .bb-card .maplibregl-popup-content { max-height: 285px; }
+  .bb-legend { bottom: 42px; }  /* sopra la riga dei crediti di OpenStreetMap, senza coprirla */
+  /* i tasti della mappa in una riga, sopra i segni; «Raggruppa» qui non c'è: i gruppi restano sempre accesi */
+  .bb .maplibregl-ctrl-top-left, .bb .maplibregl-ctrl-top-right { z-index: 16; }
+  .bb .maplibregl-ctrl-top-right { flex-direction: row; margin: 10px 10px 0 0; }
+  .bb .maplibregl-ctrl-top-right .maplibregl-ctrl.bb-cltoggle { margin: 0; border: 1px solid var(--ink-2); }
+  .bb .maplibregl-ctrl-top-right .bb-cltoggle:not(.bb-lasttoggle):not(.bb-provtoggle) { display: none; }
+  .bb .maplibregl-ctrl-top-right .maplibregl-ctrl.bb-lasttoggle { border-radius: 2px 0 0 2px !important; }
+  .bb .maplibregl-ctrl-top-right .maplibregl-ctrl.bb-provtoggle { border-left: 0; border-radius: 0 2px 2px 0 !important; }
+  .bb .maplibregl-ctrl-top-right .bb-provtoggle button { border-top: 0 !important; }
+
+  /* le firme: a sinistra jacopoottaviani.com con la moka nel blu del sito (i tracciati della sua barra), a destra l'Atlante */
+  .em-by { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; padding: 6px 16px; border-top: 1px solid var(--rule); background: #fff; }
+  .em-by a { display: inline-flex; align-items: center; min-height: 32px; text-decoration: none; white-space: nowrap; }
+  .em-by a:hover .em-n { text-decoration: underline; text-decoration-thickness: 1px; }
+  .em-jo { --jo: #2f6be0; gap: 8px; font: 600 1.0625rem/1 "Jost", var(--font-display); letter-spacing: 0.01em; }
+  .em-jo svg { width: 21px; height: 26px; flex: none; fill: var(--jo); }
+  .em-jo i { font-style: normal; color: var(--jo); }
+  .em-at { gap: 8px; font-size: 0.8125rem; font-weight: 800; font-stretch: 118%; letter-spacing: 0.02em; line-height: 1.15; text-transform: uppercase; }
+  .em-at .italia { width: 22px; height: 26px; flex: none; }
+  .em-at .w2 { font-weight: 400; color: var(--muted); }
+  .em-at .w3 { color: var(--gold-ink); }
+
+  @media (max-width: 560px) {
+    .em-head { padding: 10px 12px 9px; }
+    .em-head h1 { font-size: 1.1875rem; }
+    .em-head p { font-size: 0.75rem; }
+    .bb-filters { padding: 8px 12px 0; }
+    .bb-tf-head { gap: 6px 12px; }
+    .bb-tf-presets { margin-left: 0; }
+    .bb-tf-presets button:last-child { display: none; }  /* «Ultimi 6 mesi» andrebbe a capo da solo: sulla mappa c'è già «Negli ultimi 12 mesi» */
+    .bb-lg-cl { display: none; }  /* la mappa è piccola: resta la scala degli anni */
+    #bb-map:has(.bb-playm.is-on) .bb-legend { display: none; }  /* mentre si riproduce, lì c'è il nome del mese */
+    .bb .maplibregl-ctrl-top-right .bb-cltoggle button { padding: 0 8px !important; gap: 5px; font-size: 11.5px; }
+    .em-by { padding: 6px 12px; gap: 8px; }
+    .em-jo { font-size: 0.875rem; gap: 6px; }
+    .em-jo svg, .em-at .italia { width: 19px; height: 23px; }
+    .em-at { gap: 6px; font-size: 0.625rem; font-stretch: 112%; }
+    .em-at .em-n { display: grid; }  /* il nome su due righe: Atlante / della Sicurezza */
+  }
+  @media (max-width: 330px) {
+    .em-jo { font-size: 0.8125rem; }
+    .em-at { font-size: 0.5625rem; font-stretch: 100%; }
+    .bb-lastico, .bb-provico { display: none; }
+    .bb-card .maplibregl-popup-content { max-height: 215px; }
+  }
+</style>
+</head>
+<body>
+<header class="em-head">
+  <h1>Dove esplodono le bombe a Roma</h1>
+  <p>Bombe carta e ordigni esplosi dal 1° gennaio 2023 al <span id="bb-upd" data-date="2026-12-21">21 dicembre 2026</span>, raccontati dalla stampa. <a href="https://atlantedellasicurezza.it/approfondimenti/bombe-a-roma.html#note" target="_blank" rel="noopener">Metodo e fonti</a></p>
+</header>
+
+<main class="bb" data-bb="../data/bombe/">
+  <div id="bb-map" role="region" aria-label="Mappa degli episodi"></div>
+  <div class="bb-legend" id="bb-legend">
+    <span class="bb-lg-years"></span>
+    <span class="bb-lg-prov"><i style="--c:var(--bb-y2025)"></i>in provincia di Roma</span>
+    <span class="bb-lg-cl"><span class="bb-cld" aria-hidden="true"><b>5</b></span>episodi vicini: clic per ingrandire</span>
+  </div>
+  <div class="bb-filters" role="group" aria-label="Periodo">
+    <div class="bb-tf-head">
+      <p class="bb-tf-range" id="bb-tf-range" aria-live="polite"></p>
+      <div class="bb-tf-presets" id="bb-tf-presets" role="group" aria-label="Periodi rapidi"></div>
+    </div>
+    <div class="bb-tf-row">
+      <button type="button" class="bb-tf-play" id="bb-tf-play" aria-pressed="false" aria-label="Riproduci gli episodi mese per mese"></button>
+      <div class="bb-tf-track" id="bb-tf-track">
+        <svg id="bb-tf-hist" aria-hidden="true"></svg>
+        <input type="range" id="bb-tf-lo" min="0" step="1" aria-label="Inizio del periodo">
+        <input type="range" id="bb-tf-hi" min="0" step="1" aria-label="Fine del periodo">
+        <div class="bb-tftip" id="bb-tf-tip"></div>
+      </div>
+    </div>
+  </div>
+  <div hidden><b id="bb-n"></b><div id="bb-cats"></div><span id="bb-list-n"></span><ol id="bb-list"></ol></div>
+</main>
+
+<footer class="em-by">
+  <a class="em-jo" href="https://jacopoottaviani.com/" target="_blank" rel="noopener"><svg viewBox="8.5 2.5 47 58" aria-hidden="true"><path d="M29.4 6.3a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0ZM19.7 11.9 L45.7 11.9 L45.7 15 L19.7 15ZM18.7 17.4 L46.7 17.4 L43.7 31.4 L21.7 31.4ZM9.3 17.4 L16.3 17.4 L17.6 24ZM49.05 17.9 A7.16 7.16 0 0 1 46.05 31.9ZM21.7 33.8 L43.7 33.8 L47.2 60 L18.2 60Z"/></svg><span class="em-n">jacopoottaviani<i>.</i>com</span></a>
+  <a class="em-at" href="https://atlantedellasicurezza.it/" target="_blank" rel="noopener"><svg class="italia" viewBox="1.91 0 20.18 24" aria-hidden="true"><g class="ln" fill="none" stroke="var(--gold)" stroke-width=".8" stroke-linejoin="round"><path d="M2.71 2.69 L7.07 1.7 L9.63 1 L12.87 1.97 L13.81 2.89 L11.33 3.34 L11.07 5.76 L13.29 7.69 L14.51 10.26 L16.86 12.55 L19.02 13.36 L20.82 14.5 L21.29 14.97 L19.75 14.81 L19.44 17.98 L17.09 20.23 L17.74 18.92 L15.54 14.34 L14.57 13.93 L12.24 12.53 L11.53 11.57 L9.18 9.54 L7.93 7.8 L7.01 6.46 L5.43 5.7 L3.91 6.94 L3.14 5.75 L3.35 4.25Z"/><path d="M16.74 20.05 L13.01 20.19 L11.92 20.71 L13.41 22.05 L15.29 23 L16.23 22.7 L15.93 21.77Z"/><path d="M4.52 14.19 L6.12 15.12 L5.76 17.68 L4.95 16.1Z"/></g><g class="pt" fill="currentColor"><circle cx="2.71" cy="2.69" r=".7"/><circle cx="7.07" cy="1.7" r=".7"/><circle cx="9.63" cy="1" r=".7"/><circle cx="12.87" cy="1.97" r=".7"/><circle cx="13.81" cy="2.89" r=".7"/><circle cx="11.33" cy="3.34" r=".7"/><circle cx="11.07" cy="5.76" r=".7"/><circle cx="13.29" cy="7.69" r=".7"/><circle cx="14.51" cy="10.26" r=".7"/><circle cx="16.86" cy="12.55" r=".7"/><circle cx="19.02" cy="13.36" r=".7"/><circle cx="20.82" cy="14.5" r=".7"/><circle cx="21.29" cy="14.97" r=".7"/><circle cx="19.75" cy="14.81" r=".7"/><circle cx="19.44" cy="17.98" r=".7"/><circle cx="17.09" cy="20.23" r=".7"/><circle cx="17.74" cy="18.92" r=".7"/><circle cx="15.54" cy="14.34" r=".7"/><circle cx="14.57" cy="13.93" r=".7"/><circle cx="12.24" cy="12.53" r=".7"/><circle cx="11.53" cy="11.57" r=".7"/><circle cx="9.18" cy="9.54" r=".7"/><circle cx="7.93" cy="7.8" r=".7"/><circle cx="7.01" cy="6.46" r=".7"/><circle cx="5.43" cy="5.7" r=".7"/><circle cx="3.91" cy="6.94" r=".7"/><circle cx="3.14" cy="5.75" r=".7"/><circle cx="3.35" cy="4.25" r=".7"/><circle cx="16.74" cy="20.05" r=".7"/><circle cx="13.01" cy="20.19" r=".7"/><circle cx="11.92" cy="20.71" r=".7"/><circle cx="13.41" cy="22.05" r=".7"/><circle cx="15.29" cy="23" r=".7"/><circle cx="16.23" cy="22.7" r=".7"/><circle cx="15.93" cy="21.77" r=".7"/><circle cx="4.52" cy="14.19" r=".7"/><circle cx="6.12" cy="15.12" r=".7"/><circle cx="5.76" cy="17.68" r=".7"/><circle cx="4.95" cy="16.1" r=".7"/></g></svg><span class="em-n"><span class="w1">Atlante</span> <span><span class="w2">della</span> <span class="w3">Sicurezza</span></span></span></a>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
+<script>
+  /* bombe.js crea la mappa con maplibregl.Map: qui la classe cambia due cose, senza toccare lo script dell'approfondimento.
+     1. Dentro un articolo un dito deve far scorrere la pagina, non la mappa: la mappa si muove con due dita (col mouse, trascinando).
+     2. La vista iniziale lascia in alto lo spazio dei tasti e in basso quello della legenda: la mappa qui è piccola. */
+  const EM_PAD = { top: 74, bottom: 44, left: 40, right: 40 };
+  maplibregl.Map = class extends maplibregl.Map {
+    fitBounds(b, o, e) { return super.fitBounds(b, { ...o, padding: EM_PAD }, e); }
+    constructor(o) {
+      super({ ...o, fitBoundsOptions: { padding: EM_PAD }, cooperativeGestures: true, locale: {
+        "CooperativeGesturesHandler.MobileHelpText": "Usa due dita per muovere la mappa",
+        "NavigationControl.ZoomIn": "Ingrandisci", "NavigationControl.ZoomOut": "Riduci",
+        "AttributionControl.ToggleAttribution": "Mostra o nascondi i crediti della mappa"
+      } });
+    }
+  };
+</script>
+<script src="../bombe.js?v=101"></script>
+</body>
+</html>

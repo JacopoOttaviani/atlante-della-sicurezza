@@ -9,8 +9,9 @@ il lavoro non ancora salvato là non arriva qui.
 - bombe-a-roma/data/{episodi,provincia,episodes-en,provincia-en}.{json,csv}  ->  data/bombe/
 - bombe-a-roma/municipi.json                                                  ->  data/bombe/municipi.json
 - la data fino a cui arriva la raccolta (<span id="upd" data-date="AAAA-MM-GG"> nelle due pagine)  ->  <span id="bb-upd">
-  in approfondimenti/bombe-a-roma.html e nel gemello inglese, testo e data-date: bombe.js fa arrivare la linea del tempo
-  fino a quella data, o all'ultimo episodio se è più recente
+  in approfondimenti/bombe-a-roma.html, nel gemello inglese e in embed/bombe-a-roma.html (la mappa da incorporare negli articoli
+  di altre testate), testo e data-date: bombe.js fa arrivare la linea del tempo fino a quella data, o all'ultimo episodio
+  se è più recente
 
 Avvisa se l'elenco «Approfondimenti» della pagina originale (articoli e documenti) non è più quello della sezione «Da leggere»:
 quello si copia a mano. Dopo, python3 scripts/build_seo.py riscrive la sintesi <noscript>, llms.txt e le date.
@@ -27,6 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FILES = [f"data/{n}.{x}" for n in ("episodi", "provincia", "episodes-en", "provincia-en") for x in ("json", "csv")] + ["municipi.json"]
 PAGES = {"index.html": "approfondimenti/bombe-a-roma.html", "en/index.html": "en/approfondimenti/bombe-a-roma.html"}
+EMBEDS = {"index.html": "embed/bombe-a-roma.html"}  # prende solo la data: non ha «Da leggere»
 
 
 def show(src, ref, path):
@@ -59,12 +61,13 @@ def main():
             raise SystemExit(f"bombe-a-roma/{orig}: non trovo <span id=\"upd\">")
         iso = re.search(r'data-date="(\d{4}-\d{2}-\d{2})"', m.group(1))
         attr = f' data-date="{iso.group(1)}"' if iso else ""
-        p = ROOT / page
-        t = p.read_text(encoding="utf-8")
-        t2 = re.sub(r'<span id="bb-upd"[^>]*>[^<]*</span>', f'<span id="bb-upd"{attr}>{m.group(2)}</span>', t)
-        if t2 != t:
-            p.write_text(t2, encoding="utf-8")
-        print(f"{'*' if t2 != t else '='} {page}: raccolta fino al {m.group(2)}{attr}")
+        for dest in filter(None, (EMBEDS.get(orig), page)):  # per ultima la pagina, che serve al confronto qui sotto
+            p = ROOT / dest
+            t = p.read_text(encoding="utf-8")
+            t2 = re.sub(r'<span id="bb-upd"[^>]*>[^<]*</span>', f'<span id="bb-upd"{attr}>{m.group(2)}</span>', t)
+            if t2 != t:
+                p.write_text(t2, encoding="utf-8")
+            print(f"{'*' if t2 != t else '='} {dest}: raccolta fino al {m.group(2)}{attr}")
         theirs = re.findall(r'<a class="rd" href="([^"]+)"', s)
         ours = re.findall(r'<a class="bb-rd" href="([^"]+)"', t2)
         if theirs != ours:
