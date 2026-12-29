@@ -694,7 +694,7 @@ def deep_pages():
 # il pulsante di WhatsApp (<a class="wa">) c'è stato dal 22 ottobre al 6 novembre 2026 e le pagine non l'hanno più, ma
 # lastmod confronta ogni commit col precedente: finché la storia di git lo contiene, il pattern deve restare qui,
 # altrimenti il commit che lo ha tolto conterebbe come modifica di contenuto e daterebbe tutte le pagine a oggi.
-# L'ultima alternativa è la riga che il 24 ottobre 2026, per un paio di versioni da 054427f, stava in testa a ogni pagina
+# L'ultima alternativa è la riga che il 24 ottobre 2026, per un paio di versioni da d984124, stava in testa a ogni pagina
 # per disegnare il logo una volta per visita: le pagine non l'hanno più, ma la storia di git sì.
 # Non conta nemmeno il blocco di Google Analytics in testa, arrivato l'8 novembre 2026 in tutte le pagine insieme.
 # Né la fila di pulsanti con tutti gli approfondimenti sotto il titolo di ognuno (<nav class="dd-nav">), dal 18 ottobre 2026:

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Il film in apertura della home (index.html, en/index.html): il Colosseo, la stazione Termini, le scale mobili della metro.
 #
-# Il film di ottobre (3790c04) aveva cinque inquadrature: Colosseo, banchina della metro, corridoio, un primo piano di un
+# Il film di ottobre (35f0e75) aveva cinque inquadrature: Colosseo, banchina della metro, corridoio, un primo piano di un
 # uomo con il cappellino (sei fotogrammi) e scale mobili. Il 16 dicembre 2026 Jacopo ha chiesto «i want to see the
 # colosseum, but not that man that runs»: fuori la banchina e il corridoio, dove un uomo con la maglietta nera cammina
 # svelto davanti alla telecamera, e il primo piano. Il video di partenza di quel film non c'è più: Colosseo e scale
@@ -29,7 +29,7 @@ OUT="$ROOT/video"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-git -C "$ROOT" show 3790c04:video/hero-roma-1280.mp4 >"$TMP/ottobre.mp4"
+git -C "$ROOT" show 35f0e75:video/hero-roma-1280.mp4 >"$TMP/ottobre.mp4"
 
 # un'inquadratura di Termini: inizio (s), fine (s), x del ritaglio
 shot() {
