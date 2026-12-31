@@ -826,7 +826,8 @@
     });
   }
 
-  // Le schede degli approfondimenti, nella home e nella pagina che li raccoglie: una cifra per ognuno, appena i suoi dati ci sono.
+  // Le schede degli approfondimenti (indice, europa/, fondo delle pagine): una cifra per ognuno, appena i suoi dati ci sono.
+  // Quelle della home hanno solo foto e titolo: qui prendono solo la fase.
   function renderDeepCards() {
     renderFasi();
     const fill = (k, fig, cap) => document.querySelectorAll(`[data-dd="${k}"]`).forEach((el) => {
@@ -7095,22 +7096,23 @@
       CITIES = data.cities; ITALY = data.italy; TOPO = topo;
       wire();
       renderAll();
-      // carceri e rimpatri: le loro pagine, e la home per due domande frequenti e per le schede degli approfondimenti;
+      // i dati di ogni approfondimento: la sua pagina e le schede che ne scrivono la cifra (.dd-fig), non la home, dove le
+      // schede hanno solo foto e titolo dal 31 dicembre 2026;
       // la pagina del progetto (l'elenco completo delle fonti, senza data-only) li carica per le fonti, e così i quartieri
       const allSources = !!$("#sources:not([data-only])");
       const loads = [];
-      if (has("carceri-facts") || has("brief") || $('[data-dd="carceri"]') || allSources) loads.push(loadCarceri());
-      if (has("rimpatri-facts") || has("brief") || $('[data-dd="rimpatri"]') || allSources) loads.push(loadRimpatri());
+      if (has("carceri-facts") || has("brief") || $('[data-dd="carceri"] .dd-fig') || allSources) loads.push(loadCarceri());
+      if (has("rimpatri-facts") || has("brief") || $('[data-dd="rimpatri"] .dd-fig') || allSources) loads.push(loadRimpatri());
       if (has("perc-prov")) loads.push(loadPercProv());
-      if (has("autori-facts") || $('[data-dd="autori"]') || allSources) loads.push(loadAutori());
-      if (has("minori-facts") || $('[data-dd="minori"]') || allSources) loads.push(loadMinori());
-      if (has("caut-facts") || $('[data-dd="cautelari"]') || allSources) loads.push(loadCautelari());
-      if (has("ist-facts") || $('[data-dd="istituti"]') || allSources) loads.push(loadIstituti());
-      if (has("proc-facts") || $('[data-dd="processi"]') || allSources) loads.push(loadProcessi());
-      if (has("es-facts") || $('[data-dd="esecuzione"]') || allSources) loads.push(loadEsecuzione());
-      if ($('[data-dd="bombe"]') || allSources) loads.push(loadBombe());
-      if (has("col-facts") || $('[data-dd="coltelli"]') || allSources) loads.push(loadColtelli());
-      if (has("drg-facts") || $('[data-dd="droga"]') || allSources) loads.push(loadDrogaPage());
+      if (has("autori-facts") || $('[data-dd="autori"] .dd-fig') || allSources) loads.push(loadAutori());
+      if (has("minori-facts") || $('[data-dd="minori"] .dd-fig') || allSources) loads.push(loadMinori());
+      if (has("caut-facts") || $('[data-dd="cautelari"] .dd-fig') || allSources) loads.push(loadCautelari());
+      if (has("ist-facts") || $('[data-dd="istituti"] .dd-fig') || allSources) loads.push(loadIstituti());
+      if (has("proc-facts") || $('[data-dd="processi"] .dd-fig') || allSources) loads.push(loadProcessi());
+      if (has("es-facts") || $('[data-dd="esecuzione"] .dd-fig') || allSources) loads.push(loadEsecuzione());
+      if ($('[data-dd="bombe"] .dd-fig') || allSources) loads.push(loadBombe());
+      if (has("col-facts") || $('[data-dd="coltelli"] .dd-fig') || allSources) loads.push(loadColtelli());
+      if (has("drg-facts") || $('[data-dd="droga"] .dd-fig') || allSources) loads.push(loadDrogaPage());
       if (has("casi-map") || allSources) loads.push(loadCasi());
       if (has("eu-facts") || allSources) loads.push(loadEuropa());
       if (allSources) QINDEX.forEach((id) => loadQuart(id));

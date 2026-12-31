@@ -1361,7 +1361,8 @@ button.link:focus-visible { outline: 2px solid var(--focus); }
 /* ---------------------------------------------------------------- approfondimenti */
 /* Carceri, rimpatri e percezione hanno ognuno la sua pagina in approfondimenti/: una testata chiara come l'apertura
    della home con i link tra i tre, poi le stesse sezioni (section.block) e in fondo le schede degli altri due.
-   Le schede (.dd-card) stanno anche nella home, nella fascia «Oltre le denunce»; la cifra la scrive vc.js. */
+   Le schede (.dd-card) stanno anche nella home, nella fascia «Oltre le denunce», piccole e senza cifra (.mini); nelle
+   altre la cifra la scrive vc.js. */
 .dd-head { background: var(--surface); border-bottom: 1px solid var(--rule); padding-block: 34px 30px; }
 .dd-head + section.block { border-top: 0; }
 /* gli approfondimenti sono letture lunghe, una sezione dopo l'altra: tra l'una e l'altra 56px sopra e sotto il filo, come
@@ -1801,10 +1802,10 @@ details.dd-notes .method { padding: 10px 0 6px; }
    2026 stanno una accanto all'altra, grandi come le altre schede, e la terza colonna resta vuota (3 + 3 + 3 + 2). Jacopo:
    «uno di fianco all'altro nella dimensione della griglia dei quadrati». Prima prendevano una riga ciascuna. */
 @media (min-width: 921px) {
-  .dd-cards:not(.two):not(.four) > .dd-card:last-child:nth-child(3n + 1) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 24px; row-gap: 8px; align-content: start; }
-  .dd-cards:not(.two):not(.four) > .dd-card:last-child:nth-child(3n + 1) > * { grid-column: 2; }
-  .dd-cards:not(.two):not(.four) > .dd-card:last-child:nth-child(3n + 1) > .dd-fase { grid-column: auto; } /* sulla foto, a sinistra */
-  .dd-cards:not(.two):not(.four) > .dd-card:last-child:nth-child(3n + 1)::before { grid-column: 1; grid-row: 1 / span 6; align-self: stretch; margin: -18px 0 -16px -20px; aspect-ratio: auto; min-height: 100%; border-radius: 1px 0 0 1px; }
+  .dd-cards:not(.two):not(.four):not(.mini) > .dd-card:last-child:nth-child(3n + 1) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 24px; row-gap: 8px; align-content: start; }
+  .dd-cards:not(.two):not(.four):not(.mini) > .dd-card:last-child:nth-child(3n + 1) > * { grid-column: 2; }
+  .dd-cards:not(.two):not(.four):not(.mini) > .dd-card:last-child:nth-child(3n + 1) > .dd-fase { grid-column: auto; } /* sulla foto, a sinistra */
+  .dd-cards:not(.two):not(.four):not(.mini) > .dd-card:last-child:nth-child(3n + 1)::before { grid-column: 1; grid-row: 1 / span 6; align-self: stretch; margin: -18px 0 -16px -20px; aspect-ratio: auto; min-height: 100%; border-radius: 1px 0 0 1px; }
 }
 @media (max-width: 920px) and (min-width: 561px) {
   .dd-card[data-dd]::before { aspect-ratio: 3 / 1; }
@@ -1838,6 +1839,26 @@ details.dd-notes .method { padding: 10px 0 6px; }
   .dd-cards > .dd-card > :is(h2, h3) { grid-row: 4; align-self: end; }
   .dd-cards > .dd-card > p { grid-row: 5; align-self: start; }
   .dd-cards > .dd-card > .dd-go { grid-row: 6; align-self: end; }
+}
+/* Nella home, dal 31 dicembre 2026, le schede sono piccole: solo foto e titolo, quattro per riga (Jacopo: «mettiamone 4
+   per riga. siamo più sintetici»). Tre su tablet, due sul telefono: dodici schede riempiono le righe in tutti e tre i
+   casi. Tutta la scheda è il link; senza «Leggi» è il titolo a sottolinearsi. Indice, europa/ e fondo degli
+   approfondimenti tengono le schede grandi. */
+.dd-cards.mini { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.dd-cards.mini > .dd-card { display: flex; grid-row: auto; gap: 0; padding: 0; }
+.dd-cards.mini > .dd-card::before { align-self: stretch; margin: 0; aspect-ratio: 2 / 1; }
+.dd-cards.mini > .dd-card > h3 { align-self: stretch; margin: 0; padding: 12px 14px 14px; font-size: var(--step-0); line-height: 1.3; text-wrap: pretty; }
+.dd-cards.mini > .dd-card:is(:hover, :focus-visible) > h3 { text-decoration: underline; text-underline-offset: 3px; }
+.dd-cards.mini .dd-fase { top: 8px; left: 8px; max-width: calc(100% - 16px); padding: 2px 6px; font-size: 0.625rem; }
+@media (max-width: 920px) {
+  .dd-cards.mini { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+}
+@media (max-width: 680px) { /* più strette, tre colonne lascerebbero alla fase due righe su una foto alta 80px */
+  .dd-cards.mini { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+@media (max-width: 560px) {
+  .dd-cards.mini > .dd-card::before { aspect-ratio: 3 / 2; }
+  .dd-cards.mini > .dd-card > h3 { padding: 10px 12px 12px; }
 }
 
 /* ---------------------------------------------------------------- dal reato alla sentenza */
